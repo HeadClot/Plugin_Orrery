@@ -1,6 +1,7 @@
-//! What the mouse and the keys do to the map.
+//! What the mouse does to the map.
 
 use crate::cards::Card;
+use crate::inspector::drag::ValueDrag;
 use crate::map::Map;
 use crate::speak;
 use crate::StarSystemEditor;
@@ -12,6 +13,7 @@ use orrery_design::grab::{self, Drag, Landing, Moved};
 use orrery_design::presets::Preset;
 use orrery_design::Hit;
 use rust_i18n::t;
+use std::sync::Arc;
 
 /// The pointer may move this far during a click, in pixels.
 const CLICK_PX: f64 = 4.0;
@@ -29,11 +31,13 @@ pub(crate) enum Held {
     Camera(CameraDrag),
     /// Changes a body.
     Edit(Box<EditDrag>),
+    /// Changes a value by its label.
+    Value(Box<ValueDrag>),
     /// Would change a body that is locked.
     Locked { name: String, start: DVec2 },
     /// Brings a preset onto the map.
     Preset {
-        preset: &'static Preset,
+        preset: Arc<Preset>,
         landing: Option<Box<Landing>>,
     },
 }
@@ -97,76 +101,35 @@ impl StarSystemEditor {
         cx.notify();
     }
 
+    /// Whether the map is seen from the side.
+    pub(crate) fn is_tilted(&self) -> bool {
+        let map = self.map().map(|map| map.borrow());
+        map.is_some_and(|map| map.goal().is_some_and(|camera| camera.tilt > 0.05))
+    }
+
+    /// Escape gives up the last thing that was begun. All other keys are commands.
     pub(crate) fn key_down(
         &mut self,
         event: &KeyDownEvent,
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
-        let key = event.keystroke.key.as_str();
-        if key == "escape" {
-            if self.held.is_some() {
-                self.cancel_held(cx);
-            } else if self.card.is_some() {
-                self.close_card(cx);
-                window.focus(&self.focus, cx);
-            } else {
-                return;
-            }
-            cx.stop_propagation();
+        if event.keystroke.key != "escape" {
             return;
         }
-        // While a text field has the keys, they are text. During a drag they
-        // would change the system under it.
-        if !self.focus.is_focused(window) || self.held.is_some() {
+        if self.held.is_some() {
+            self.cancel_held(cx);
+        } else if self.is_typing() {
+            self.leave_typing();
+        } else if self.card.is_some() {
+            self.close_card(cx);
+        } else if self.focus.is_focused(window) {
             return;
         }
-        let modifiers = event.keystroke.modifiers;
-        let used = if modifiers.secondary() && !modifiers.shift && !modifiers.alt {
-            self.edit_key(key, cx)
-        } else if !modifiers.modified() {
-            self.plain_key(key, cx)
-        } else {
-            false
-        };
-        if used {
-            cx.stop_propagation();
-        }
-    }
-
-    fn edit_key(&mut self, key: &str, cx: &mut Context<Self>) -> bool {
-        match key {
-            "d" => self.duplicate(cx),
-            "c" => {
-                self.copy(cx);
-            }
-            "x" => {
-                if self.copy(cx) {
-                    self.delete(false, cx);
-                }
-            }
-            "v" => self.paste(cx),
-            _ => return false,
-        }
-        true
-    }
-
-    fn plain_key(&mut self, key: &str, cx: &mut Context<Self>) -> bool {
-        let tilted = |map: &Map| map.goal().is_some_and(|camera| camera.tilt > 0.05);
-        let command = match key {
-            "delete" => {
-                self.delete(false, cx);
-                return true;
-            }
-            "1" => Command::Spread(false),
-            "2" => Command::Spread(true),
-            "t" => Command::Tilt(!self.map().is_some_and(|map| tilted(&map.borrow()))),
-            "f" => Command::FlyToSelected,
-            "home" => Command::FitAll,
-            _ => return false,
-        };
-        self.run(command, cx);
-        true
+        // The map has the keys again.
+        window.focus(&self.focus, cx);
+        cx.stop_propagation();
+        cx.notify();
     }
 
     /// Lets the mouse work on `area`, which holds the map.
@@ -232,6 +195,7 @@ impl StarSystemEditor {
     fn cursor(&self) -> CursorStyle {
         match &self.held {
             Some(Held::Edit(_) | Held::Preset { .. }) => return CursorStyle::ClosedHand,
+            Some(Held::Value(_)) => return CursorStyle::ResizeLeftRight,
             Some(Held::Locked { .. }) => return CursorStyle::OperationNotAllowed,
             Some(Held::Camera(_)) | None => {}
         }
@@ -246,6 +210,8 @@ impl StarSystemEditor {
     }
 
     fn mouse_down(&mut self, event: &MouseDownEvent, window: &mut Window, cx: &mut Context<Self>) {
+        // Before anything is taken hold of: it may be what was typed for.
+        self.finish_typing(cx);
         window.focus(&self.focus, cx);
         if self.held.is_some() {
             return;
@@ -289,11 +255,8 @@ impl StarSystemEditor {
         };
         let id = hit.id().clone();
         if event.modifiers.shift || event.modifiers.secondary() {
-            // Adds to what is selected, or takes away from it.
-            let selected = &mut map.marks.selected;
-            if !selected.remove(&id) {
-                selected.insert(id);
-            }
+            drop(map);
+            self.select_also(&id);
             return None;
         }
         map.marks.selected = [id.clone()].into();
@@ -323,11 +286,12 @@ impl StarSystemEditor {
     /// Takes a preset in hand.
     pub(crate) fn take_preset(
         &mut self,
-        preset: &'static Preset,
+        preset: Arc<Preset>,
         at: Point<Pixels>,
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
+        self.finish_typing(cx);
         window.focus(&self.focus, cx);
         self.last_place = at;
         self.held = Some(Held::Preset {
@@ -350,6 +314,15 @@ impl StarSystemEditor {
             Some(Held::Camera(camera)) => {
                 camera.go(&mut map.borrow_mut(), at);
                 None
+            }
+            Some(Held::Value(value)) => {
+                let fine = modifiers.shift;
+                let problem = value.go(&mut map.borrow_mut(), place, fine);
+                problem.map(|why| Tip {
+                    at: place,
+                    lines: vec![why.to_string()],
+                    snapped: None,
+                })
             }
             Some(Held::Locked { name, start }) => (at.distance(*start) >= CLICK_PX).then(|| Tip {
                 at: place,
@@ -412,7 +385,7 @@ impl StarSystemEditor {
             Held::Camera(camera) if camera.moved => {}
             Held::Camera(camera) if camera.turns => {
                 if self.card.is_none() {
-                    self.open_menu(at, camera.hit.as_ref(), window, cx);
+                    self.open_menu(at, camera.hit.as_ref().map(Hit::id), window, cx);
                 }
             }
             Held::Camera(camera) => {
@@ -428,6 +401,7 @@ impl StarSystemEditor {
                     self.record(change, cx);
                 }
             }
+            Held::Value(value) => self.let_value_go(*value, window, cx),
             Held::Preset { preset, landing } => {
                 // How to drop has been said.
                 self.message = None;
@@ -437,7 +411,7 @@ impl StarSystemEditor {
                 match landing {
                     Some(landing) if over => self.drop_preset(*landing, cx),
                     // The first body of all goes in the middle.
-                    None if over && first => self.add_preset(preset, cx),
+                    None if over && first => self.add_preset(&preset, cx),
                     _ => self.card_after_change(),
                 }
             }
@@ -455,6 +429,11 @@ impl StarSystemEditor {
         match held {
             Held::Edit(edit) => {
                 if let Some(before) = edit.before {
+                    map.borrow_mut().cancel_drag(before);
+                }
+            }
+            Held::Value(value) => {
+                if let Some(before) = value.before {
                     map.borrow_mut().cancel_drag(before);
                 }
             }

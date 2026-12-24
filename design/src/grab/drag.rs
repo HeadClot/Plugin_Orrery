@@ -15,9 +15,9 @@ use orrery_core::orbit::wrap_degrees;
 use orrery_core::{Body, BodyId, OrbitMode};
 
 /// The longest and thinnest an orbit can be dragged.
-const MOST_ROUNDNESS: f64 = 0.99;
+pub(crate) const MOST_ROUNDNESS: f64 = 0.99;
 /// Nothing is dragged nearer than this.
-const NEAREST_KM: f64 = 50.0;
+pub(crate) const NEAREST_KM: f64 = 50.0;
 /// Degrees of tilt for one pixel.
 const TILT: f64 = 0.4;
 

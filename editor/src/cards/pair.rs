@@ -8,6 +8,7 @@ use orrery_design::edits::pair::{can_pair, make_pair, usual_gap_km, Partner};
 use orrery_design::edits::What;
 use orrery_design::presets::{built_in, Group, Preset};
 use rust_i18n::t;
+use std::sync::Arc;
 use ui::button::Button;
 use ui::input::{InputEvent, InputState};
 use ui::menu::PopupMenuItem;
@@ -25,7 +26,7 @@ pub(crate) struct PairCard {
 enum Choice {
     /// The other selected body.
     Selected(BodyId),
-    New(&'static Preset),
+    New(Arc<Preset>),
 }
 
 impl PairCard {
@@ -39,7 +40,7 @@ impl PairCard {
 }
 
 /// The presets a body can be paired with.
-fn partners(kind: &Kind) -> impl Iterator<Item = &'static Preset> {
+fn partners(kind: &Kind) -> impl Iterator<Item = &'static Arc<Preset>> {
     let group = match kind {
         Kind::Star => Group::Star,
         Kind::Moon => Group::Moon,
@@ -48,6 +49,12 @@ fn partners(kind: &Kind) -> impl Iterator<Item = &'static Preset> {
     built_in()
         .iter()
         .filter(move |preset| preset.group == group)
+}
+
+impl PairCard {
+    pub fn is_ready(&self) -> bool {
+        self.problem.is_none()
+    }
 }
 
 impl StarSystemEditor {
@@ -72,7 +79,7 @@ impl StarSystemEditor {
             let body = map.system().body(ids.first()?)?;
             let partner = match ids.get(1) {
                 Some(other) => Choice::Selected(other.clone()),
-                None => Choice::New(partners(&body.kind).next()?),
+                None => Choice::New(partners(&body.kind).next()?.clone()),
             };
             let other = ids.get(1).and_then(|id| map.system().body(id));
             let gap = usual_gap_km(body).max(other.map_or(0.0, usual_gap_km));
@@ -108,7 +115,7 @@ impl StarSystemEditor {
         cx.notify();
     }
 
-    fn accept_pair(&mut self, cx: &mut Context<Self>) {
+    pub(super) fn accept_pair(&mut self, cx: &mut Context<Self>) {
         let Some(Card::Pair(card)) = self.card.take() else {
             return;
         };
@@ -156,18 +163,22 @@ pub(super) fn card(
         shown = shown.child(problem(text, cx));
     }
     let make = t!("Orrery.Pair.Make").to_string();
-    let allowed = card.problem.is_none();
     shown
-        .child(answers(make, allowed, StarSystemEditor::accept_pair, cx))
+        .child(answers(
+            make,
+            card.is_ready(),
+            StarSystemEditor::accept_pair,
+            cx,
+        ))
         .into_any_element()
 }
 
 fn choice(
     kind: Kind,
-    chosen: &'static Preset,
+    chosen: &Arc<Preset>,
     cx: &mut Context<StarSystemEditor>,
 ) -> impl IntoElement {
-    let view = cx.weak_entity();
+    let (view, chosen) = (cx.weak_entity(), chosen.clone());
     Button::new("orrery-pair-partner")
         .label(chosen.name.clone())
         .small()
@@ -181,7 +192,7 @@ fn choice(
                     // The tab may be closed by now.
                     let _ = view.update(cx, |this, cx| {
                         if let Some(Card::Pair(card)) = &mut this.card {
-                            card.partner = Choice::New(preset);
+                            card.partner = Choice::New(preset.clone());
                         }
                         cx.notify();
                     });

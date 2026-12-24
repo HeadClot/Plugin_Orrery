@@ -493,6 +493,40 @@
     }
   },
   {
+    "name": "Rock cluster",
+    "description": "A ball of rocks with a place of its own",
+    "group": "field",
+    "body": {
+      "kind": "field",
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 1.0,
+        "roundness": 0.0,
+        "tilt_deg": 0.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 0.0
+      },
+      "color": "#a8a29e",
+      "field": {
+        "shape": "cluster",
+        "inner_km": 0.0,
+        "outer_km": 2000000.0,
+        "thickness_km": 0.0,
+        "tilt_deg": 0.0,
+        "tilt_direction_deg": 0.0,
+        "amount": 5000,
+        "smallest_rock_m": 10.0,
+        "largest_rock_m": 20000.0,
+        "materials": {
+          "metal": 0.3,
+          "rock": 0.7
+        },
+        "seed": 1
+      }
+    }
+  },
+  {
     "name": "Asteroid",
     "description": "Single large rock",
     "group": "small",
@@ -612,6 +646,50 @@
       "marker": {
         "icon": "jump_point",
         "capture_radius_km": 1000.0
+      }
+    }
+  },
+  {
+    "name": "Custom marker",
+    "description": "Any other place that matters",
+    "group": "small",
+    "body": {
+      "kind": "marker",
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 1.0,
+        "roundness": 0.0,
+        "tilt_deg": 0.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 0.0
+      },
+      "color": "#e2e8f0",
+      "marker": {
+        "icon": "custom",
+        "capture_radius_km": 1000.0
+      }
+    }
+  },
+  {
+    "name": "Nebula patch",
+    "description": "A cloud of glowing gas",
+    "group": "small",
+    "body": {
+      "kind": "cloud",
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 1.0,
+        "roundness": 0.0,
+        "tilt_deg": 0.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 0.0
+      },
+      "color": "#c084fc",
+      "cloud": {
+        "size_km": 20000000.0,
+        "density": 0.3
       }
     }
   },

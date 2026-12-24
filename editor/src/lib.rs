@@ -3,10 +3,14 @@
 //!
 //! - [`provider`]: the file type and the editor's registration.
 //! - `panel`: the tab.
-//! - `toolbar`, `palette`, `menus`, `cards`: its buttons, presets, right-click
-//!   menu and small forms.
-//! - `pointer`: what the mouse and the keys do to the map.
+//! - `layout`: where its panels are.
+//! - `toolbar`, `menus`, `cards`: its buttons, right-click menu and small forms.
+//! - `palette`, `outliner`, `inspector`: the panels beside the map.
+//! - `library`: the project's own presets.
+//! - `actions`: every command, with the keys it has at first.
+//! - `pointer`: what the mouse does to the map.
 //! - `editing`: what can be done to the system, each one step to undo.
+//! - `file`: saving, changes from outside and the recovery copy.
 //! - `speak`: values and edits as text.
 //! - `map`: the map itself, drawn on the graphics card.
 //!
@@ -15,10 +19,16 @@
 
 rust_i18n::i18n!("locales", fallback = "en");
 
+mod actions;
 mod cards;
 mod editing;
+mod file;
+mod inspector;
+mod layout;
+mod library;
 mod map;
 mod menus;
+mod outliner;
 mod palette;
 mod panel;
 mod pointer;

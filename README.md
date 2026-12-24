@@ -6,8 +6,9 @@ out stars, planets, moons, asteroid belts and their orbits by hand, and get a sy
 An orrery is a mechanical model of a solar system.
 
 > **Early development.** The file format and the orbit maths work and are tested. In the editor you can open a system,
-> look round it on a map and change it there. **Changes cannot be saved yet**, and the editing is new. Pictures marked "design mock-up" show the
-> approved design, a clickable web page made before the real tool.
+> change it on a map or by typing values, and save it. The editing and saving are new: tried by hand, but their automatic
+> tests have not been run. Pictures marked "design mock-up" show the approved design, a clickable web page made before
+> the real tool.
 
 ![The map in the Pulsar editor: a star, five planets, an asteroid belt and a comet, seen from the top](docs/images/map-top.png)
 *The real tool today: the Halcyon sample, spread out so that everything can be read.*
@@ -42,7 +43,8 @@ It does not simulate gravity between bodies (orbits are fixed paths), sculpt pla
 | Belts, rings and clusters from a seed; units such as `1.5 AU`; game scales and travel time | Works, in code only |
 | The map: zoom, pan, tilt, true scale or spread out, fly to a body | Works |
 | Editing on the map: presets, orbit handles, snapping, undo, fill, pairs, new parents | New: tried by hand, its tests have not been run |
-| Saving from the tab, inspector, list of bodies | Planned |
+| Saving, a recovery copy after a crash, a warning when another program changed the file | New: tried by hand, its tests have not been run |
+| Inspector, list of bodies, your own presets, panels you can arrange | New: tried by hand, its tests have not been run |
 | Warnings with one-click fixes, random systems | Planned |
 | Placing a system in a level | Planned |
 
@@ -122,7 +124,18 @@ The plugin is on by default. To turn it off for one project, add this to that pr
    pointer, with what they snapped to.
 7. **Right-click** a body for the rest: duplicate, copy, fill around it, make it half of a pair, give it a new parent,
    lock, hide or delete it. Every edit can be undone.
-8. Changes cannot be saved yet, and are lost when the tab closes. To change a system for good, edit the file as text. Units are in the field names, such as `average_distance_km`.
+8. **Type values the way you think.** The inspector on the right takes `1.5 AU`, `2 earth`, `*1.2` or `+500 km`. Drag a
+   field's name to change it; hold Shift for fine steps. With several bodies selected, a value is changed for all of
+   them. Values marked *auto* are worked out from others.
+9. **The outliner** on the left lists every body. Search by name or tag, hide or lock with the signs on the right, and
+   drag a body onto another to give it a new parent.
+10. **Make your own presets.** *Save as preset* writes the selected body to `assets/body_presets/` in your project, so
+    everyone who works on it can use it.
+11. **Save** with Ctrl+S. If another program changed the file meanwhile, the tab asks which version should stay. If the
+    editor crashes, the tab offers your unsaved work the next time you open the file.
+
+The button at the right of the toolbar lists every command with its key. You can change the keys in the editor's
+settings. The panels can be dragged and resized; *Reset layout* puts them back.
 
 | Mouse and keys | What they do |
 |---|---|
@@ -143,6 +156,13 @@ The plugin is on by default. To turn it off for one project, add this to that pr
 | Ctrl+C / Ctrl+X / Ctrl+V | Copy / cut / paste |
 | Delete | Delete, with everything round it |
 | Ctrl+Z / Ctrl+Y | Undo / redo |
+| Ctrl+S | Save |
+| Ctrl+F | Find a body |
+| S | Snapping on or off |
+| A | Fill |
+| P | Give a new parent |
+| L | Lock or unlock |
+| H / Shift+H | Hide / show everything hidden |
 
 The camera jumps instead of flying when *Reduce Motion* is on in the editor's settings.
 
@@ -166,9 +186,6 @@ None of this is in the editor yet.
 ![Design mock-up: presets on the left, the map in the middle and settings on the right](docs/images/mockup-overview.png)
 *Design mock-up.*
 
-**Type values the way you think.** Number fields take `1.5 AU`, `2 earth`, `*1.2` or `+500 km`. Drag a field's name to
-change it; hold Shift for fine steps.
-
 **Problems.** A list of what is unrealistic. Most have a one-click fix. *Intended* hides a warning for a choice you made
 on purpose.
 
@@ -179,6 +196,14 @@ on purpose.
 |---|---|
 | Space | Play or pause time |
 | M | Measure distance and travel time |
+
+## Known limits
+
+- If you close a tab that was already open when the editor started and choose *Discard changes*, Orrery offers the
+  discarded work again the next time you open that file. Choose *Throw it away*. The engine keeps such tabs alive after
+  they are closed, so Orrery is not told
+  ([reported](https://github.com/Far-Beyond-Pulsar/Pulsar-Native/issues/2653)).
+- A default key that you *remove* in the settings can come back until the settings are applied again.
 
 ## For developers
 

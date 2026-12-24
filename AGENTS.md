@@ -24,3 +24,10 @@
   edit goes through `StarSystemEditor::edit`, which makes it one step to undo.
 - A step of a drag starts from the body as it was when the drag began. Never add steps up.
 - Presets are data: `design/presets/built_in.json`.
+- Reading, saving and the recovery copy are in `editor/src/file/`. Files are written whole or not at all.
+- The inspector is one table: `design/src/fields/`. A new value is one more line there, with its name and tooltip in
+  `en.yml`. The inspector itself knows no field by name.
+- The dock needs a place of known size (the end of `render` in `editor/src/panel.rs`). Measured by its contents, a side
+  with only one group of tabs can get height 0 and look empty.
+- `on_release` does not run when a tab that the engine restored at startup is closed: the engine's dock keeps it. Do not
+  build anything on it that must happen.

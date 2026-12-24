@@ -62,13 +62,38 @@ impl StarSystemEditor {
         Some(result)
     }
 
+    /// Like [`Self::edit`] for a value that changes all the time while it is set,
+    /// such as a colour. Together that is one step.
+    pub(crate) fn edit_on(
+        &mut self,
+        what: What,
+        name: String,
+        edit: impl FnOnce(&mut System),
+        cx: &mut Context<Self>,
+    ) {
+        let Some(map) = self.map().cloned() else {
+            return;
+        };
+        let ((), change) = map.borrow_mut().edit(what, name, edit);
+        if let Some(change) = change {
+            lock(&self.history).push(Step(change));
+        }
+        self.changed(cx);
+    }
+
     pub(crate) fn record(&mut self, change: Option<edits::Change>, cx: &mut Context<Self>) {
         if let Some(change) = change {
             let mut history = lock(&self.history);
             history.push(Step(change));
             history.seal();
         }
+        self.changed(cx);
+    }
+
+    /// The system is another one now.
+    fn changed(&mut self, cx: &mut Context<Self>) {
         self.card_after_change();
+        self.keep_copy(cx);
         cx.notify();
     }
 
@@ -94,8 +119,7 @@ impl StarSystemEditor {
         drop(history);
         // What it said may no longer be so.
         self.message = None;
-        self.card_after_change();
-        cx.notify();
+        self.changed(cx);
     }
 
     pub(crate) fn selected(&self) -> Vec<BodyId> {
@@ -114,6 +138,16 @@ impl StarSystemEditor {
     pub(crate) fn select(&mut self, ids: impl IntoIterator<Item = BodyId>) {
         if let Some(map) = self.map() {
             map.borrow_mut().marks.selected = ids.into_iter().collect();
+        }
+    }
+
+    /// Adds a body to the selection, or takes it away.
+    pub(crate) fn select_also(&mut self, id: &BodyId) {
+        if let Some(map) = self.map() {
+            let selected = &mut map.borrow_mut().marks.selected;
+            if !selected.remove(id) {
+                selected.insert(id.clone());
+            }
         }
     }
 
@@ -143,7 +177,7 @@ impl StarSystemEditor {
 
     /// Adds a preset without pointing at a place: round the selected body, or
     /// round the middle. The first body of all becomes the middle.
-    pub(crate) fn add_preset(&mut self, preset: &'static Preset, cx: &mut Context<Self>) {
+    pub(crate) fn add_preset(&mut self, preset: &Preset, cx: &mut Context<Self>) {
         let Some(map) = self.map().cloned() else {
             return;
         };
@@ -257,11 +291,11 @@ impl StarSystemEditor {
         }
     }
 
-    pub(crate) fn lock(&mut self, on: bool, cx: &mut Context<Self>) {
-        let ids = self.selected();
-        let name = self.name_of(&ids);
+    /// Locks or unlocks bodies.
+    pub(crate) fn lock_bodies(&mut self, ids: &[BodyId], on: bool, cx: &mut Context<Self>) {
+        let name = self.name_of(ids);
         let lock = |system: &mut System, _: &mut Random| {
-            for id in &ids {
+            for id in ids {
                 if let Some(body) = system.bodies.get_mut(id) {
                     body.locked = on;
                 }
@@ -270,19 +304,40 @@ impl StarSystemEditor {
         self.edit(What::Lock, name, lock, cx);
     }
 
+    /// Locks the selected bodies. When all of them are, unlocks them.
+    pub(crate) fn lock_or_unlock(&mut self, cx: &mut Context<Self>) {
+        let ids = self.selected();
+        let locked = self.map().is_some_and(|map| {
+            let map = map.borrow();
+            let mut bodies = ids.iter().filter_map(|id| map.system().body(id));
+            bodies.all(|body| body.locked)
+        });
+        if !ids.is_empty() {
+            self.lock_bodies(&ids, !locked, cx);
+        }
+    }
+
     pub(crate) fn hide(&mut self, cx: &mut Context<Self>) {
         let ids = self.selected();
-        let name = self.name_of(&ids);
+        if ids.is_empty() {
+            return;
+        }
+        self.hide_bodies(&ids, true, cx);
+        self.select([]);
+        self.say(t!("Orrery.Say.Hidden").to_string(), cx);
+    }
+
+    /// Hides or shows bodies in this editor. The game does not care.
+    pub(crate) fn hide_bodies(&mut self, ids: &[BodyId], on: bool, cx: &mut Context<Self>) {
+        let name = self.name_of(ids);
         let hide = |system: &mut System, _: &mut Random| {
-            for id in &ids {
+            for id in ids {
                 if let Some(body) = system.bodies.get_mut(id) {
-                    body.hidden_in_editor = true;
+                    body.hidden_in_editor = on;
                 }
             }
         };
         self.edit(What::Hide, name, hide, cx);
-        self.select([]);
-        self.say(t!("Orrery.Say.Hidden").to_string(), cx);
     }
 
     pub(crate) fn show_hidden(&mut self, cx: &mut Context<Self>) {

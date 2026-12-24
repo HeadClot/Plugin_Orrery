@@ -19,6 +19,12 @@ pub enum What {
     Pair,
     Lock,
     Hide,
+    /// Changed the field with this key.
+    Value(&'static str),
+    /// Took over the file as it is on the disk.
+    Load,
+    /// Took over the copy that was kept when the editor closed unexpectedly.
+    Restore,
 }
 
 /// One step to undo. It holds only the bodies that changed, before and after.
@@ -66,6 +72,24 @@ impl Change {
             bodies,
             settings,
         })
+    }
+
+    /// Takes in a change that followed this one, when both set the same value of the
+    /// same bodies: dragging through a colour is one step.
+    pub fn absorb(&mut self, next: &Self) -> bool {
+        let same = matches!(self.what, What::Value(_))
+            && self.what == next.what
+            && self.settings.is_none()
+            && next.settings.is_none()
+            && self.bodies.len() == next.bodies.len();
+        let mut both = self.bodies.iter().zip(&next.bodies);
+        if !same || !both.all(|(ours, theirs)| ours.id == theirs.id) {
+            return false;
+        }
+        for (ours, theirs) in self.bodies.iter_mut().zip(&next.bodies) {
+            ours.after.clone_from(&theirs.after);
+        }
+        true
     }
 
     /// Puts everything back as it was before.

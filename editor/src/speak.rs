@@ -1,7 +1,7 @@
 //! What the tab says, in the designer's language.
 
 use orrery_core::constants::SECONDS_PER_DAY;
-use orrery_core::{Body, System};
+use orrery_core::{Body, Kind, System};
 use orrery_design::chart::Reach;
 use orrery_design::edits::parent::Refusal;
 use orrery_design::edits::{Change, What};
@@ -30,9 +30,51 @@ impl UndoEntry for Step {
             What::Pair => t!("Orrery.Undo.Pair", name = name),
             What::Lock => t!("Orrery.Undo.Lock", name = name),
             What::Hide => t!("Orrery.Undo.Hide", name = name),
+            What::Value(key) => t!("Orrery.Undo.Value", value = field(key), name = name),
+            What::Load => t!("Orrery.Undo.Load", name = name),
+            What::Restore => t!("Orrery.Undo.Restore", name = name),
         }
         .to_string()
     }
+
+    fn merge(&mut self, next: &Self) -> bool {
+        self.0.absorb(&next.0)
+    }
+}
+
+/// The name of a field, from the key it has in the table of fields.
+pub(crate) fn field(key: &str) -> String {
+    let key = format!("Orrery.Field.{key}");
+    t!(&key).to_string()
+}
+
+/// What a field does.
+pub(crate) fn about_field(key: &str) -> String {
+    let key = format!("Orrery.About.{key}");
+    t!(&key).to_string()
+}
+
+/// One of the choices of a field, such as a kind of ground.
+pub(crate) fn choice(choice: &str) -> String {
+    let key = format!("Orrery.Choice.{choice}");
+    t!(&key).to_string()
+}
+
+pub(crate) fn kind(kind: &Kind) -> String {
+    match kind {
+        Kind::Star => t!("Orrery.Kind.Star"),
+        Kind::Planet => t!("Orrery.Kind.Planet"),
+        Kind::Moon => t!("Orrery.Kind.Moon"),
+        Kind::Asteroid => t!("Orrery.Kind.Asteroid"),
+        Kind::Comet => t!("Orrery.Kind.Comet"),
+        Kind::Field => t!("Orrery.Kind.Field"),
+        Kind::Marker => t!("Orrery.Kind.Marker"),
+        Kind::Cloud => t!("Orrery.Kind.Cloud"),
+        Kind::Barycentre => t!("Orrery.Kind.Barycentre"),
+        // From a newer version.
+        other => return other.as_str().to_owned(),
+    }
+    .to_string()
 }
 
 fn orbit_time(days: f64) -> String {
@@ -44,7 +86,7 @@ fn orbit_time(days: f64) -> String {
 }
 
 /// How long a trip takes, from seconds to days.
-fn trip(seconds: f64) -> String {
+pub(crate) fn trip(seconds: f64) -> String {
     let (value, unit) = match seconds {
         s if s < 90.0 => (s, "s"),
         s if s < 90.0 * 60.0 => (s / 60.0, "min"),

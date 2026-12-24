@@ -13,6 +13,8 @@
 //! - [`overlay`]: what is drawn on top while editing: handles, previews, zones.
 //! - [`grab`]: handles, snapping, dragging and dropping.
 //! - [`edits`]: every change to a system, and undoing it.
+//! - [`fields`]: every value of a body, for the inspector.
+//! - [`outline`]: the bodies as a tree.
 //! - [`presets`]: ready-made bodies.
 //! - [`words`]: distances and times as people read them.
 //!
@@ -23,7 +25,9 @@ pub mod camera;
 pub mod chart;
 pub mod cut;
 pub mod edits;
+pub mod fields;
 pub mod grab;
+pub mod outline;
 pub mod overlay;
 pub mod pick;
 pub mod picture;

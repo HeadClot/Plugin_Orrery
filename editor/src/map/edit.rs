@@ -65,6 +65,20 @@ impl Map {
         Some(moved)
     }
 
+    /// Shows the system with other values of `changed`, while one is dragged by its
+    /// label. The curves stand still meanwhile.
+    pub fn show_step(&mut self, system: System, changed: &[BodyId]) {
+        self.glide = None;
+        self.system = system;
+        let mates = changed
+            .iter()
+            .filter_map(|id| room::mate_of(&self.system, id));
+        let mates: Vec<BodyId> = mates.collect();
+        self.chart
+            .follow(&self.system, changed.iter().chain(&mates));
+        self.revision += 1;
+    }
+
     /// Lets go. `before` is the system from when the drag began.
     pub fn end_drag(&mut self, before: &System, what: What, name: &str) -> Option<Change> {
         let change = Change::between(what, name, before, &self.system);

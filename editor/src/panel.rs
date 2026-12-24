@@ -1,13 +1,16 @@
-//! The tab that shows one solar system: buttons above, presets beside the map.
+//! The tab that shows one solar system: buttons above, and the panels below.
 
 use crate::cards::Card;
 use crate::editing::{new_random, Message};
+use crate::file::FileState;
+use crate::inspector::Inspector;
+use crate::layout::Layout;
+use crate::library::Library;
 use crate::map::{self, Map};
 use crate::menus::OpenMenu;
-use crate::palette::palette;
+use crate::outliner::Outline;
 use crate::pointer::{Held, Tip};
 use crate::speak::Step;
-use editor_task_queue::{TaskDescription, TaskDuration};
 use glam::DVec2;
 use gpui::*;
 use orrery_core::{BodyId, FileNote, Loaded, Random, System};
@@ -15,14 +18,14 @@ use orrery_design::edits::parent::Keep;
 use plugin_editor_api::{DocumentId, Redo, SharedHistory, Undo, UndoService};
 use rust_i18n::t;
 use std::cell::RefCell;
-use std::path::{Path, PathBuf};
+use std::path::PathBuf;
 use std::rc::Rc;
-use ui::dock::{Panel, PanelEvent};
-use ui::{h_flex, v_flex, ActiveTheme as _, IconName, UiAppearance};
-use ui_common::in_task::InTask as _;
+use ui::dock::{DockAreaState, Panel, PanelEvent};
+use ui::input::{InputEvent, InputState};
+use ui::{v_flex, ActiveTheme as _, IconName, UiAppearance};
 
 /// What a tab shows.
-enum Content {
+pub(crate) enum Content {
     /// The file has not been read yet.
     Opening,
     /// Why the file could not be read. It is never written over.
@@ -34,10 +37,21 @@ enum Content {
     },
 }
 
+impl Content {
+    pub fn open(Loaded { system, notes }: Loaded) -> Self {
+        Self::Open {
+            notes: notes.iter().map(|note| note_text(&system, note)).collect(),
+            map: Rc::new(RefCell::new(Map::new(system))),
+        }
+    }
+}
+
 /// An open `.starsystem` file.
 pub struct StarSystemEditor {
-    path: PathBuf,
-    content: Content,
+    pub(crate) file: FileState,
+    /// The project's folder, which holds its presets.
+    pub(crate) project: Option<PathBuf>,
+    pub(crate) content: Content,
     /// The steps that can be undone. The editor's Edit menu sees them too.
     pub(crate) history: SharedHistory<Step>,
     pub(crate) random: Random,
@@ -53,14 +67,18 @@ pub struct StarSystemEditor {
     pub(crate) snap: bool,
     /// The last answer to what a body keeps with a new parent.
     pub(crate) keep: Keep,
-    /// Reads the file. Dropping it with the tab forgets the result.
-    _reading: Task<()>,
+    /// The panels. Built when they are first shown.
+    pub(crate) layout: Option<Layout>,
+    /// How the panels were in the last session.
+    pub(crate) saved_layout: Option<DockAreaState>,
+    pub(crate) library: Library,
+    pub(crate) preset_search: Entity<InputState>,
+    pub(crate) outline: Outline,
+    pub(crate) inspector: Inspector,
     pub(crate) focus: FocusHandle,
-}
-
-fn read(path: &Path) -> Result<Loaded, String> {
-    let text = engine_fs::virtual_fs::read_to_string(path).map_err(|error| error.to_string())?;
-    orrery_core::from_text(&text).map_err(|error| error.to_string())
+    /// This tab, for when only the app is at hand.
+    this: WeakEntity<Self>,
+    _events: [Subscription; 4],
 }
 
 /// What a note about the file says to the designer.
@@ -80,25 +98,47 @@ fn note_text(system: &System, note: &FileNote) -> String {
 }
 
 impl StarSystemEditor {
-    pub fn new(path: PathBuf, undo: &UndoService, cx: &mut Context<Self>) -> Self {
+    pub fn new(
+        path: PathBuf,
+        project: Option<PathBuf>,
+        undo: &UndoService,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) -> Self {
+        crate::actions::bind_keys(cx);
         let history = SharedHistory::<Step>::default();
         undo.adopt(&DocumentId::for_path(&path), &history);
-        let file = path.clone();
-        let reading = cx.in_task(
-            TaskDescription::new("Read star system", "orrery", TaskDuration::Short),
-            move |_| read(&file),
-            |editor, loaded, cx| {
-                editor.content = match loaded {
-                    Ok(Loaded { system, notes }) => Content::Open {
-                        notes: notes.iter().map(|note| note_text(&system, note)).collect(),
-                        map: Rc::new(RefCell::new(Map::new(system))),
-                    },
-                    Err(reason) => Content::Broken(reason),
-                };
-                cx.notify();
-            },
-        );
-        Self {
+        let mut search = |hint: String, cx: &mut Context<Self>| {
+            cx.new(|cx| InputState::new(window, cx).placeholder(hint))
+        };
+        let presets = search(t!("Orrery.Preset.Search").to_string(), cx);
+        let bodies = search(t!("Orrery.Outline.Search").to_string(), cx);
+        let events = [
+            cx.subscribe(&presets, |_, _, event: &InputEvent, cx| {
+                if matches!(event, InputEvent::Change) {
+                    cx.notify();
+                }
+            }),
+            cx.subscribe_in(
+                &bodies,
+                window,
+                |this, _, event: &InputEvent, window, cx| match event {
+                    InputEvent::Change => cx.notify(),
+                    InputEvent::PressEnter { .. } => this.go_to_found(window, cx),
+                    _ => {}
+                },
+            ),
+            // The file may have been changed in another program meanwhile.
+            cx.observe_window_activation(window, |this, window, cx| {
+                if window.is_window_active() {
+                    this.look_outside(cx);
+                }
+            }),
+            cx.on_release(|this, _| this.close_file()),
+        ];
+        let mut this = Self {
+            file: FileState::new(path),
+            project,
             content: Content::Opening,
             history,
             random: new_random(),
@@ -110,10 +150,25 @@ impl StarSystemEditor {
             message: None,
             snap: true,
             keep: Keep::default(),
-            _reading: reading,
-            path,
+            layout: None,
+            saved_layout: None,
+            library: Library::default(),
+            preset_search: presets,
+            outline: Outline::new(bodies, cx),
+            inspector: Inspector::default(),
             focus: cx.focus_handle(),
-        }
+            this: cx.weak_entity(),
+            _events: events,
+        };
+        this.open_file(cx);
+        this
+    }
+
+    /// Goes to the search field of the outliner.
+    pub(crate) fn find_body(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        self.outline
+            .search
+            .update(cx, |search, cx| search.focus(window, cx));
     }
 
     pub(crate) fn map(&self) -> Option<&Rc<RefCell<Map>>> {
@@ -138,12 +193,10 @@ impl StarSystemEditor {
     }
 
     /// The map with what is written on top of it.
-    fn map_area(
-        &self,
-        map: &Rc<RefCell<Map>>,
-        window: &mut Window,
-        cx: &mut Context<Self>,
-    ) -> impl IntoElement {
+    pub(crate) fn map_area(&self, window: &mut Window, cx: &mut Context<Self>) -> AnyElement {
+        let Some(map) = self.map() else {
+            return div().into_any_element();
+        };
         let faint = rgb(0x7c8594);
         let (scale_note, count) = {
             let map = map.borrow();
@@ -164,15 +217,14 @@ impl StarSystemEditor {
         let words = || div().absolute().left_3().text_xs().text_color(faint);
         self.with_pointer(div().id("orrery-map"), cx)
             .relative()
-            .flex_1()
-            .min_w_0()
-            .h_full()
+            .size_full()
             .overflow_hidden()
             .child(map::element(map, window))
             .child(words().top_2().child(scale_note))
             .child(words().bottom_2().child(hint))
             .children(self.card(cx))
             .children(self.tip(&map.borrow()))
+            .into_any_element()
     }
 
     /// The text beside the pointer.
@@ -220,8 +272,7 @@ impl Panel for StarSystemEditor {
     }
 
     fn tab_name(&self, _cx: &App) -> Option<SharedString> {
-        let name = self.path.file_name()?;
-        Some(name.to_string_lossy().into_owned().into())
+        Some(self.file.name()?.into())
     }
 
     fn tab_icon(&self, _cx: &App) -> Option<IconName> {
@@ -229,7 +280,21 @@ impl Panel for StarSystemEditor {
     }
 
     fn panel_file_path(&self, _cx: &App) -> Option<PathBuf> {
-        Some(self.path.clone())
+        Some(self.path().to_path_buf())
+    }
+
+    fn tab_unsaved(&self, _cx: &App) -> bool {
+        self.is_unsaved()
+    }
+
+    fn set_active(&mut self, active: bool, _window: &mut Window, cx: &mut App) {
+        if active {
+            let this = self.this.clone();
+            cx.defer(move |cx| {
+                // The tab may be closed by then.
+                let _ = this.update(cx, |this, cx| this.look_outside(cx));
+            });
+        }
     }
 
     fn title(&self, _window: &Window, cx: &App) -> AnyElement {
@@ -250,35 +315,30 @@ impl Render for StarSystemEditor {
             .on_action(cx.listener(|this, _: &Undo, _, cx| this.undo(true, cx)))
             .on_action(cx.listener(|this, _: &Redo, _, cx| this.undo(false, cx)))
             .bg(cx.theme().background);
-        match &self.content {
+        let notes = match &self.content {
+            Content::Open { notes, map } => {
+                map.borrow_mut().smooth = !UiAppearance::get(cx).reduced_motion;
+                notes
+            }
             Content::Opening => {
-                tab.child(self.page(t!("Orrery.Tab.Loading").to_string(), String::new(), cx))
+                let page = self.page(t!("Orrery.Tab.Loading").to_string(), String::new(), cx);
+                return tab.child(page);
             }
             Content::Broken(reason) => {
                 let heading = t!("Orrery.File.Broken").to_string();
-                tab.child(self.page(heading, reason.clone(), cx))
+                return tab.child(self.page(heading, reason.clone(), cx));
             }
-            Content::Open { map, notes } => {
-                map.borrow_mut().smooth = !UiAppearance::get(cx).reduced_motion;
-                let warning = cx.theme().warning;
-                let notes = notes.iter().map(|note| {
-                    let line = div().px_3().py_1().text_xs().text_color(warning);
-                    line.child(note.clone())
-                });
-                let map = self.map_area(map, window, cx);
-                self.with_drags(tab, cx)
-                    .child(self.toolbar(cx))
-                    .children(notes)
-                    .child(
-                        h_flex()
-                            .flex_1()
-                            .min_h_0()
-                            .items_stretch()
-                            .child(palette(cx))
-                            .child(map),
-                    )
-                    .children(self.shown_menu())
-            }
-        }
+        };
+        let tab = self
+            .with_actions(self.with_drags(tab, cx), cx)
+            .child(self.toolbar(cx))
+            .child(self.notices(notes, cx))
+            .children(self.shown_menu());
+        let dock = self.dock(window, cx);
+        // The dock gets a place of a known size. When the engine measures a dock by
+        // its contents, and that comes out as high as the tab, a side that holds a
+        // single panel is left without any height: only its title shows.
+        let place = div().absolute().inset_0().child(dock);
+        tab.child(div().relative().flex_1().min_h_0().child(place))
     }
 }

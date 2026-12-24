@@ -11,6 +11,7 @@ pub mod land;
 pub mod snap;
 
 pub use drag::{Drag, Line, Moved};
+pub(crate) use drag::{MOST_ROUNDNESS, NEAREST_KM};
 pub use handles::{handles, Handle, HandleSpot};
 pub use land::{around, land, parent_at, Landing};
 pub use snap::Snapped;

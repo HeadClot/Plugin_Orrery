@@ -24,6 +24,12 @@ pub(crate) struct FillCard {
     _events: [Subscription; 3],
 }
 
+impl FillCard {
+    pub fn is_ready(&self) -> bool {
+        self.problems.iter().all(Option::is_none)
+    }
+}
+
 impl StarSystemEditor {
     /// Opens the card for the selected body, or for the middle.
     pub(crate) fn open_fill(&mut self, window: &mut Window, cx: &mut Context<Self>) {
@@ -111,7 +117,7 @@ impl StarSystemEditor {
         self.set_fill(|_| {}, cx);
     }
 
-    fn accept_fill(&mut self, cx: &mut Context<Self>) {
+    pub(super) fn accept_fill(&mut self, cx: &mut Context<Self>) {
         let Some(Card::Fill(card)) = self.card.take() else {
             return;
         };
@@ -178,10 +184,14 @@ pub(super) fn card(
         let text = t!("Orrery.Fill.TooFar", name = parent);
         shown = shown.child(problem(&text, cx));
     }
-    let readable = problems().next().is_none();
     let add = t!("Orrery.Fill.Add", count = fill.count).to_string();
     shown
-        .child(answers(add, readable, StarSystemEditor::accept_fill, cx))
+        .child(answers(
+            add,
+            card.is_ready(),
+            StarSystemEditor::accept_fill,
+            cx,
+        ))
         .into_any_element()
 }
 

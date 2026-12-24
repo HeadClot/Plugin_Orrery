@@ -3,11 +3,14 @@
 //! - [`fill`]: several bodies at once.
 //! - [`pair`]: a body and its partner.
 //! - [`parent`]: a new parent for the selected bodies.
+//! - [`preset`]: keeps a body as a preset of the project.
 
 pub(crate) mod fill;
 pub(crate) mod pair;
 pub(crate) mod parent;
+pub(crate) mod preset;
 
+use crate::file::notices::warning;
 use crate::StarSystemEditor;
 use gpui::*;
 use orrery_core::constants::AU_KM;
@@ -22,6 +25,7 @@ pub(crate) enum Card {
     Fill(fill::FillCard),
     Pair(pair::PairCard),
     Parent(parent::ParentCard),
+    Preset(preset::PresetCard),
 }
 
 impl StarSystemEditor {
@@ -34,6 +38,16 @@ impl StarSystemEditor {
             marks.zone = None;
         }
         cx.notify();
+    }
+
+    /// Enter in a text field of the card: the same as its main button.
+    fn accept_card(&mut self, cx: &mut Context<Self>) {
+        match &self.card {
+            Some(Card::Fill(card)) if card.is_ready() => self.accept_fill(cx),
+            Some(Card::Pair(card)) if card.is_ready() => self.accept_pair(cx),
+            Some(Card::Preset(card)) if card.is_ready() => self.accept_preset(cx),
+            _ => {}
+        }
     }
 
     /// Brings the open card up to date after the system changed. It closes when
@@ -50,6 +64,7 @@ impl StarSystemEditor {
             Some(Card::Fill(card)) => there(&card.fill.parent),
             Some(Card::Pair(card)) => card.is_possible(system),
             Some(Card::Parent(card)) => card.ids.iter().all(there),
+            Some(Card::Preset(card)) => there(&card.id),
         };
         map.marks.ghosts = match &self.card {
             Some(Card::Fill(card)) if stays => card.fill.preview(system, map.chart().days()),
@@ -68,8 +83,21 @@ impl StarSystemEditor {
             Card::Fill(card) => fill::card(card, system, cx),
             Card::Pair(card) => pair::card(card, system, cx),
             Card::Parent(card) => parent::card(card, self, system, cx),
+            Card::Preset(card) => preset::card(card, system, cx),
         };
-        let place = div().absolute().top_3().right_3();
+        let place = div().absolute().top_3().right_3().on_key_down(cx.listener(
+            |this, event: &KeyDownEvent, window, cx| {
+                // Enter on a button presses that button.
+                let in_text = window.context_stack().iter().any(|c| c.contains("Input"));
+                if event.keystroke.key == "enter" && in_text {
+                    cx.stop_propagation();
+                    this.accept_card(cx);
+                    if this.card.is_none() {
+                        window.focus(&this.focus, cx);
+                    }
+                }
+            },
+        ));
         Some(place.child(content).into_any_element())
     }
 }
@@ -108,7 +136,7 @@ fn row(name: String, answer: impl IntoElement, cx: &App) -> Div {
 }
 
 fn problem(text: &str, cx: &App) -> Div {
-    div().text_color(cx.theme().warning).child(text.to_owned())
+    warning(text.to_owned(), cx)
 }
 
 /// "Cancel" and the button that does it.

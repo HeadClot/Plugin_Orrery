@@ -1,15 +1,19 @@
 //! Ready-made bodies to drag onto the map. They are data, not code: the ones that
-//! come with the tool are in `presets/built_in.json`.
+//! come with the tool are in `presets/built_in.json`. A project's own ones are
+//! files with one preset each, written the same way.
 
 use crate::edits::room;
 use orrery_core::orbit::wrap_degrees;
-use orrery_core::{Body, BodyId, System};
-use serde::Deserialize;
+use orrery_core::{Body, BodyId, Kind, Orbit, OrbitMode, System};
+use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
-use std::sync::OnceLock;
+use std::sync::{Arc, OnceLock};
+
+/// The file extension of a project's own preset.
+pub const EXTENSION: &str = "bodypreset";
 
 /// Where a preset is in the list, most used first.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum Group {
     Planet,
@@ -27,6 +31,16 @@ impl Group {
         Self::Small,
         Self::Star,
     ];
+
+    fn of(kind: &Kind) -> Self {
+        match kind {
+            Kind::Star => Self::Star,
+            Kind::Planet => Self::Planet,
+            Kind::Moon => Self::Moon,
+            Kind::Field => Self::Field,
+            _ => Self::Small,
+        }
+    }
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -40,7 +54,7 @@ pub struct Preset {
 }
 
 /// A preset as the file has it: its body has no id and no name of its own.
-#[derive(Deserialize)]
+#[derive(Serialize, Deserialize)]
 struct Written {
     name: String,
     description: String,
@@ -48,37 +62,116 @@ struct Written {
     body: Map<String, Value>,
 }
 
+impl Written {
+    fn read(mut self) -> Result<Preset, serde_json::Error> {
+        self.body.insert("id".to_owned(), Value::from("preset"));
+        self.body
+            .insert("name".to_owned(), Value::from(self.name.as_str()));
+        Ok(Preset {
+            name: self.name,
+            description: self.description,
+            group: self.group,
+            body: serde_json::from_value(Value::Object(self.body))?,
+        })
+    }
+}
+
 /// Reads a list of presets.
 pub fn read(text: &str) -> Result<Vec<Preset>, serde_json::Error> {
     let written: Vec<Written> = serde_json::from_str(text)?;
-    written
-        .into_iter()
-        .map(|mut one| {
-            one.body.insert("id".to_owned(), Value::from("preset"));
-            one.body
-                .insert("name".to_owned(), Value::from(one.name.as_str()));
-            Ok(Preset {
-                name: one.name,
-                description: one.description,
-                group: one.group,
-                body: serde_json::from_value(Value::Object(one.body))?,
-            })
-        })
-        .collect()
+    written.into_iter().map(Written::read).collect()
+}
+
+/// Reads the file of one preset.
+pub fn read_one(text: &str) -> Result<Preset, serde_json::Error> {
+    serde_json::from_str::<Written>(text)?.read()
+}
+
+/// The text of the file of one preset.
+pub fn to_text(preset: &Preset) -> Result<String, serde_json::Error> {
+    let Value::Object(mut body) = serde_json::to_value(&preset.body)? else {
+        return Ok(String::new());
+    };
+    for part in ["id", "name", "order"] {
+        body.remove(part);
+    }
+    let mut text = serde_json::to_string_pretty(&Written {
+        name: preset.name.clone(),
+        description: preset.description.clone(),
+        group: preset.group,
+        body,
+    })?;
+    text.push('\n');
+    Ok(text)
+}
+
+/// A file name for a preset: only what every computer allows.
+pub fn file_name(name: &str) -> String {
+    let allowed = |letter: char| {
+        if letter.is_alphanumeric() {
+            letter.to_ascii_lowercase()
+        } else {
+            '_'
+        }
+    };
+    let name: String = name.trim().chars().map(allowed).collect();
+    format!("{name}.{EXTENSION}")
 }
 
 /// The presets that come with the tool. A test reads the file, so a mistake in it
 /// is found before it ships.
-pub fn built_in() -> &'static [Preset] {
-    static PRESETS: OnceLock<Vec<Preset>> = OnceLock::new();
-    PRESETS.get_or_init(|| read(include_str!("../presets/built_in.json")).unwrap_or_default())
+pub fn built_in() -> &'static [Arc<Preset>] {
+    static PRESETS: OnceLock<Vec<Arc<Preset>>> = OnceLock::new();
+    PRESETS.get_or_init(|| {
+        let presets = read(include_str!("../presets/built_in.json")).unwrap_or_default();
+        presets.into_iter().map(Arc::new).collect()
+    })
 }
 
 pub fn named(name: &str) -> Option<&'static Preset> {
-    built_in().iter().find(|preset| preset.name == name)
+    let mut presets = built_in().iter();
+    presets
+        .find(|preset| preset.name == name)
+        .map(|preset| &**preset)
 }
 
 impl Preset {
+    /// Whether these words are in its name or description. `words` is lower case.
+    pub fn matches(&self, words: &str) -> bool {
+        let has = |text: &str| text.to_lowercase().contains(words);
+        has(&self.name) || has(&self.description)
+    }
+
+    /// A preset like `body`, without what belongs to one place in one system.
+    /// `None` for a balance point: it is nothing without its pair.
+    pub fn like(body: &Body, name: &str, description: &str) -> Option<Self> {
+        if body.kind == Kind::Barycentre {
+            return None;
+        }
+        let mut body = Body {
+            parent: None,
+            pair_with: None,
+            order: 0.0,
+            notes: String::new(),
+            locked: false,
+            hidden_in_editor: false,
+            name: name.to_owned(),
+            ..body.clone()
+        };
+        match &mut body.orbit {
+            Some(orbit) if orbit.mode != OrbitMode::Fixed => orbit.orbit_time_days = None,
+            // Belts lie round their parent. Everything else needs an orbit.
+            None if body.field.is_some() => {}
+            orbit => *orbit = Some(Orbit::circle(1.0, 0.0)),
+        }
+        Some(Self {
+            name: name.to_owned(),
+            description: description.to_owned(),
+            group: Group::of(&body.kind),
+            body,
+        })
+    }
+
     /// The body round `parent`, at a distance and an angle (radians, from above)
     /// at the moment `days`. It has no id and no free name yet.
     ///
@@ -148,6 +241,18 @@ mod tests {
         ] {
             assert!(named(name).is_some());
         }
+    }
+
+    #[test]
+    fn a_saved_preset_reads_back() {
+        for preset in built_in() {
+            let like = Preset::like(&preset.body, &preset.name, "Mine").unwrap();
+            let read = read_one(&to_text(&like).unwrap()).unwrap();
+            assert_eq!((read.name, read.group), (like.name, preset.group));
+            assert_eq!(read.body.radius_km, preset.body.radius_km);
+        }
+        assert_eq!(file_name("Red / hot: moon"), "red___hot__moon.bodypreset");
+        assert!(read_one("{}").is_err());
     }
 
     #[test]

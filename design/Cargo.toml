@@ -12,6 +12,7 @@ glam = { workspace = true }
 # Presets are data files.
 serde = { workspace = true }
 serde_json = { workspace = true }
+thiserror = { workspace = true }
 
 [lints]
 workspace = true

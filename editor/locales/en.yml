@@ -6,17 +6,39 @@ Orrery.File.Broken: This file could not be read, so it is left as it is.
 Orrery.File.Newer: This file was made by a newer version. Settings this version does not know are kept.
 Orrery.File.MissingParent: "\"%{body}\" goes round a body that is not in the file."
 Orrery.File.Loop: "\"%{body}\" goes round itself, through its own children."
+Orrery.File.Saved: Saved
+Orrery.File.SaveProblem: "This could not be saved: %{why}. Your changes are still here."
+Orrery.File.LoadProblem: "The file could not be read, so nothing was changed: %{why}"
+Orrery.File.CopyProblem: "The recovery copy could not be updated: %{why}"
+Orrery.File.Outside: "Another program changed this file. Which version should stay?"
+Orrery.File.KeepMine: Keep mine
+Orrery.File.KeepMineTip: "Keep what is on the screen. Saving replaces the version in the file"
+Orrery.File.LoadTheirs: Load theirs
+Orrery.File.LoadTheirsTip: "Show the version in the file. Undo brings yours back"
+Orrery.File.Kept: "The editor closed before this system was saved. A copy from just before that was kept."
+Orrery.File.Restore: Restore it
+Orrery.File.RestoreTip: "Show the kept copy. Undo brings the saved version back"
+Orrery.File.DropCopy: Throw it away
+Orrery.File.DropCopyTip: "Go on with the saved version and delete the copy"
+Orrery.File.Seen: OK
+Orrery.File.SeenTip: Take this message away
+
+Orrery.Panel.Presets: Presets
+Orrery.Panel.Outliner: Outliner
+Orrery.Panel.Map: Map
+Orrery.Panel.Inspector: Inspector
+Orrery.Panel.IsOpen: "%{panel} is open already"
 
 Orrery.View.TrueScale: True scale
-Orrery.View.TrueScaleTip: "Real distances. Key: 1"
+Orrery.View.TrueScaleTip: "Real distances"
 Orrery.View.SpreadOut: Spread out
-Orrery.View.SpreadOutTip: "Squeezes distances, so that planets and moons are all readable at once. Key: 2"
+Orrery.View.SpreadOutTip: "Squeezes distances, so that planets and moons are all readable at once"
 Orrery.View.Top: Top
-Orrery.View.TopTip: "Look straight down. Key: T"
+Orrery.View.TopTip: "Look straight down"
 Orrery.View.Tilted: Tilted
-Orrery.View.TiltedTip: "Look from the side, to see tilted orbits. Key: T"
+Orrery.View.TiltedTip: "Look from the side, to see tilted orbits"
 Orrery.View.FitAll: Fit all
-Orrery.View.FitAllTip: "Show the whole system. Key: Home"
+Orrery.View.FitAllTip: "Show the whole system"
 
 Orrery.Map.NotToScale: "Spread out: distances are squeezed, not to scale"
 Orrery.Map.ToScale: True scale
@@ -26,17 +48,17 @@ Orrery.Map.Reach: "%{from} to %{to}"
 Orrery.Map.FirstHint: "Drag a planet from Presets and drop it anywhere around the star."
 Orrery.Map.Locked: Locked
 
-Orrery.File.NotSaved: "Changes cannot be saved yet: this version only lets you try the editing"
 
-Orrery.Tool.UndoTip: "Undo. Keys: Ctrl+Z"
-Orrery.Tool.RedoTip: "Redo. Keys: Ctrl+Y"
+Orrery.Tool.UndoTip: "Undo"
+Orrery.Tool.RedoTip: "Redo"
+Orrery.Tool.Save: Save
+Orrery.Tool.SaveTip: Save this star system
+Orrery.Tool.MenuTip: Every command with its keys
 Orrery.Tool.Snap: Snap
 Orrery.Tool.SnapTip: "Snap to round numbers, neighbours and simple orbit time ratios. Hold Alt while dragging to turn it off"
 Orrery.Tool.Fill: Fill
 Orrery.Tool.FillTip: "Add several bodies at once round the selected body"
 
-Orrery.Preset.Heading: Presets
-Orrery.Preset.Drag: drag onto the map
 Orrery.Preset.Tip: "%{about}. Drag onto the map, or double-click to add it round the selected body"
 Orrery.Preset.Hint: "Drop near a planet to make it a moon. Shift: round the star instead. Alt: no snapping. Esc: cancel."
 Orrery.Preset.Around: "%{name}, round %{parent}"
@@ -46,6 +68,28 @@ Orrery.Preset.Moons: Moons
 Orrery.Preset.Fields: Belts and rings
 Orrery.Preset.Small: Small bodies and markers
 Orrery.Preset.Stars: Stars
+Orrery.Preset.Project: This project
+Orrery.Preset.Search: Search presets
+Orrery.Preset.NothingFound: No preset has these words.
+Orrery.Preset.Broken: "%{file} could not be read: %{why}"
+
+Orrery.Outline.Search: Search by name or tag
+Orrery.Outline.NothingFound: No body has these words in its name or tags.
+Orrery.Outline.Several: "%{count} bodies"
+Orrery.Outline.Lock: "Lock, so that it cannot be changed by accident"
+Orrery.Outline.Unlock: Unlock
+Orrery.Outline.Hide: "Hide on the map. The game still shows it"
+Orrery.Outline.Show: Show on the map
+
+Orrery.Kind.Star: Star
+Orrery.Kind.Planet: Planet
+Orrery.Kind.Moon: Moon
+Orrery.Kind.Asteroid: Asteroid
+Orrery.Kind.Comet: Comet
+Orrery.Kind.Field: Belt or ring
+Orrery.Kind.Marker: Marker
+Orrery.Kind.Cloud: Gas cloud
+Orrery.Kind.Barycentre: Balance point
 
 Orrery.Handle.Closest: Closest point
 Orrery.Handle.Farthest: Farthest point
@@ -67,12 +111,16 @@ Orrery.Say.TiltBackwards: "Tilt %{degrees}° (goes round backwards)"
 Orrery.Say.Direction: "Orbit direction %{degrees}°"
 Orrery.Say.Inner: "Inner edge %{km}"
 Orrery.Say.Outer: "Outer edge %{km}"
-Orrery.Say.Locked: "%{name} is locked. Right-click it to unlock it."
+Orrery.Say.Locked: "%{name} is locked. Press its lock in the outliner to unlock it."
 Orrery.Say.TooFar: "%{name} is too far out for %{parent} to hold it. Drag it closer in."
 Orrery.Say.CannotCopy: "The middle of the system and one half of a pair cannot be copied. Select the balance point to copy a pair."
 Orrery.Say.CannotPaste: "There is no copied body to paste."
 Orrery.Say.CannotDelete: "The body everything goes round cannot be deleted."
-Orrery.Say.Hidden: "Hidden. Right-click an empty place to show hidden bodies again."
+Orrery.Say.Limited: "Limited to 100,000 AU. Farther out, places are no longer exact."
+Orrery.Say.OneOrbitTime: "The orbit time of 1 other body changed with it."
+Orrery.Say.OrbitTimes: "The orbit times of %{count} other bodies changed with it."
+Orrery.Say.Refused: "%{field} stays as it was. %{why}"
+Orrery.Say.Hidden: "Hidden. Press its eye in the outliner to show it again."
 
 Orrery.Snap.Snapped: "Snapped: %{why}"
 Orrery.Snap.Round: round number
@@ -87,10 +135,10 @@ Orrery.Refuse.HalfOfPair: "%{name} is half of a pair. Move the balance point ins
 Orrery.Refuse.Middle: "Everything goes round %{name}, so it cannot move"
 Orrery.Refuse.HoldsNothing: "Nothing can go round %{other}"
 
-Orrery.Menu.FlyTo: Fly to (F)
-Orrery.Menu.Duplicate: Duplicate (Ctrl+D)
-Orrery.Menu.Copy: Copy (Ctrl+C)
-Orrery.Menu.Paste: Paste (Ctrl+V)
+Orrery.Menu.FlyTo: "Fly to"
+Orrery.Menu.Duplicate: "Duplicate"
+Orrery.Menu.Copy: "Copy"
+Orrery.Menu.Paste: "Paste"
 Orrery.Menu.Fill: Fill around it...
 Orrery.Menu.FillMiddle: Fill around the middle...
 Orrery.Menu.Pair: Make pair...
@@ -99,9 +147,24 @@ Orrery.Menu.Lock: Lock
 Orrery.Menu.Unlock: Unlock
 Orrery.Menu.Hide: Hide
 Orrery.Menu.ShowHidden: Show hidden bodies
-Orrery.Menu.Delete: Delete (Del)
-Orrery.Menu.DeleteAll: Delete with everything round it (Del)
+Orrery.Menu.Delete: "Delete"
+Orrery.Menu.DeleteAll: "Delete with everything round it"
 Orrery.Menu.DeleteKeep: Delete, keep what goes round it
+Orrery.Menu.Save: Save
+Orrery.Menu.Undo: Undo
+Orrery.Menu.Redo: Redo
+Orrery.Menu.Cut: Cut
+Orrery.Menu.Find: Find a body
+Orrery.Menu.FillAround: Fill...
+Orrery.Menu.LockOrUnlock: Lock or unlock
+Orrery.Menu.SaveAsPreset: Save as preset...
+Orrery.Menu.Snap: Snap on or off
+Orrery.Menu.Tilt: Tilted or from above
+Orrery.Menu.ShowPresets: Show presets
+Orrery.Menu.ShowOutliner: Show outliner
+Orrery.Menu.ShowMap: Show map
+Orrery.Menu.ShowInspector: Show inspector
+Orrery.Menu.ResetLayout: Reset layout
 
 Orrery.Card.Cancel: Cancel
 Orrery.Card.NotPositive: This must be more than 0.
@@ -148,3 +211,192 @@ Orrery.Undo.Fill: "Fill around %{name}"
 Orrery.Undo.Pair: "Make pair with %{name}"
 Orrery.Undo.Lock: "Lock or unlock %{name}"
 Orrery.Undo.Hide: "Hide or show %{name}"
+Orrery.Undo.Value: "Change %{value} of %{name}"
+Orrery.Undo.Load: "Load %{name} again"
+Orrery.Undo.Restore: "Restore the kept copy of %{name}"
+
+Orrery.SavePreset.Heading: "Save %{name} as a preset"
+Orrery.SavePreset.Explained: "Everyone who works on this project can then drag it from Presets."
+Orrery.SavePreset.Name: Name
+Orrery.SavePreset.About: Description
+Orrery.SavePreset.AboutHint: What it is good for
+Orrery.SavePreset.Save: Save preset
+Orrery.SavePreset.Done: "%{name} is now in Presets."
+Orrery.SavePreset.Exists: There is a preset with this name already.
+Orrery.SavePreset.Problem: "This could not be saved: %{why}"
+Orrery.SavePreset.NoName: A name is needed.
+Orrery.SavePreset.NoProject: Presets belong to a project. Open one first.
+Orrery.SavePreset.SelectOne: Select one body to save as a preset.
+
+Orrery.Group.Identity: Name
+Orrery.Group.Orbit: Orbit
+Orrery.Group.Body: Body
+Orrery.Group.Spin: Spin
+Orrery.Group.Look: Look
+Orrery.Group.Game: Game and notes
+Orrery.Group.System: System
+
+Orrery.Inspector.System: "The whole system. Select a body to change that one."
+Orrery.Inspector.Several: "%{count} bodies"
+Orrery.Inspector.SeveralAbout: "What you change is changed for all of them. *2 or +10% works too."
+Orrery.Inspector.Of: "%{kind}, round %{parent}"
+Orrery.Inspector.Middle: "%{kind}, in the middle"
+Orrery.Inspector.Focus: Focus
+Orrery.Inspector.FocusTip: Fly to it on the map
+Orrery.Inspector.DuplicateTip: Copy it with everything round it
+Orrery.Inspector.More: More
+Orrery.Inspector.MoreTip: What else can be done with it
+Orrery.Inspector.Mixed: mixed
+Orrery.Inspector.Nothing: none
+Orrery.Inspector.Auto: auto
+Orrery.Inspector.AutoTip: "It follows from other values now. Typing one sets it, or what it follows from."
+Orrery.Inspector.Reset: Auto
+Orrery.Inspector.ResetTip: Work it out again instead of using your value
+Orrery.Inspector.InGame: "In the game: %{value}"
+Orrery.Inspector.Idle: "It makes no difference at the moment."
+Orrery.Inspector.DragTip: "Drag to change it, slowly with Shift held."
+
+# The fields of the inspector, and what each does.
+Orrery.Field.name: "Name"
+Orrery.Field.average_distance: "Average distance"
+Orrery.Field.closest: "Closest point"
+Orrery.Field.farthest: "Farthest point"
+Orrery.Field.roundness: "Roundness"
+Orrery.Field.tilt: "Tilt"
+Orrery.Field.tilt_direction: "Tilt direction"
+Orrery.Field.orbit_direction: "Orbit direction"
+Orrery.Field.phase: "Phase"
+Orrery.Field.orbit_time: "Orbit time"
+Orrery.Field.place_x: "Place X"
+Orrery.Field.place_y: "Place Y"
+Orrery.Field.place_z: "Place Z"
+Orrery.Field.radius: "Radius"
+Orrery.Field.mass: "Mass"
+Orrery.Field.gravity: "Surface gravity"
+Orrery.Field.density: "Density"
+Orrery.Field.temperature: "Temperature"
+Orrery.Field.brightness: "Brightness"
+Orrery.Field.class: "Ground"
+Orrery.Field.pressure: "Air pressure"
+Orrery.Field.air: "Air"
+Orrery.Field.field_shape: "Shape"
+Orrery.Field.inner_edge: "Inner edge"
+Orrery.Field.outer_edge: "Outer edge"
+Orrery.Field.thickness: "Thickness"
+Orrery.Field.field_tilt: "Tilt"
+Orrery.Field.field_tilt_direction: "Tilt direction"
+Orrery.Field.amount: "Number of rocks"
+Orrery.Field.smallest_rock: "Smallest rock"
+Orrery.Field.largest_rock: "Largest rock"
+Orrery.Field.gaps: "Gaps"
+Orrery.Field.materials: "Materials"
+Orrery.Field.seed: "Seed"
+Orrery.Field.icon: "Icon"
+Orrery.Field.capture_radius: "Arrival distance"
+Orrery.Field.cloud_size: "Size"
+Orrery.Field.cloud_density: "Thickness of gas"
+Orrery.Field.day: "Day length"
+Orrery.Field.axis_tilt: "Axis tilt"
+Orrery.Field.start_turn: "Start"
+Orrery.Field.tidally_locked: "Same side to parent"
+Orrery.Field.color: "Colour"
+Orrery.Field.star_color: "Light colour"
+Orrery.Field.reflectivity: "Reflectivity"
+Orrery.Field.cloud_cover: "Clouds"
+Orrery.Field.ocean_cover: "Oceans"
+Orrery.Field.stretch: "Stretch"
+Orrery.Field.wobble: "Wobble"
+Orrery.Field.tail: "Tail"
+Orrery.Field.movement: "Movement"
+Orrery.Field.content: "Level or object"
+Orrery.Field.tags: "Tags"
+Orrery.Field.notes: "Notes"
+Orrery.Field.locked: "Locked"
+Orrery.Field.hidden: "Hidden here"
+Orrery.Field.system_name: "Name"
+Orrery.Field.cruise_speed: "Cruise speed"
+Orrery.Field.distance_scale: "Distance scale"
+Orrery.Field.size_scale: "Size scale"
+Orrery.Field.epoch: "Start date"
+
+Orrery.About.name: "What this body is called."
+Orrery.About.average_distance: "How far from its parent it goes round on average. Earth is 1 AU, which is 149.6 million km."
+Orrery.About.closest: "How near it comes to its parent, in km or AU. Earth comes as near as 0.983 AU."
+Orrery.About.farthest: "How far it gets from its parent, in km or AU. Earth gets as far as 1.017 AU."
+Orrery.About.roundness: "How long the orbit is, without a unit: 0 is a circle, and nearly 1 is a long, thin orbit. Earth is 0.017 and Pluto 0.25."
+Orrery.About.tilt: "How far the orbit leans, in degrees. The Moon's orbit leans 5.1°. Above 90° it goes round backwards."
+Orrery.About.tilt_direction: "Which way the orbit leans, in degrees round its parent."
+Orrery.About.orbit_direction: "Where on the orbit its closest point is, in degrees. It turns the whole orbit round."
+Orrery.About.phase: "Where on its orbit the body starts, in degrees from the closest point."
+Orrery.About.orbit_time: "How long it takes to go round once, in days. Earth takes 365.25 days."
+Orrery.About.place_x: "Where it stands beside its parent, in km or AU. Fixed bodies do not move."
+Orrery.About.place_y: "How high above its parent it stands, in km or AU. 0 is level with it."
+Orrery.About.place_z: "Where it stands beside its parent, in km or AU, across X."
+Orrery.About.radius: "From the middle to the ground, in km. Earth is 6,371 km. The mass changes with it, except for stars and giant planets."
+Orrery.About.mass: "How heavy it is, in kg. It sets how long others take to go round it. You can type 1 earth."
+Orrery.About.gravity: "How strongly it pulls on its ground, in g. Earth is 1 g and the Moon 0.17 g. Typing one changes the mass."
+Orrery.About.density: "How heavy its material is, in g/cm³. Water is 1, rock about 3 and Earth 5.5. Typing one changes the mass."
+Orrery.About.temperature: "How hot the star's surface is, in kelvin. The Sun is 5,772 K. Cooler is red, hotter is blue."
+Orrery.About.brightness: "How much light the star gives, compared with the Sun."
+Orrery.About.class: "What the ground is like. The game chooses the surface from it."
+Orrery.About.pressure: "How thick the air is at the ground, in bar. Earth is about 1 bar, and 0 is no air."
+Orrery.About.air: "What the air is made of, in your own words, such as nitrogen and oxygen."
+Orrery.About.field_shape: "A belt lies round a star, and a ring round a planet."
+Orrery.About.inner_edge: "Where the rocks begin, in km or AU from the middle. The main asteroid belt begins at 2.1 AU."
+Orrery.About.outer_edge: "Where the rocks end, in km or AU from the middle. The main asteroid belt ends at 3.3 AU."
+Orrery.About.thickness: "How high the rocks are spread, in km or AU. Saturn's rings are less than 1 km thick."
+Orrery.About.field_tilt: "How far the belt or ring leans, in degrees. 0 is level."
+Orrery.About.field_tilt_direction: "Which way it leans, in degrees round the middle."
+Orrery.About.amount: "How many rocks there are. The map shows only some of them."
+Orrery.About.smallest_rock: "How large the smallest rocks are, in metres. A car is about 4 m."
+Orrery.About.largest_rock: "How large the largest rocks are, in metres or km. Ceres in the main belt is 940 km wide."
+Orrery.About.gaps: "Bands without rocks, such as 2.4 AU to 2.5 AU. Put ; between several."
+Orrery.About.materials: "What the rocks are made of and how much of each, such as rock 80%, ice 20%."
+Orrery.About.seed: "A number that decides where each rock is. The same one always gives the same rocks."
+Orrery.About.icon: "How it is shown on the map."
+Orrery.About.capture_radius: "How near a ship must come to arrive here, in km."
+Orrery.About.cloud_size: "How far the gas reaches from its middle, in km or AU."
+Orrery.About.cloud_density: "How hard it is to see through: 0 is clear and 1 is solid."
+Orrery.About.day: "How long it takes to turn round once, in hours. Earth takes 23.93 hours. Below 0 it turns backwards."
+Orrery.About.axis_tilt: "How far it leans while it turns, in degrees. Earth's 23.4° gives it seasons."
+Orrery.About.start_turn: "How far it has turned at the start, in degrees."
+Orrery.About.tidally_locked: "It always shows the same side to its parent, as the Moon does to Earth."
+Orrery.About.color: "Its colour on the map, and of its orbit."
+Orrery.About.star_color: "The colour of its light. It follows from the temperature until you choose one."
+Orrery.About.reflectivity: "How much light it throws back: 0 is black and 1 is white. Earth is 0.3."
+Orrery.About.cloud_cover: "How much of it is under clouds, from 0 to 1. Earth is about 0.67."
+Orrery.About.ocean_cover: "How much of it is under water, from 0 to 1. Earth is 0.71."
+Orrery.About.stretch: "How long it is compared with its width: 1 is a ball and 2 is twice as long."
+Orrery.About.wobble: "How much it wobbles while it turns, in degrees. 0 is steady."
+Orrery.About.tail: "Has a tail near a star, as a comet does."
+Orrery.About.movement: "Whether it goes round, stays at the same place on its orbit, or stands at a fixed place."
+Orrery.About.content: "What the game loads there: the path of a level or object in this project."
+Orrery.About.tags: "Words to find it by, with commas between them. The game can read them too."
+Orrery.About.notes: "Anything to remember. Only the editor shows it."
+Orrery.About.locked: "Keeps it from being changed by accident."
+Orrery.About.hidden: "Hides it on this map. The game still shows it."
+Orrery.About.system_name: "What this star system is called."
+Orrery.About.cruise_speed: "How fast ships travel, in km/s, for the travel times this editor shows. Light goes 299,792 km/s."
+Orrery.About.distance_scale: "Distances in the game compared with real ones. 0.1 brings everything ten times nearer."
+Orrery.About.size_scale: "Sizes in the game compared with real ones. 0.1 makes every body ten times smaller."
+Orrery.About.epoch: "The date at time zero, as year-month-day."
+
+Orrery.Choice.barren: "Barren"
+Orrery.Choice.rocky: "Rocky"
+Orrery.Choice.desert: "Desert"
+Orrery.Choice.ocean: "Ocean"
+Orrery.Choice.earthlike: "Like Earth"
+Orrery.Choice.ice: "Ice"
+Orrery.Choice.lava: "Lava"
+Orrery.Choice.gas_giant: "Gas giant"
+Orrery.Choice.ice_giant: "Ice giant"
+Orrery.Choice.dwarf: "Dwarf"
+Orrery.Choice.belt: "Belt"
+Orrery.Choice.ring: "Ring"
+Orrery.Choice.station: "Station"
+Orrery.Choice.beacon: "Beacon"
+Orrery.Choice.jump_point: "Jump point"
+Orrery.Choice.custom: "Custom"
+Orrery.Choice.moving: "Goes round"
+Orrery.Choice.held: "Stays on its orbit"
+Orrery.Choice.fixed: "Fixed place"

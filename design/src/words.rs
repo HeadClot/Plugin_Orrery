@@ -4,14 +4,19 @@ use orrery_core::constants::{AU_KM, DAYS_PER_YEAR};
 
 /// Four digits that matter, with commas: `1,234`, `0.8412`, `5.2`.
 pub fn number(value: f64) -> String {
+    digits(value, 4)
+}
+
+/// So many digits that matter, with commas.
+pub fn digits(value: f64, count: usize) -> String {
     if value == 0.0 || !value.is_finite() {
         return if value == 0.0 { "0" } else { "-" }.to_owned();
     }
     let size = value.abs().log10().floor();
     if !(-4.0..15.0).contains(&size) {
-        return format!("{value:.3e}");
+        return format!("{value:.*e}", count.saturating_sub(1));
     }
-    let decimals = (3.0 - size).max(0.0) as usize;
+    let decimals = (count as f64 - 1.0 - size).max(0.0) as usize;
     let text = format!("{:.*}", decimals, value.abs());
     let (whole, part) = text.split_once('.').unwrap_or((&text, ""));
     let mut shown = String::new();
