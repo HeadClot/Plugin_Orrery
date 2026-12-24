@@ -1,0 +1,20 @@
+[package]
+name = "orrery_core"
+version = "0.1.0"
+edition = "2021"
+publish = false
+license = "MPL-2.0"
+description = "Solar systems (pulsar.orrery): the .starsystem file, orbits, units, belts and game scales. No engine and no UI, so the editor and the game share it."
+
+[dependencies]
+glam = { workspace = true }
+# Sines and roots from code instead of the operating system, so every platform
+# gets the same digits.
+libm = "0.2.16"
+serde = { workspace = true }
+# `float_roundtrip`: without it a number read back can differ in its last digit.
+serde_json = { workspace = true, features = ["float_roundtrip"] }
+thiserror = { workspace = true }
+
+[lints]
+workspace = true

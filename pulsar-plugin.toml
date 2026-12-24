@@ -1,0 +1,15 @@
+# The `pulsar.orrery` plugin's descriptor. A project turns it on or off in its
+# Pulsar.toml (`[plugins]`). Turned off, the `.starsystem` file type and its
+# editor are absent. Its root crate carries this file
+# (`pulsar_plugins::installed!`).
+id = "pulsar.orrery"
+name = "Orrery"
+description = "The .starsystem file type and its editor: lay out solar systems by hand, with stars, planets, moons, belts and their orbits"
+enabled_by_default = true
+requires = []
+
+# The plugin's root crate (the package in this directory): the one place it
+# registers what it contributes. An editor tool for now: a game does not link it
+# until there is a component that places a system in a level.
+root = "orrery_plugin"
+editor_only = true

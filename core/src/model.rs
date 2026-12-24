@@ -1,0 +1,503 @@
+//! What a solar system and its bodies hold, as saved in the file.
+//!
+//! Only what the designer decided is here. What follows from it (gravity,
+//! density, orbit time) is worked out by [`crate::links`], so the two can never
+//! disagree. Each part keeps the fields it does not know in `other` and writes
+//! them back, so a file from a newer version loses nothing.
+
+use crate::{BodyId, Random};
+use serde::{Deserialize, Serialize};
+use serde_json::{Map, Value};
+use std::collections::{BTreeMap, BTreeSet};
+
+/// The version of the file format this code writes.
+pub const FORMAT: u32 = 1;
+
+/// A list of names saved as text. A name this version does not know is kept.
+macro_rules! names {
+    ($(#[$about:meta])* $name:ident { $($(#[$each:meta])* $variant:ident = $text:literal,)* }) => {
+        $(#[$about])*
+        #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+        #[serde(from = "String", into = "String")]
+        pub enum $name {
+            $($(#[$each])* $variant,)*
+            /// A name from a newer version of the tool.
+            Other(String),
+        }
+
+        impl $name {
+            /// Every name this version knows.
+            pub const ALL: &'static [$name] = &[$($name::$variant),*];
+
+            /// The name as the file holds it.
+            pub fn as_str(&self) -> &str {
+                match self {
+                    $(Self::$variant => $text,)*
+                    Self::Other(name) => name,
+                }
+            }
+        }
+
+        impl From<String> for $name {
+            fn from(name: String) -> Self {
+                match name.as_str() {
+                    $($text => Self::$variant,)*
+                    _ => Self::Other(name),
+                }
+            }
+        }
+
+        impl From<$name> for String {
+            fn from(name: $name) -> Self {
+                name.as_str().to_owned()
+            }
+        }
+    };
+}
+
+names! {
+    /// What a body is.
+    Kind {
+        Star = "star",
+        Planet = "planet",
+        Moon = "moon",
+        Asteroid = "asteroid",
+        Comet = "comet",
+        /// Many small rocks described by one recipe: a belt, a ring or a cluster.
+        Field = "field",
+        /// The invisible balance point a pair goes round. Its mass is its members'.
+        Barycentre = "barycentre",
+        /// A place, not a rock: a station, beacon or jump point.
+        Marker = "marker",
+        Cloud = "cloud",
+    }
+}
+
+names! {
+    /// How a body gets its place.
+    OrbitMode {
+        /// Goes round its parent as time passes.
+        Moving = "moving",
+        /// Stays where its orbit puts it at time zero.
+        Held = "held",
+        /// Has no orbit, only a plain position beside its parent.
+        Fixed = "fixed",
+    }
+}
+
+names! {
+    /// The broad type of a planet or moon.
+    SurfaceClass {
+        Barren = "barren",
+        Rocky = "rocky",
+        Desert = "desert",
+        Ocean = "ocean",
+        Earthlike = "earthlike",
+        Ice = "ice",
+        Lava = "lava",
+        GasGiant = "gas_giant",
+        IceGiant = "ice_giant",
+        Dwarf = "dwarf",
+    }
+}
+
+names! {
+    /// How a field's rocks are spread.
+    FieldShape {
+        /// A wide band round a star.
+        Belt = "belt",
+        /// A flat disc round a planet.
+        Ring = "ring",
+        /// A ball of rocks at the field's own place.
+        Cluster = "cluster",
+    }
+}
+
+fn one() -> f64 {
+    1.0
+}
+
+fn is_off(value: &bool) -> bool {
+    !value
+}
+
+/// One solar system: the whole file.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct System {
+    /// The version of the file format. A newer file keeps its own number.
+    pub format: u32,
+    pub name: String,
+    /// The calendar date of time zero, such as `2950-01-01`. Only for show.
+    #[serde(default)]
+    pub epoch: String,
+    /// Sizes in the game compared with real sizes. 1 is real.
+    #[serde(default = "one")]
+    pub size_scale: f64,
+    /// Distances in the game compared with real distances. 1 is real.
+    #[serde(default = "one")]
+    pub distance_scale: f64,
+    /// The speed travel times are worked out from.
+    #[serde(default = "default_cruise_speed")]
+    pub cruise_speed_km_s: f64,
+    /// Every body by id. In the file, a list in id order.
+    #[serde(default, with = "body_list")]
+    pub bodies: BTreeMap<BodyId, Body>,
+    #[serde(flatten)]
+    pub other: Map<String, Value>,
+}
+
+fn default_cruise_speed() -> f64 {
+    50_000.0
+}
+
+/// One body: a star, planet, moon, rock, field, balance point or marker.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct Body {
+    pub id: BodyId,
+    pub name: String,
+    pub kind: Kind,
+    /// The body it goes round. Only the middle of the system has none.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub parent: Option<BodyId>,
+    /// Its place among its siblings in the outliner, smallest first.
+    #[serde(default)]
+    pub order: f64,
+    /// The other half of a pair that goes round the same balance point.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub pair_with: Option<BodyId>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub orbit: Option<Orbit>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub radius_km: Option<f64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub mass_kg: Option<f64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub spin: Option<Spin>,
+    /// Its colour on the map, as `#rrggbb`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub color: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub star: Option<Star>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub surface: Option<Surface>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub rock: Option<Rock>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub field: Option<Field>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub marker: Option<Marker>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub cloud: Option<Cloud>,
+    /// The level or class that appears at this body in the game.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub content: Option<String>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub tags: Vec<String>,
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub notes: String,
+    #[serde(default, skip_serializing_if = "is_off")]
+    pub locked: bool,
+    #[serde(default, skip_serializing_if = "is_off")]
+    pub hidden_in_editor: bool,
+    #[serde(flatten)]
+    pub other: Map<String, Value>,
+}
+
+/// The path a body follows round its parent.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct Orbit {
+    pub mode: OrbitMode,
+    /// Halfway between the closest and farthest points (semi-major axis).
+    pub average_distance_km: f64,
+    /// 0 is a circle; always below 1 (eccentricity).
+    #[serde(default)]
+    pub roundness: f64,
+    /// 0 to 180. Above 90 the body goes round backwards (inclination).
+    #[serde(default)]
+    pub tilt_deg: f64,
+    /// Where the orbit climbs through the flat plane (longitude of ascending node).
+    #[serde(default)]
+    pub tilt_direction_deg: f64,
+    /// Which way the closest point lies (argument of periapsis).
+    #[serde(default)]
+    pub orbit_direction_deg: f64,
+    /// How far round the body is at time zero (mean anomaly).
+    #[serde(default)]
+    pub phase_deg: f64,
+    /// An orbit time chosen by the designer instead of the worked-out one.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub orbit_time_days: Option<f64>,
+    /// The place beside the parent when the mode is `fixed`. Y is up.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub fixed_position_km: Option<[f64; 3]>,
+    #[serde(flatten)]
+    pub other: Map<String, Value>,
+}
+
+/// How a body turns.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct Spin {
+    /// One full turn. Not used while tidally locked.
+    pub day_hours: f64,
+    #[serde(default)]
+    pub axial_tilt_deg: f64,
+    #[serde(default)]
+    pub start_deg: f64,
+    /// Always shows its parent the same side.
+    #[serde(default, skip_serializing_if = "is_off")]
+    pub tidally_locked: bool,
+    #[serde(flatten)]
+    pub other: Map<String, Value>,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct Star {
+    pub temperature_k: f64,
+    /// Light given off, compared with the Sun.
+    pub brightness_suns: f64,
+    /// Replaces the colour that follows from the temperature.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub color_override: Option<String>,
+    #[serde(flatten)]
+    pub other: Map<String, Value>,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct Surface {
+    pub class: SurfaceClass,
+    /// Air pressure at the ground. The Earth's is about 1.
+    #[serde(default)]
+    pub pressure_bar: f64,
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub air: String,
+    /// The share of light it reflects, 0 to 1.
+    #[serde(default)]
+    pub reflectivity: f64,
+    #[serde(default)]
+    pub cloud_cover: f64,
+    #[serde(default)]
+    pub ocean_cover: f64,
+    #[serde(flatten)]
+    pub other: Map<String, Value>,
+}
+
+/// What only asteroids and comets have.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct Rock {
+    /// Length compared with width. 1 is round.
+    #[serde(default = "one")]
+    pub stretch: f64,
+    #[serde(default)]
+    pub wobble_deg: f64,
+    #[serde(default, skip_serializing_if = "is_off")]
+    pub tail: bool,
+    #[serde(flatten)]
+    pub other: Map<String, Value>,
+}
+
+/// The recipe of a belt, ring or cluster. Belts and rings lie round their
+/// parent; a cluster lies round its own place and reaches out to `outer_km`.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct Field {
+    pub shape: FieldShape,
+    #[serde(default)]
+    pub inner_km: f64,
+    pub outer_km: f64,
+    #[serde(default)]
+    pub thickness_km: f64,
+    #[serde(default)]
+    pub tilt_deg: f64,
+    #[serde(default)]
+    pub tilt_direction_deg: f64,
+    /// How many rocks the whole field has.
+    pub amount: u64,
+    pub smallest_rock_m: f64,
+    pub largest_rock_m: f64,
+    /// Bands without rocks, as `[inner, outer]` distances.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub gaps_km: Vec<[f64; 2]>,
+    /// What the rocks are made of: material names with their shares.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub materials: BTreeMap<String, f64>,
+    /// The same seed always gives the same rocks.
+    pub seed: u64,
+    #[serde(flatten)]
+    pub other: Map<String, Value>,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct Marker {
+    pub icon: String,
+    /// How near a ship must be to count as arrived.
+    #[serde(default)]
+    pub capture_radius_km: f64,
+    #[serde(flatten)]
+    pub other: Map<String, Value>,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct Cloud {
+    pub size_km: f64,
+    /// 0 is empty, 1 is as thick as it gets.
+    pub density: f64,
+    #[serde(flatten)]
+    pub other: Map<String, Value>,
+}
+
+impl Orbit {
+    /// A circle at `distance_km`, starting `phase_deg` round.
+    pub fn circle(distance_km: f64, phase_deg: f64) -> Self {
+        Self {
+            mode: OrbitMode::Moving,
+            average_distance_km: distance_km,
+            roundness: 0.0,
+            tilt_deg: 0.0,
+            tilt_direction_deg: 0.0,
+            orbit_direction_deg: 0.0,
+            phase_deg,
+            orbit_time_days: None,
+            fixed_position_km: None,
+            other: Map::new(),
+        }
+    }
+}
+
+impl Body {
+    /// A body with nothing but a name and a kind.
+    pub fn new(id: BodyId, name: impl Into<String>, kind: Kind) -> Self {
+        Self {
+            id,
+            name: name.into(),
+            kind,
+            parent: None,
+            order: 0.0,
+            pair_with: None,
+            orbit: None,
+            radius_km: None,
+            mass_kg: None,
+            spin: None,
+            color: None,
+            star: None,
+            surface: None,
+            rock: None,
+            field: None,
+            marker: None,
+            cloud: None,
+            content: None,
+            tags: Vec::new(),
+            notes: String::new(),
+            locked: false,
+            hidden_in_editor: false,
+            other: Map::new(),
+        }
+    }
+}
+
+impl System {
+    /// A system with no bodies.
+    pub fn empty(name: impl Into<String>) -> Self {
+        Self {
+            format: FORMAT,
+            name: name.into(),
+            epoch: "2950-01-01".to_owned(),
+            size_scale: 1.0,
+            distance_scale: 1.0,
+            cruise_speed_km_s: default_cruise_speed(),
+            bodies: BTreeMap::new(),
+            other: Map::new(),
+        }
+    }
+
+    /// What a new file holds: one star like the Sun.
+    pub fn with_one_star(name: impl Into<String>, star: BodyId) -> Self {
+        use crate::constants::{SUN_MASS_KG, SUN_RADIUS_KM};
+        let mut system = Self::empty(name);
+        let mut body = Body::new(star, "Star", Kind::Star);
+        body.radius_km = Some(SUN_RADIUS_KM);
+        body.mass_kg = Some(SUN_MASS_KG);
+        body.color = Some("#ffd27a".to_owned());
+        body.star = Some(Star {
+            temperature_k: 5_772.0,
+            brightness_suns: 1.0,
+            color_override: None,
+            other: Map::new(),
+        });
+        system.insert(body);
+        system
+    }
+
+    /// Adds `body`, or replaces the one with its id.
+    pub fn insert(&mut self, body: Body) {
+        self.bodies.insert(body.id.clone(), body);
+    }
+
+    pub fn body(&self, id: &BodyId) -> Option<&Body> {
+        self.bodies.get(id)
+    }
+
+    /// An id no body here has.
+    pub fn free_id(&self, random: &mut Random) -> BodyId {
+        loop {
+            let id = BodyId::from_random(random.next());
+            if !self.bodies.contains_key(&id) {
+                return id;
+            }
+        }
+    }
+
+    /// The bodies directly round `parent` (`None`: the middle of the system),
+    /// in outliner order.
+    pub fn children(&self, parent: Option<&BodyId>) -> Vec<&Body> {
+        let mut children: Vec<&Body> = self
+            .bodies
+            .values()
+            .filter(|body| body.parent.as_ref() == parent)
+            .collect();
+        children.sort_by(|a, b| a.order.total_cmp(&b.order));
+        children
+    }
+
+    /// The parents above `id`, nearest first. It ends at a parent that is not in
+    /// the file, and at a loop, so a damaged file cannot hang the tool.
+    pub fn ancestors(&self, id: &BodyId) -> Vec<&Body> {
+        let mut seen = BTreeSet::from([id]);
+        let mut above = Vec::new();
+        let mut next = self.body(id).and_then(|body| body.parent.as_ref());
+        while let Some(parent) = next.and_then(|id| self.body(id)) {
+            if !seen.insert(&parent.id) {
+                break;
+            }
+            above.push(parent);
+            next = parent.parent.as_ref();
+        }
+        above
+    }
+}
+
+/// Bodies in the file: a list in id order. Two people adding bodies then rarely
+/// touch the same lines, so their files merge.
+mod body_list {
+    use super::{Body, BodyId};
+    use serde::{de::Error as _, Deserialize as _, Deserializer, Serializer};
+    use std::collections::BTreeMap;
+
+    pub fn serialize<S: Serializer>(
+        bodies: &BTreeMap<BodyId, Body>,
+        to: S,
+    ) -> Result<S::Ok, S::Error> {
+        to.collect_seq(bodies.values())
+    }
+
+    pub fn deserialize<'de, D: Deserializer<'de>>(
+        from: D,
+    ) -> Result<BTreeMap<BodyId, Body>, D::Error> {
+        let mut bodies = BTreeMap::new();
+        for body in Vec::<Body>::deserialize(from)? {
+            let id = body.id.clone();
+            if bodies.insert(id.clone(), body).is_some() {
+                return Err(D::Error::custom(format!("two bodies have the id \"{id}\"")));
+            }
+        }
+        Ok(bodies)
+    }
+}

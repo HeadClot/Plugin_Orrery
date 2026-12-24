@@ -1,0 +1,28 @@
+[package]
+name = "orrery_plugin"
+license = "MPL-2.0"
+version = "0.1.0"
+edition = "2021"
+publish = false
+description = "Orrery (pulsar.orrery): the plugin's root crate, the one place it registers the .starsystem file type and its editor"
+
+[features]
+# The plugin as a library of its own, loaded by the editor from plugins/editor:
+# cargo build -p <this package> --release --features dll
+dll = ["dep:plugin_editor_api", "plugin_editor_api/editor", "plugin_editor_api/shared-dylibs"]
+
+[dependencies]
+# The plugin library's editor plugin entry point (feature `dll`).
+plugin_editor_api = { workspace = true, optional = true }
+# The plugin gate and the editor provider's registration.
+pulsar_plugins = { workspace = true }
+plugin_manager = { workspace = true }
+orrery_core = { workspace = true }
+orrery_editor = { workspace = true }
+
+[lints]
+workspace = true
+
+# Also the plugin as a library of its own (feature `dll`, loaded by the editor).
+[lib]
+crate-type = ["cdylib", "rlib"]

@@ -1,0 +1,283 @@
+{
+  "format": 1,
+  "name": "Broken on purpose",
+  "epoch": "2950-01-01",
+  "size_scale": 1.0,
+  "distance_scale": 1.0,
+  "cruise_speed_km_s": 50000.0,
+  "bodies": [
+    {
+      "id": "d4orzvkt",
+      "name": "Loose",
+      "kind": "planet",
+      "parent": "uhae9scq",
+      "order": 3.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 149597870.7,
+        "roundness": 0.0,
+        "tilt_deg": 0.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 0.0
+      },
+      "radius_km": 6371.0,
+      "mass_kg": 5.97e+24,
+      "color": "#5b9ee0",
+      "surface": {
+        "class": "earthlike",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "e9ujajr0",
+      "name": "Shove",
+      "kind": "planet",
+      "parent": "uhae9scq",
+      "order": 8.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 897587224.1999999,
+        "roundness": 0.0,
+        "tilt_deg": 0.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 20.0
+      },
+      "radius_km": 68000.0,
+      "mass_kg": 1.6e+27,
+      "color": "#d9b88a",
+      "surface": {
+        "class": "gas_giant",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "gatlqvfd",
+      "name": "Weft",
+      "kind": "planet",
+      "parent": "uhae9scq",
+      "order": 7.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 359034889.67999995,
+        "roundness": 0.0,
+        "tilt_deg": 0.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 180.0
+      },
+      "radius_km": 4100.0,
+      "mass_kg": 1.1e+24,
+      "color": "#d08c52",
+      "surface": {
+        "class": "desert",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "gyv9vdvb",
+      "name": "Runaway",
+      "kind": "moon",
+      "parent": "d4orzvkt",
+      "order": 4.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 1300000.0,
+        "roundness": 0.0,
+        "tilt_deg": 0.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 70.0
+      },
+      "radius_km": 1700.0,
+      "mass_kg": 7e+22,
+      "color": "#b4b2ae",
+      "surface": {
+        "class": "rocky",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "hrjn494j",
+      "name": "Push",
+      "kind": "planet",
+      "parent": "uhae9scq",
+      "order": 9.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 1047185094.8999999,
+        "roundness": 0.0,
+        "tilt_deg": 0.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 250.0
+      },
+      "radius_km": 68000.0,
+      "mass_kg": 1.6e+27,
+      "color": "#d9b88a",
+      "surface": {
+        "class": "gas_giant",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "ivl8jawc",
+      "name": "Bully",
+      "kind": "moon",
+      "parent": "r82bntwz",
+      "order": 11.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 40000.0,
+        "roundness": 0.0,
+        "tilt_deg": 0.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 0.0
+      },
+      "radius_km": 1500.0,
+      "mass_kg": 4.5e+22,
+      "color": "#d3e6ee",
+      "surface": {
+        "class": "ice",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "p3egvju0",
+      "name": "Weaver",
+      "kind": "planet",
+      "parent": "uhae9scq",
+      "order": 6.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 299195741.4,
+        "roundness": 0.4,
+        "tilt_deg": 0.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 90.0
+      },
+      "radius_km": 5200.0,
+      "mass_kg": 2.9e+24,
+      "color": "#b08d74",
+      "surface": {
+        "class": "rocky",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "qmzmyo2n",
+      "name": "Diver",
+      "kind": "planet",
+      "parent": "uhae9scq",
+      "order": 2.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 2991957.414,
+        "roundness": 0.9,
+        "tilt_deg": 0.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 0.0
+      },
+      "radius_km": 5200.0,
+      "mass_kg": 2.9e+24,
+      "color": "#b08d74",
+      "surface": {
+        "class": "rocky",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "r82bntwz",
+      "name": "Tiny",
+      "kind": "planet",
+      "parent": "uhae9scq",
+      "order": 10.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 2094370189.7999997,
+        "roundness": 0.0,
+        "tilt_deg": 0.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 300.0
+      },
+      "radius_km": 1100.0,
+      "mass_kg": 1.2e+22,
+      "color": "#a79c93",
+      "surface": {
+        "class": "dwarf",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "tdpu8dvf",
+      "name": "Crumbler",
+      "kind": "moon",
+      "parent": "d4orzvkt",
+      "order": 5.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 13000.0,
+        "roundness": 0.0,
+        "tilt_deg": 0.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 200.0
+      },
+      "radius_km": 1500.0,
+      "mass_kg": 4.5e+22,
+      "color": "#d3e6ee",
+      "surface": {
+        "class": "ice",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "uhae9scq",
+      "name": "Star",
+      "kind": "star",
+      "order": 1.0,
+      "radius_km": 695700.0,
+      "mass_kg": 1.989e+30,
+      "color": "#ffd27a",
+      "star": {
+        "temperature_k": 5772.0,
+        "brightness_suns": 1.0
+      }
+    }
+  ]
+}

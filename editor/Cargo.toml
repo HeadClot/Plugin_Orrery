@@ -1,0 +1,24 @@
+[package]
+name = "orrery_editor"
+version = "0.1.0"
+edition = "2021"
+publish = false
+license = "MPL-2.0"
+description = "The solar system editor (pulsar.orrery): the .starsystem file type and the tab that opens one"
+
+[dependencies]
+orrery_core = { workspace = true }
+# The file type, its editor and the project's files.
+plugin_manager = { workspace = true }
+plugin_editor_api = { workspace = true, features = ["editor"] }
+engine_fs = { workspace = true }
+# Reads files in a task, never on the thread that draws.
+editor_task_queue = { workspace = true }
+ui_common = { workspace = true }
+gpui-ce = { workspace = true }
+ui = { workspace = true }
+serde_json = { workspace = true }
+rust-i18n = { workspace = true }
+
+[lints]
+workspace = true

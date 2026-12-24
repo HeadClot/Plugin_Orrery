@@ -1,0 +1,5317 @@
+{
+  "format": 1,
+  "name": "Crowded",
+  "epoch": "2950-01-01",
+  "size_scale": 1.0,
+  "distance_scale": 1.0,
+  "cruise_speed_km_s": 50000.0,
+  "bodies": [
+    {
+      "id": "a5em6c6e",
+      "name": "Moon 10-9",
+      "kind": "moon",
+      "parent": "s8rtu8nm",
+      "order": 112.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 247955.322265625,
+        "roundness": 0.01,
+        "tilt_deg": 0.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 88.0
+      },
+      "radius_km": 1500.0,
+      "mass_kg": 4.5e+22,
+      "color": "#d3e6ee",
+      "surface": {
+        "class": "ice",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "aa743fyv",
+      "name": "Moon 5-4",
+      "kind": "moon",
+      "parent": "rr7s56wi",
+      "order": 51.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 81250.0,
+        "roundness": 0.01,
+        "tilt_deg": 3.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 303.0
+      },
+      "radius_km": 1500.0,
+      "mass_kg": 4.5e+22,
+      "color": "#d3e6ee",
+      "surface": {
+        "class": "ice",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "aefzt30w",
+      "name": "Planet 16",
+      "kind": "planet",
+      "parent": "kuvu2x0g",
+      "order": 165.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 4046254488.665396,
+        "roundness": 0.03,
+        "tilt_deg": 0.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 255.0
+      },
+      "radius_km": 5200.0,
+      "mass_kg": 2.9e+24,
+      "color": "#b08d74",
+      "surface": {
+        "class": "rocky",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "ail1oc7d",
+      "name": "Moon 1-7",
+      "kind": "moon",
+      "parent": "kdmkffxq",
+      "order": 9.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 158691.40625,
+        "roundness": 0.01,
+        "tilt_deg": 2.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 246.0
+      },
+      "radius_km": 1500.0,
+      "mass_kg": 4.5e+22,
+      "color": "#d3e6ee",
+      "surface": {
+        "class": "ice",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "ao4bbbp2",
+      "name": "Moon 1-10",
+      "kind": "moon",
+      "parent": "kdmkffxq",
+      "order": 12.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 309944.15283203125,
+        "roundness": 0.01,
+        "tilt_deg": 1.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 189.0
+      },
+      "radius_km": 1500.0,
+      "mass_kg": 4.5e+22,
+      "color": "#d3e6ee",
+      "surface": {
+        "class": "ice",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "azjxxw24",
+      "name": "Moon 15-6",
+      "kind": "moon",
+      "parent": "l9915r72",
+      "order": 161.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 1660156.25,
+        "roundness": 0.01,
+        "tilt_deg": 1.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 145.0
+      },
+      "radius_km": 1500.0,
+      "mass_kg": 4.5e+22,
+      "color": "#d3e6ee",
+      "surface": {
+        "class": "ice",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "b0gzhik8",
+      "name": "Moon 18-1",
+      "kind": "moon",
+      "parent": "v1suhnyu",
+      "order": 186.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 544000.0,
+        "roundness": 0.01,
+        "tilt_deg": 0.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 0.0
+      },
+      "radius_km": 1500.0,
+      "mass_kg": 4.5e+22,
+      "color": "#d3e6ee",
+      "surface": {
+        "class": "ice",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "b4bagamx",
+      "name": "Moon 18-7",
+      "kind": "moon",
+      "parent": "v1suhnyu",
+      "order": 192.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 2075195.3125,
+        "roundness": 0.01,
+        "tilt_deg": 2.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 246.0
+      },
+      "radius_km": 1500.0,
+      "mass_kg": 4.5e+22,
+      "color": "#d3e6ee",
+      "surface": {
+        "class": "ice",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "b8eno230",
+      "name": "Moon 17-5",
+      "kind": "moon",
+      "parent": "rldei5kk",
+      "order": 180.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 101562.5,
+        "roundness": 0.01,
+        "tilt_deg": 0.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 44.0
+      },
+      "radius_km": 1500.0,
+      "mass_kg": 4.5e+22,
+      "color": "#d3e6ee",
+      "surface": {
+        "class": "ice",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "baxsowf5",
+      "name": "Moon 11-9",
+      "kind": "moon",
+      "parent": "ogco1yi3",
+      "order": 123.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 247955.322265625,
+        "roundness": 0.01,
+        "tilt_deg": 0.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 88.0
+      },
+      "radius_km": 1500.0,
+      "mass_kg": 4.5e+22,
+      "color": "#d3e6ee",
+      "surface": {
+        "class": "ice",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "bc0qxbhc",
+      "name": "Moon 10-8",
+      "kind": "moon",
+      "parent": "s8rtu8nm",
+      "order": 111.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 198364.2578125,
+        "roundness": 0.01,
+        "tilt_deg": 3.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 347.0
+      },
+      "radius_km": 1500.0,
+      "mass_kg": 4.5e+22,
+      "color": "#d3e6ee",
+      "surface": {
+        "class": "ice",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "bdtwb10w",
+      "name": "Moon 5-3",
+      "kind": "moon",
+      "parent": "rr7s56wi",
+      "order": 50.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 65000.0,
+        "roundness": 0.01,
+        "tilt_deg": 2.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 202.0
+      },
+      "radius_km": 1500.0,
+      "mass_kg": 4.5e+22,
+      "color": "#d3e6ee",
+      "surface": {
+        "class": "ice",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "bj7vr8s1",
+      "name": "Moon 7-3",
+      "kind": "moon",
+      "parent": "yxpfwbay",
+      "order": 73.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 65000.0,
+        "roundness": 0.01,
+        "tilt_deg": 2.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 202.0
+      },
+      "radius_km": 1500.0,
+      "mass_kg": 4.5e+22,
+      "color": "#d3e6ee",
+      "surface": {
+        "class": "ice",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "bkczq09a",
+      "name": "Moon 3-6",
+      "kind": "moon",
+      "parent": "lalock37",
+      "order": 31.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 1660156.25,
+        "roundness": 0.01,
+        "tilt_deg": 1.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 145.0
+      },
+      "radius_km": 1500.0,
+      "mass_kg": 4.5e+22,
+      "color": "#d3e6ee",
+      "surface": {
+        "class": "ice",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "bn1sdnvp",
+      "name": "Moon 4-3",
+      "kind": "moon",
+      "parent": "sgeaibuk",
+      "order": 39.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 65000.0,
+        "roundness": 0.01,
+        "tilt_deg": 2.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 202.0
+      },
+      "radius_km": 1500.0,
+      "mass_kg": 4.5e+22,
+      "color": "#d3e6ee",
+      "surface": {
+        "class": "ice",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "bsd8r1wk",
+      "name": "Belt 2",
+      "kind": "field",
+      "parent": "kuvu2x0g",
+      "order": 69.0,
+      "color": "#a8957f",
+      "field": {
+        "shape": "belt",
+        "inner_km": 225389423.0775942,
+        "outer_km": 241488667.5831366,
+        "thickness_km": 4829773.351662732,
+        "tilt_deg": 0.0,
+        "tilt_direction_deg": 0.0,
+        "amount": 200000,
+        "smallest_rock_m": 20.0,
+        "largest_rock_m": 50000.0,
+        "materials": {
+          "metal": 0.2,
+          "rock": 0.8
+        },
+        "seed": 2442798634
+      }
+    },
+    {
+      "id": "c1y2l8pu",
+      "name": "Moon 19-9",
+      "kind": "moon",
+      "parent": "odv3z7z6",
+      "order": 205.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 247955.322265625,
+        "roundness": 0.01,
+        "tilt_deg": 0.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 88.0
+      },
+      "radius_km": 1500.0,
+      "mass_kg": 4.5e+22,
+      "color": "#d3e6ee",
+      "surface": {
+        "class": "ice",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "c729pe4l",
+      "name": "Moon 18-8",
+      "kind": "moon",
+      "parent": "v1suhnyu",
+      "order": 193.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 2593994.140625,
+        "roundness": 0.01,
+        "tilt_deg": 3.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 347.0
+      },
+      "radius_km": 1500.0,
+      "mass_kg": 4.5e+22,
+      "color": "#d3e6ee",
+      "surface": {
+        "class": "ice",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "cb3z7j0f",
+      "name": "Moon 16-4",
+      "kind": "moon",
+      "parent": "aefzt30w",
+      "order": 169.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 81250.0,
+        "roundness": 0.01,
+        "tilt_deg": 3.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 303.0
+      },
+      "radius_km": 1500.0,
+      "mass_kg": 4.5e+22,
+      "color": "#d3e6ee",
+      "surface": {
+        "class": "ice",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "ciarc71g",
+      "name": "Moon 13-4",
+      "kind": "moon",
+      "parent": "ngv3l2dj",
+      "order": 138.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 81250.0,
+        "roundness": 0.01,
+        "tilt_deg": 3.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 303.0
+      },
+      "radius_km": 1500.0,
+      "mass_kg": 4.5e+22,
+      "color": "#d3e6ee",
+      "surface": {
+        "class": "ice",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "cu9p5bp9",
+      "name": "Moon 15-1",
+      "kind": "moon",
+      "parent": "l9915r72",
+      "order": 156.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 544000.0,
+        "roundness": 0.01,
+        "tilt_deg": 0.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 0.0
+      },
+      "radius_km": 1500.0,
+      "mass_kg": 4.5e+22,
+      "color": "#d3e6ee",
+      "surface": {
+        "class": "ice",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "czxeh50h",
+      "name": "Moon 16-6",
+      "kind": "moon",
+      "parent": "aefzt30w",
+      "order": 171.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 126953.125,
+        "roundness": 0.01,
+        "tilt_deg": 1.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 145.0
+      },
+      "radius_km": 1500.0,
+      "mass_kg": 4.5e+22,
+      "color": "#d3e6ee",
+      "surface": {
+        "class": "ice",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "d1mlq2hw",
+      "name": "Moon 7-1",
+      "kind": "moon",
+      "parent": "yxpfwbay",
+      "order": 71.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 41600.0,
+        "roundness": 0.01,
+        "tilt_deg": 0.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 0.0
+      },
+      "radius_km": 1500.0,
+      "mass_kg": 4.5e+22,
+      "color": "#d3e6ee",
+      "surface": {
+        "class": "ice",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "d4xm2plm",
+      "name": "Moon 1-9",
+      "kind": "moon",
+      "parent": "kdmkffxq",
+      "order": 11.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 247955.322265625,
+        "roundness": 0.01,
+        "tilt_deg": 0.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 88.0
+      },
+      "radius_km": 1500.0,
+      "mass_kg": 4.5e+22,
+      "color": "#d3e6ee",
+      "surface": {
+        "class": "ice",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "dg43941w",
+      "name": "Belt 1",
+      "kind": "field",
+      "parent": "kuvu2x0g",
+      "order": 24.0,
+      "color": "#a8957f",
+      "field": {
+        "shape": "belt",
+        "inner_km": 67857594.14952,
+        "outer_km": 72704565.16019998,
+        "thickness_km": 1454091.3032039998,
+        "tilt_deg": 0.0,
+        "tilt_direction_deg": 0.0,
+        "amount": 200000,
+        "smallest_rock_m": 20.0,
+        "largest_rock_m": 50000.0,
+        "materials": {
+          "metal": 0.2,
+          "rock": 0.8
+        },
+        "seed": 670164453
+      }
+    },
+    {
+      "id": "dgof0qml",
+      "name": "Moon 4-1",
+      "kind": "moon",
+      "parent": "sgeaibuk",
+      "order": 37.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 41600.0,
+        "roundness": 0.01,
+        "tilt_deg": 0.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 0.0
+      },
+      "radius_km": 1500.0,
+      "mass_kg": 4.5e+22,
+      "color": "#d3e6ee",
+      "surface": {
+        "class": "ice",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "dj45oyz5",
+      "name": "Moon 16-2",
+      "kind": "moon",
+      "parent": "aefzt30w",
+      "order": 167.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 52000.0,
+        "roundness": 0.01,
+        "tilt_deg": 1.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 101.0
+      },
+      "radius_km": 1500.0,
+      "mass_kg": 4.5e+22,
+      "color": "#d3e6ee",
+      "surface": {
+        "class": "ice",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "dkyj2v50",
+      "name": "Moon 8-7",
+      "kind": "moon",
+      "parent": "lr2w432a",
+      "order": 88.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 158691.40625,
+        "roundness": 0.01,
+        "tilt_deg": 2.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 246.0
+      },
+      "radius_km": 1500.0,
+      "mass_kg": 4.5e+22,
+      "color": "#d3e6ee",
+      "surface": {
+        "class": "ice",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "dmzcx0eh",
+      "name": "Moon 18-5",
+      "kind": "moon",
+      "parent": "v1suhnyu",
+      "order": 190.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 1328125.0,
+        "roundness": 0.01,
+        "tilt_deg": 0.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 44.0
+      },
+      "radius_km": 1500.0,
+      "mass_kg": 4.5e+22,
+      "color": "#d3e6ee",
+      "surface": {
+        "class": "ice",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "do4fnoo6",
+      "name": "Moon 10-2",
+      "kind": "moon",
+      "parent": "s8rtu8nm",
+      "order": 105.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 52000.0,
+        "roundness": 0.01,
+        "tilt_deg": 1.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 101.0
+      },
+      "radius_km": 1500.0,
+      "mass_kg": 4.5e+22,
+      "color": "#d3e6ee",
+      "surface": {
+        "class": "ice",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "e6suiolk",
+      "name": "Moon 13-1",
+      "kind": "moon",
+      "parent": "ngv3l2dj",
+      "order": 135.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 41600.0,
+        "roundness": 0.01,
+        "tilt_deg": 0.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 0.0
+      },
+      "radius_km": 1500.0,
+      "mass_kg": 4.5e+22,
+      "color": "#d3e6ee",
+      "surface": {
+        "class": "ice",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "e7gsktsu",
+      "name": "Moon 12-2",
+      "kind": "moon",
+      "parent": "zhfeo07v",
+      "order": 126.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 680000.0,
+        "roundness": 0.01,
+        "tilt_deg": 1.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 101.0
+      },
+      "radius_km": 1500.0,
+      "mass_kg": 4.5e+22,
+      "color": "#d3e6ee",
+      "surface": {
+        "class": "ice",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "e7lkqtev",
+      "name": "Moon 3-1",
+      "kind": "moon",
+      "parent": "lalock37",
+      "order": 26.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 544000.0,
+        "roundness": 0.01,
+        "tilt_deg": 0.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 0.0
+      },
+      "radius_km": 1500.0,
+      "mass_kg": 4.5e+22,
+      "color": "#d3e6ee",
+      "surface": {
+        "class": "ice",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "e8d0tm8a",
+      "name": "Moon 11-2",
+      "kind": "moon",
+      "parent": "ogco1yi3",
+      "order": 116.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 52000.0,
+        "roundness": 0.01,
+        "tilt_deg": 1.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 101.0
+      },
+      "radius_km": 1500.0,
+      "mass_kg": 4.5e+22,
+      "color": "#d3e6ee",
+      "surface": {
+        "class": "ice",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "ebxiu7st",
+      "name": "Moon 14-7",
+      "kind": "moon",
+      "parent": "fpp0zcc7",
+      "order": 151.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 158691.40625,
+        "roundness": 0.01,
+        "tilt_deg": 2.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 246.0
+      },
+      "radius_km": 1500.0,
+      "mass_kg": 4.5e+22,
+      "color": "#d3e6ee",
+      "surface": {
+        "class": "ice",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "ec20wl0m",
+      "name": "Moon 7-10",
+      "kind": "moon",
+      "parent": "yxpfwbay",
+      "order": 80.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 309944.15283203125,
+        "roundness": 0.01,
+        "tilt_deg": 1.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 189.0
+      },
+      "radius_km": 1500.0,
+      "mass_kg": 4.5e+22,
+      "color": "#d3e6ee",
+      "surface": {
+        "class": "ice",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "eknapqoh",
+      "name": "Moon 13-3",
+      "kind": "moon",
+      "parent": "ngv3l2dj",
+      "order": 137.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 65000.0,
+        "roundness": 0.01,
+        "tilt_deg": 2.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 202.0
+      },
+      "radius_km": 1500.0,
+      "mass_kg": 4.5e+22,
+      "color": "#d3e6ee",
+      "surface": {
+        "class": "ice",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "el6qtw1w",
+      "name": "Moon 9-3",
+      "kind": "moon",
+      "parent": "xm83ognx",
+      "order": 95.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 850000.0,
+        "roundness": 0.01,
+        "tilt_deg": 2.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 202.0
+      },
+      "radius_km": 1500.0,
+      "mass_kg": 4.5e+22,
+      "color": "#d3e6ee",
+      "surface": {
+        "class": "ice",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "eoywjn4k",
+      "name": "Moon 17-4",
+      "kind": "moon",
+      "parent": "rldei5kk",
+      "order": 179.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 81250.0,
+        "roundness": 0.01,
+        "tilt_deg": 3.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 303.0
+      },
+      "radius_km": 1500.0,
+      "mass_kg": 4.5e+22,
+      "color": "#d3e6ee",
+      "surface": {
+        "class": "ice",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "ewfybq2w",
+      "name": "Moon 12-4",
+      "kind": "moon",
+      "parent": "zhfeo07v",
+      "order": 128.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 1062500.0,
+        "roundness": 0.01,
+        "tilt_deg": 3.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 303.0
+      },
+      "radius_km": 1500.0,
+      "mass_kg": 4.5e+22,
+      "color": "#d3e6ee",
+      "surface": {
+        "class": "ice",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "f2jehnvo",
+      "name": "Moon 1-3",
+      "kind": "moon",
+      "parent": "kdmkffxq",
+      "order": 5.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 65000.0,
+        "roundness": 0.01,
+        "tilt_deg": 2.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 202.0
+      },
+      "radius_km": 1500.0,
+      "mass_kg": 4.5e+22,
+      "color": "#d3e6ee",
+      "surface": {
+        "class": "ice",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "f4y8lhcb",
+      "name": "Moon 4-8",
+      "kind": "moon",
+      "parent": "sgeaibuk",
+      "order": 44.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 198364.2578125,
+        "roundness": 0.01,
+        "tilt_deg": 3.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 347.0
+      },
+      "radius_km": 1500.0,
+      "mass_kg": 4.5e+22,
+      "color": "#d3e6ee",
+      "surface": {
+        "class": "ice",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "fajw4dsy",
+      "name": "Moon 11-1",
+      "kind": "moon",
+      "parent": "ogco1yi3",
+      "order": 115.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 41600.0,
+        "roundness": 0.01,
+        "tilt_deg": 0.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 0.0
+      },
+      "radius_km": 1500.0,
+      "mass_kg": 4.5e+22,
+      "color": "#d3e6ee",
+      "surface": {
+        "class": "ice",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "ff3hfasy",
+      "name": "Moon 8-8",
+      "kind": "moon",
+      "parent": "lr2w432a",
+      "order": 89.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 198364.2578125,
+        "roundness": 0.01,
+        "tilt_deg": 3.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 347.0
+      },
+      "radius_km": 1500.0,
+      "mass_kg": 4.5e+22,
+      "color": "#d3e6ee",
+      "surface": {
+        "class": "ice",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "ffuz4x8l",
+      "name": "Moon 11-8",
+      "kind": "moon",
+      "parent": "ogco1yi3",
+      "order": 122.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 198364.2578125,
+        "roundness": 0.01,
+        "tilt_deg": 3.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 347.0
+      },
+      "radius_km": 1500.0,
+      "mass_kg": 4.5e+22,
+      "color": "#d3e6ee",
+      "surface": {
+        "class": "ice",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "fi4wgma7",
+      "name": "Moon 17-9",
+      "kind": "moon",
+      "parent": "rldei5kk",
+      "order": 184.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 247955.322265625,
+        "roundness": 0.01,
+        "tilt_deg": 0.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 88.0
+      },
+      "radius_km": 1500.0,
+      "mass_kg": 4.5e+22,
+      "color": "#d3e6ee",
+      "surface": {
+        "class": "ice",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "fl5qbydz",
+      "name": "Moon 12-6",
+      "kind": "moon",
+      "parent": "zhfeo07v",
+      "order": 130.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 1660156.25,
+        "roundness": 0.01,
+        "tilt_deg": 1.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 145.0
+      },
+      "radius_km": 1500.0,
+      "mass_kg": 4.5e+22,
+      "color": "#d3e6ee",
+      "surface": {
+        "class": "ice",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "fmf09yy8",
+      "name": "Moon 1-2",
+      "kind": "moon",
+      "parent": "kdmkffxq",
+      "order": 4.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 52000.0,
+        "roundness": 0.01,
+        "tilt_deg": 1.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 101.0
+      },
+      "radius_km": 1500.0,
+      "mass_kg": 4.5e+22,
+      "color": "#d3e6ee",
+      "surface": {
+        "class": "ice",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "fpavmnua",
+      "name": "Moon 15-8",
+      "kind": "moon",
+      "parent": "l9915r72",
+      "order": 163.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 2593994.140625,
+        "roundness": 0.01,
+        "tilt_deg": 3.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 347.0
+      },
+      "radius_km": 1500.0,
+      "mass_kg": 4.5e+22,
+      "color": "#d3e6ee",
+      "surface": {
+        "class": "ice",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "fpp0zcc7",
+      "name": "Planet 14",
+      "kind": "planet",
+      "parent": "kuvu2x0g",
+      "order": 144.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 2220167071.970039,
+        "roundness": 0.03,
+        "tilt_deg": 3.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 341.0
+      },
+      "radius_km": 5200.0,
+      "mass_kg": 2.9e+24,
+      "color": "#b08d74",
+      "surface": {
+        "class": "rocky",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "fykx5ctb",
+      "name": "Moon 17-1",
+      "kind": "moon",
+      "parent": "rldei5kk",
+      "order": 176.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 41600.0,
+        "roundness": 0.01,
+        "tilt_deg": 0.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 0.0
+      },
+      "radius_km": 1500.0,
+      "mass_kg": 4.5e+22,
+      "color": "#d3e6ee",
+      "surface": {
+        "class": "ice",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "g0ct5740",
+      "name": "Moon 6-1",
+      "kind": "moon",
+      "parent": "m0agzpn1",
+      "order": 59.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 544000.0,
+        "roundness": 0.01,
+        "tilt_deg": 0.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 0.0
+      },
+      "radius_km": 1500.0,
+      "mass_kg": 4.5e+22,
+      "color": "#d3e6ee",
+      "surface": {
+        "class": "ice",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "g8e8s3lg",
+      "name": "Moon 18-3",
+      "kind": "moon",
+      "parent": "v1suhnyu",
+      "order": 188.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 850000.0,
+        "roundness": 0.01,
+        "tilt_deg": 2.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 202.0
+      },
+      "radius_km": 1500.0,
+      "mass_kg": 4.5e+22,
+      "color": "#d3e6ee",
+      "surface": {
+        "class": "ice",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "ga0iso8s",
+      "name": "Moon 6-6",
+      "kind": "moon",
+      "parent": "m0agzpn1",
+      "order": 64.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 1660156.25,
+        "roundness": 0.01,
+        "tilt_deg": 1.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 145.0
+      },
+      "radius_km": 1500.0,
+      "mass_kg": 4.5e+22,
+      "color": "#d3e6ee",
+      "surface": {
+        "class": "ice",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "gbqphhqd",
+      "name": "Moon 7-9",
+      "kind": "moon",
+      "parent": "yxpfwbay",
+      "order": 79.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 247955.322265625,
+        "roundness": 0.01,
+        "tilt_deg": 0.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 88.0
+      },
+      "radius_km": 1500.0,
+      "mass_kg": 4.5e+22,
+      "color": "#d3e6ee",
+      "surface": {
+        "class": "ice",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "gmtxp91q",
+      "name": "Moon 11-4",
+      "kind": "moon",
+      "parent": "ogco1yi3",
+      "order": 118.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 81250.0,
+        "roundness": 0.01,
+        "tilt_deg": 3.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 303.0
+      },
+      "radius_km": 1500.0,
+      "mass_kg": 4.5e+22,
+      "color": "#d3e6ee",
+      "surface": {
+        "class": "ice",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "gvmljh5i",
+      "name": "Moon 17-3",
+      "kind": "moon",
+      "parent": "rldei5kk",
+      "order": 178.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 65000.0,
+        "roundness": 0.01,
+        "tilt_deg": 2.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 202.0
+      },
+      "radius_km": 1500.0,
+      "mass_kg": 4.5e+22,
+      "color": "#d3e6ee",
+      "surface": {
+        "class": "ice",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "h01hvmmr",
+      "name": "Moon 16-3",
+      "kind": "moon",
+      "parent": "aefzt30w",
+      "order": 168.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 65000.0,
+        "roundness": 0.01,
+        "tilt_deg": 2.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 202.0
+      },
+      "radius_km": 1500.0,
+      "mass_kg": 4.5e+22,
+      "color": "#d3e6ee",
+      "surface": {
+        "class": "ice",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "hhpdh7cd",
+      "name": "Moon 8-10",
+      "kind": "moon",
+      "parent": "lr2w432a",
+      "order": 91.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 309944.15283203125,
+        "roundness": 0.01,
+        "tilt_deg": 1.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 189.0
+      },
+      "radius_km": 1500.0,
+      "mass_kg": 4.5e+22,
+      "color": "#d3e6ee",
+      "surface": {
+        "class": "ice",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "hifsoaqt",
+      "name": "Moon 6-10",
+      "kind": "moon",
+      "parent": "m0agzpn1",
+      "order": 68.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 4053115.8447265625,
+        "roundness": 0.01,
+        "tilt_deg": 1.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 189.0
+      },
+      "radius_km": 1500.0,
+      "mass_kg": 4.5e+22,
+      "color": "#d3e6ee",
+      "surface": {
+        "class": "ice",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "hkqnjtac",
+      "name": "Moon 1-6",
+      "kind": "moon",
+      "parent": "kdmkffxq",
+      "order": 8.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 126953.125,
+        "roundness": 0.01,
+        "tilt_deg": 1.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 145.0
+      },
+      "radius_km": 1500.0,
+      "mass_kg": 4.5e+22,
+      "color": "#d3e6ee",
+      "surface": {
+        "class": "ice",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "hpft4jaq",
+      "name": "Moon 17-2",
+      "kind": "moon",
+      "parent": "rldei5kk",
+      "order": 177.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 52000.0,
+        "roundness": 0.01,
+        "tilt_deg": 1.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 101.0
+      },
+      "radius_km": 1500.0,
+      "mass_kg": 4.5e+22,
+      "color": "#d3e6ee",
+      "surface": {
+        "class": "ice",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "hrvxfrfp",
+      "name": "Moon 15-2",
+      "kind": "moon",
+      "parent": "l9915r72",
+      "order": 157.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 680000.0,
+        "roundness": 0.01,
+        "tilt_deg": 1.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 101.0
+      },
+      "radius_km": 1500.0,
+      "mass_kg": 4.5e+22,
+      "color": "#d3e6ee",
+      "surface": {
+        "class": "ice",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "hwv1ex4g",
+      "name": "Moon 9-7",
+      "kind": "moon",
+      "parent": "xm83ognx",
+      "order": 99.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 2075195.3125,
+        "roundness": 0.01,
+        "tilt_deg": 2.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 246.0
+      },
+      "radius_km": 1500.0,
+      "mass_kg": 4.5e+22,
+      "color": "#d3e6ee",
+      "surface": {
+        "class": "ice",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "hy97udqh",
+      "name": "Moon 16-9",
+      "kind": "moon",
+      "parent": "aefzt30w",
+      "order": 174.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 247955.322265625,
+        "roundness": 0.01,
+        "tilt_deg": 0.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 88.0
+      },
+      "radius_km": 1500.0,
+      "mass_kg": 4.5e+22,
+      "color": "#d3e6ee",
+      "surface": {
+        "class": "ice",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "i8j93svw",
+      "name": "Moon 12-1",
+      "kind": "moon",
+      "parent": "zhfeo07v",
+      "order": 125.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 544000.0,
+        "roundness": 0.01,
+        "tilt_deg": 0.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 0.0
+      },
+      "radius_km": 1500.0,
+      "mass_kg": 4.5e+22,
+      "color": "#d3e6ee",
+      "surface": {
+        "class": "ice",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "iequt95p",
+      "name": "Moon 5-1",
+      "kind": "moon",
+      "parent": "rr7s56wi",
+      "order": 48.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 41600.0,
+        "roundness": 0.01,
+        "tilt_deg": 0.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 0.0
+      },
+      "radius_km": 1500.0,
+      "mass_kg": 4.5e+22,
+      "color": "#d3e6ee",
+      "surface": {
+        "class": "ice",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "iub8jlni",
+      "name": "Moon 8-4",
+      "kind": "moon",
+      "parent": "lr2w432a",
+      "order": 85.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 81250.0,
+        "roundness": 0.01,
+        "tilt_deg": 3.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 303.0
+      },
+      "radius_km": 1500.0,
+      "mass_kg": 4.5e+22,
+      "color": "#d3e6ee",
+      "surface": {
+        "class": "ice",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "ivbjt3r1",
+      "name": "Moon 9-10",
+      "kind": "moon",
+      "parent": "xm83ognx",
+      "order": 102.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 4053115.8447265625,
+        "roundness": 0.01,
+        "tilt_deg": 1.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 189.0
+      },
+      "radius_km": 1500.0,
+      "mass_kg": 4.5e+22,
+      "color": "#d3e6ee",
+      "surface": {
+        "class": "ice",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "ixewij7k",
+      "name": "Moon 10-5",
+      "kind": "moon",
+      "parent": "s8rtu8nm",
+      "order": 108.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 101562.5,
+        "roundness": 0.01,
+        "tilt_deg": 0.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 44.0
+      },
+      "radius_km": 1500.0,
+      "mass_kg": 4.5e+22,
+      "color": "#d3e6ee",
+      "surface": {
+        "class": "ice",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "izhzycga",
+      "name": "Moon 10-1",
+      "kind": "moon",
+      "parent": "s8rtu8nm",
+      "order": 104.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 41600.0,
+        "roundness": 0.01,
+        "tilt_deg": 0.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 0.0
+      },
+      "radius_km": 1500.0,
+      "mass_kg": 4.5e+22,
+      "color": "#d3e6ee",
+      "surface": {
+        "class": "ice",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "j3zl8ydx",
+      "name": "Moon 4-10",
+      "kind": "moon",
+      "parent": "sgeaibuk",
+      "order": 46.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 309944.15283203125,
+        "roundness": 0.01,
+        "tilt_deg": 1.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 189.0
+      },
+      "radius_km": 1500.0,
+      "mass_kg": 4.5e+22,
+      "color": "#d3e6ee",
+      "surface": {
+        "class": "ice",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "jv308mo3",
+      "name": "Moon 19-8",
+      "kind": "moon",
+      "parent": "odv3z7z6",
+      "order": 204.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 198364.2578125,
+        "roundness": 0.01,
+        "tilt_deg": 3.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 347.0
+      },
+      "radius_km": 1500.0,
+      "mass_kg": 4.5e+22,
+      "color": "#d3e6ee",
+      "surface": {
+        "class": "ice",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "k1kax6ov",
+      "name": "Moon 2-7",
+      "kind": "moon",
+      "parent": "xopvvz7d",
+      "order": 20.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 158691.40625,
+        "roundness": 0.01,
+        "tilt_deg": 2.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 246.0
+      },
+      "radius_km": 1500.0,
+      "mass_kg": 4.5e+22,
+      "color": "#d3e6ee",
+      "surface": {
+        "class": "ice",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "k6doanx1",
+      "name": "Moon 4-5",
+      "kind": "moon",
+      "parent": "sgeaibuk",
+      "order": 41.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 101562.5,
+        "roundness": 0.01,
+        "tilt_deg": 0.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 44.0
+      },
+      "radius_km": 1500.0,
+      "mass_kg": 4.5e+22,
+      "color": "#d3e6ee",
+      "surface": {
+        "class": "ice",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "kdmkffxq",
+      "name": "Planet 1",
+      "kind": "planet",
+      "parent": "kuvu2x0g",
+      "order": 2.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 44879361.20999999,
+        "roundness": 0.03,
+        "tilt_deg": 0.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 0.0
+      },
+      "radius_km": 5200.0,
+      "mass_kg": 2.9e+24,
+      "color": "#b08d74",
+      "surface": {
+        "class": "rocky",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "kkeedd7m",
+      "name": "Moon 9-4",
+      "kind": "moon",
+      "parent": "xm83ognx",
+      "order": 96.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 1062500.0,
+        "roundness": 0.01,
+        "tilt_deg": 3.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 303.0
+      },
+      "radius_km": 1500.0,
+      "mass_kg": 4.5e+22,
+      "color": "#d3e6ee",
+      "surface": {
+        "class": "ice",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "km57r62s",
+      "name": "Moon 16-7",
+      "kind": "moon",
+      "parent": "aefzt30w",
+      "order": 172.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 158691.40625,
+        "roundness": 0.01,
+        "tilt_deg": 2.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 246.0
+      },
+      "radius_km": 1500.0,
+      "mass_kg": 4.5e+22,
+      "color": "#d3e6ee",
+      "surface": {
+        "class": "ice",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "kuvu2x0g",
+      "name": "Star",
+      "kind": "star",
+      "order": 1.0,
+      "radius_km": 695700.0,
+      "mass_kg": 1.989e+30,
+      "color": "#ffd27a",
+      "star": {
+        "temperature_k": 5772.0,
+        "brightness_suns": 1.0
+      }
+    },
+    {
+      "id": "kzt212ws",
+      "name": "Moon 17-7",
+      "kind": "moon",
+      "parent": "rldei5kk",
+      "order": 182.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 158691.40625,
+        "roundness": 0.01,
+        "tilt_deg": 2.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 246.0
+      },
+      "radius_km": 1500.0,
+      "mass_kg": 4.5e+22,
+      "color": "#d3e6ee",
+      "surface": {
+        "class": "ice",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "l2fj42o1",
+      "name": "Moon 15-4",
+      "kind": "moon",
+      "parent": "l9915r72",
+      "order": 159.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 1062500.0,
+        "roundness": 0.01,
+        "tilt_deg": 3.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 303.0
+      },
+      "radius_km": 1500.0,
+      "mass_kg": 4.5e+22,
+      "color": "#d3e6ee",
+      "surface": {
+        "class": "ice",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "l4dh4enr",
+      "name": "Moon 11-6",
+      "kind": "moon",
+      "parent": "ogco1yi3",
+      "order": 120.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 126953.125,
+        "roundness": 0.01,
+        "tilt_deg": 1.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 145.0
+      },
+      "radius_km": 1500.0,
+      "mass_kg": 4.5e+22,
+      "color": "#d3e6ee",
+      "surface": {
+        "class": "ice",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "l8gb9pv0",
+      "name": "Moon 3-9",
+      "kind": "moon",
+      "parent": "lalock37",
+      "order": 34.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 3242492.67578125,
+        "roundness": 0.01,
+        "tilt_deg": 0.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 88.0
+      },
+      "radius_km": 1500.0,
+      "mass_kg": 4.5e+22,
+      "color": "#d3e6ee",
+      "surface": {
+        "class": "ice",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "l9915r72",
+      "name": "Planet 15",
+      "kind": "planet",
+      "parent": "kuvu2x0g",
+      "order": 155.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 2997225547.1595526,
+        "roundness": 0.03,
+        "tilt_deg": 4.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 118.0
+      },
+      "radius_km": 68000.0,
+      "mass_kg": 1.6e+27,
+      "color": "#d9b88a",
+      "surface": {
+        "class": "gas_giant",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "lalock37",
+      "name": "Planet 3",
+      "kind": "planet",
+      "parent": "kuvu2x0g",
+      "order": 25.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 81792635.805225,
+        "roundness": 0.03,
+        "tilt_deg": 2.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 274.0
+      },
+      "radius_km": 68000.0,
+      "mass_kg": 1.6e+27,
+      "color": "#d9b88a",
+      "surface": {
+        "class": "gas_giant",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "lhsrn4h9",
+      "name": "Moon 13-9",
+      "kind": "moon",
+      "parent": "ngv3l2dj",
+      "order": 143.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 247955.322265625,
+        "roundness": 0.01,
+        "tilt_deg": 0.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 88.0
+      },
+      "radius_km": 1500.0,
+      "mass_kg": 4.5e+22,
+      "color": "#d3e6ee",
+      "surface": {
+        "class": "ice",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "ljlzgbx2",
+      "name": "Moon 5-2",
+      "kind": "moon",
+      "parent": "rr7s56wi",
+      "order": 49.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 52000.0,
+        "roundness": 0.01,
+        "tilt_deg": 1.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 101.0
+      },
+      "radius_km": 1500.0,
+      "mass_kg": 4.5e+22,
+      "color": "#d3e6ee",
+      "surface": {
+        "class": "ice",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "llpn21sn",
+      "name": "Moon 1-5",
+      "kind": "moon",
+      "parent": "kdmkffxq",
+      "order": 7.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 101562.5,
+        "roundness": 0.01,
+        "tilt_deg": 0.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 44.0
+      },
+      "radius_km": 1500.0,
+      "mass_kg": 4.5e+22,
+      "color": "#d3e6ee",
+      "surface": {
+        "class": "ice",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "lr2w432a",
+      "name": "Planet 8",
+      "kind": "planet",
+      "parent": "kuvu2x0g",
+      "order": 81.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 366760913.89188874,
+        "roundness": 0.03,
+        "tilt_deg": 2.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 239.0
+      },
+      "radius_km": 5200.0,
+      "mass_kg": 2.9e+24,
+      "color": "#b08d74",
+      "surface": {
+        "class": "rocky",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "lshzm1pq",
+      "name": "Moon 2-2",
+      "kind": "moon",
+      "parent": "xopvvz7d",
+      "order": 15.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 52000.0,
+        "roundness": 0.01,
+        "tilt_deg": 1.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 101.0
+      },
+      "radius_km": 1500.0,
+      "mass_kg": 4.5e+22,
+      "color": "#d3e6ee",
+      "surface": {
+        "class": "ice",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "lxdswhri",
+      "name": "Moon 7-2",
+      "kind": "moon",
+      "parent": "yxpfwbay",
+      "order": 72.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 52000.0,
+        "roundness": 0.01,
+        "tilt_deg": 1.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 101.0
+      },
+      "radius_km": 1500.0,
+      "mass_kg": 4.5e+22,
+      "color": "#d3e6ee",
+      "surface": {
+        "class": "ice",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "lxk8uq83",
+      "name": "Moon 19-6",
+      "kind": "moon",
+      "parent": "odv3z7z6",
+      "order": 202.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 126953.125,
+        "roundness": 0.01,
+        "tilt_deg": 1.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 145.0
+      },
+      "radius_km": 1500.0,
+      "mass_kg": 4.5e+22,
+      "color": "#d3e6ee",
+      "surface": {
+        "class": "ice",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "lyrv2rg4",
+      "name": "Moon 7-7",
+      "kind": "moon",
+      "parent": "yxpfwbay",
+      "order": 77.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 158691.40625,
+        "roundness": 0.01,
+        "tilt_deg": 2.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 246.0
+      },
+      "radius_km": 1500.0,
+      "mass_kg": 4.5e+22,
+      "color": "#d3e6ee",
+      "surface": {
+        "class": "ice",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "m0agzpn1",
+      "name": "Planet 6",
+      "kind": "planet",
+      "parent": "kuvu2x0g",
+      "order": 58.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 201240556.3192805,
+        "roundness": 0.03,
+        "tilt_deg": 0.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 325.0
+      },
+      "radius_km": 68000.0,
+      "mass_kg": 1.6e+27,
+      "color": "#d9b88a",
+      "surface": {
+        "class": "gas_giant",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "m0u3pkow",
+      "name": "Moon 17-8",
+      "kind": "moon",
+      "parent": "rldei5kk",
+      "order": 183.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 198364.2578125,
+        "roundness": 0.01,
+        "tilt_deg": 3.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 347.0
+      },
+      "radius_km": 1500.0,
+      "mass_kg": 4.5e+22,
+      "color": "#d3e6ee",
+      "surface": {
+        "class": "ice",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "md0fpbjn",
+      "name": "Moon 9-1",
+      "kind": "moon",
+      "parent": "xm83ognx",
+      "order": 93.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 544000.0,
+        "roundness": 0.01,
+        "tilt_deg": 0.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 0.0
+      },
+      "radius_km": 1500.0,
+      "mass_kg": 4.5e+22,
+      "color": "#d3e6ee",
+      "surface": {
+        "class": "ice",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "mjwr7tll",
+      "name": "Moon 7-8",
+      "kind": "moon",
+      "parent": "yxpfwbay",
+      "order": 78.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 198364.2578125,
+        "roundness": 0.01,
+        "tilt_deg": 3.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 347.0
+      },
+      "radius_km": 1500.0,
+      "mass_kg": 4.5e+22,
+      "color": "#d3e6ee",
+      "surface": {
+        "class": "ice",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "ms6oljoi",
+      "name": "Moon 2-10",
+      "kind": "moon",
+      "parent": "xopvvz7d",
+      "order": 23.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 309944.15283203125,
+        "roundness": 0.01,
+        "tilt_deg": 1.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 189.0
+      },
+      "radius_km": 1500.0,
+      "mass_kg": 4.5e+22,
+      "color": "#d3e6ee",
+      "surface": {
+        "class": "ice",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "mwjjon9p",
+      "name": "Moon 9-9",
+      "kind": "moon",
+      "parent": "xm83ognx",
+      "order": 101.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 3242492.67578125,
+        "roundness": 0.01,
+        "tilt_deg": 0.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 88.0
+      },
+      "radius_km": 1500.0,
+      "mass_kg": 4.5e+22,
+      "color": "#d3e6ee",
+      "surface": {
+        "class": "ice",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "mx9vnip6",
+      "name": "Moon 13-5",
+      "kind": "moon",
+      "parent": "ngv3l2dj",
+      "order": 139.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 101562.5,
+        "roundness": 0.01,
+        "tilt_deg": 0.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 44.0
+      },
+      "radius_km": 1500.0,
+      "mass_kg": 4.5e+22,
+      "color": "#d3e6ee",
+      "surface": {
+        "class": "ice",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "myz1wwwc",
+      "name": "Moon 6-9",
+      "kind": "moon",
+      "parent": "m0agzpn1",
+      "order": 67.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 3242492.67578125,
+        "roundness": 0.01,
+        "tilt_deg": 0.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 88.0
+      },
+      "radius_km": 1500.0,
+      "mass_kg": 4.5e+22,
+      "color": "#d3e6ee",
+      "surface": {
+        "class": "ice",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "n1c6emux",
+      "name": "Moon 7-5",
+      "kind": "moon",
+      "parent": "yxpfwbay",
+      "order": 75.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 101562.5,
+        "roundness": 0.01,
+        "tilt_deg": 0.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 44.0
+      },
+      "radius_km": 1500.0,
+      "mass_kg": 4.5e+22,
+      "color": "#d3e6ee",
+      "surface": {
+        "class": "ice",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "n1rgkf9u",
+      "name": "Moon 14-6",
+      "kind": "moon",
+      "parent": "fpp0zcc7",
+      "order": 150.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 126953.125,
+        "roundness": 0.01,
+        "tilt_deg": 1.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 145.0
+      },
+      "radius_km": 1500.0,
+      "mass_kg": 4.5e+22,
+      "color": "#d3e6ee",
+      "surface": {
+        "class": "ice",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "n80wdsji",
+      "name": "Moon 10-4",
+      "kind": "moon",
+      "parent": "s8rtu8nm",
+      "order": 107.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 81250.0,
+        "roundness": 0.01,
+        "tilt_deg": 3.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 303.0
+      },
+      "radius_km": 1500.0,
+      "mass_kg": 4.5e+22,
+      "color": "#d3e6ee",
+      "surface": {
+        "class": "ice",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "ngv3l2dj",
+      "name": "Planet 13",
+      "kind": "planet",
+      "parent": "kuvu2x0g",
+      "order": 134.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 1644568201.459288,
+        "roundness": 0.03,
+        "tilt_deg": 2.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 204.0
+      },
+      "radius_km": 5200.0,
+      "mass_kg": 2.9e+24,
+      "color": "#b08d74",
+      "surface": {
+        "class": "rocky",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "nognxy3x",
+      "name": "Moon 13-8",
+      "kind": "moon",
+      "parent": "ngv3l2dj",
+      "order": 142.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 198364.2578125,
+        "roundness": 0.01,
+        "tilt_deg": 3.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 347.0
+      },
+      "radius_km": 1500.0,
+      "mass_kg": 4.5e+22,
+      "color": "#d3e6ee",
+      "surface": {
+        "class": "ice",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "nojs1wu5",
+      "name": "Moon 3-2",
+      "kind": "moon",
+      "parent": "lalock37",
+      "order": 27.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 680000.0,
+        "roundness": 0.01,
+        "tilt_deg": 1.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 101.0
+      },
+      "radius_km": 1500.0,
+      "mass_kg": 4.5e+22,
+      "color": "#d3e6ee",
+      "surface": {
+        "class": "ice",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "nrji4jku",
+      "name": "Moon 14-9",
+      "kind": "moon",
+      "parent": "fpp0zcc7",
+      "order": 153.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 247955.322265625,
+        "roundness": 0.01,
+        "tilt_deg": 0.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 88.0
+      },
+      "radius_km": 1500.0,
+      "mass_kg": 4.5e+22,
+      "color": "#d3e6ee",
+      "surface": {
+        "class": "ice",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "ntk8e2fd",
+      "name": "Moon 19-4",
+      "kind": "moon",
+      "parent": "odv3z7z6",
+      "order": 200.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 81250.0,
+        "roundness": 0.01,
+        "tilt_deg": 3.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 303.0
+      },
+      "radius_km": 1500.0,
+      "mass_kg": 4.5e+22,
+      "color": "#d3e6ee",
+      "surface": {
+        "class": "ice",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "nu5vtwuu",
+      "name": "Moon 2-1",
+      "kind": "moon",
+      "parent": "xopvvz7d",
+      "order": 14.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 41600.0,
+        "roundness": 0.01,
+        "tilt_deg": 0.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 0.0
+      },
+      "radius_km": 1500.0,
+      "mass_kg": 4.5e+22,
+      "color": "#d3e6ee",
+      "surface": {
+        "class": "ice",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "nw8l18uj",
+      "name": "Moon 5-6",
+      "kind": "moon",
+      "parent": "rr7s56wi",
+      "order": 53.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 126953.125,
+        "roundness": 0.01,
+        "tilt_deg": 1.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 145.0
+      },
+      "radius_km": 1500.0,
+      "mass_kg": 4.5e+22,
+      "color": "#d3e6ee",
+      "surface": {
+        "class": "ice",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "ny4sl9bv",
+      "name": "Moon 12-9",
+      "kind": "moon",
+      "parent": "zhfeo07v",
+      "order": 133.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 3242492.67578125,
+        "roundness": 0.01,
+        "tilt_deg": 0.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 88.0
+      },
+      "radius_km": 1500.0,
+      "mass_kg": 4.5e+22,
+      "color": "#d3e6ee",
+      "surface": {
+        "class": "ice",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "o2n988aj",
+      "name": "Moon 8-3",
+      "kind": "moon",
+      "parent": "lr2w432a",
+      "order": 84.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 65000.0,
+        "roundness": 0.01,
+        "tilt_deg": 2.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 202.0
+      },
+      "radius_km": 1500.0,
+      "mass_kg": 4.5e+22,
+      "color": "#d3e6ee",
+      "surface": {
+        "class": "ice",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "obawoty6",
+      "name": "Belt 4",
+      "kind": "field",
+      "parent": "kuvu2x0g",
+      "order": 154.0,
+      "color": "#a8957f",
+      "field": {
+        "shape": "belt",
+        "inner_km": 2486587120.606444,
+        "outer_km": 2664200486.3640466,
+        "thickness_km": 53284009.72728093,
+        "tilt_deg": 0.0,
+        "tilt_direction_deg": 0.0,
+        "amount": 200000,
+        "smallest_rock_m": 20.0,
+        "largest_rock_m": 50000.0,
+        "materials": {
+          "metal": 0.2,
+          "rock": 0.8
+        },
+        "seed": 183330735
+      }
+    },
+    {
+      "id": "ocdbb8n9",
+      "name": "Moon 8-2",
+      "kind": "moon",
+      "parent": "lr2w432a",
+      "order": 83.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 52000.0,
+        "roundness": 0.01,
+        "tilt_deg": 1.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 101.0
+      },
+      "radius_km": 1500.0,
+      "mass_kg": 4.5e+22,
+      "color": "#d3e6ee",
+      "surface": {
+        "class": "ice",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "odv3z7z6",
+      "name": "Planet 19",
+      "kind": "planet",
+      "parent": "kuvu2x0g",
+      "order": 196.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 9955303387.550127,
+        "roundness": 0.03,
+        "tilt_deg": 3.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 306.0
+      },
+      "radius_km": 5200.0,
+      "mass_kg": 2.9e+24,
+      "color": "#b08d74",
+      "surface": {
+        "class": "rocky",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "ogco1yi3",
+      "name": "Planet 11",
+      "kind": "planet",
+      "parent": "kuvu2x0g",
+      "order": 114.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 902369383.5167559,
+        "roundness": 0.03,
+        "tilt_deg": 0.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 290.0
+      },
+      "radius_km": 5200.0,
+      "mass_kg": 2.9e+24,
+      "color": "#b08d74",
+      "surface": {
+        "class": "rocky",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "on7ktaxt",
+      "name": "Moon 15-9",
+      "kind": "moon",
+      "parent": "l9915r72",
+      "order": 164.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 3242492.67578125,
+        "roundness": 0.01,
+        "tilt_deg": 0.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 88.0
+      },
+      "radius_km": 1500.0,
+      "mass_kg": 4.5e+22,
+      "color": "#d3e6ee",
+      "surface": {
+        "class": "ice",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "opie7vsw",
+      "name": "Belt 3",
+      "kind": "field",
+      "parent": "kuvu2x0g",
+      "order": 113.0,
+      "color": "#a8957f",
+      "field": {
+        "shape": "belt",
+        "inner_km": 748632377.4361235,
+        "outer_km": 802106118.6815608,
+        "thickness_km": 16042122.373631215,
+        "tilt_deg": 0.0,
+        "tilt_direction_deg": 0.0,
+        "amount": 200000,
+        "smallest_rock_m": 20.0,
+        "largest_rock_m": 50000.0,
+        "materials": {
+          "metal": 0.2,
+          "rock": 0.8
+        },
+        "seed": 1648915072
+      }
+    },
+    {
+      "id": "p08p2dfi",
+      "name": "Moon 4-9",
+      "kind": "moon",
+      "parent": "sgeaibuk",
+      "order": 45.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 247955.322265625,
+        "roundness": 0.01,
+        "tilt_deg": 0.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 88.0
+      },
+      "radius_km": 1500.0,
+      "mass_kg": 4.5e+22,
+      "color": "#d3e6ee",
+      "surface": {
+        "class": "ice",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "p2xuwn6u",
+      "name": "Moon 3-7",
+      "kind": "moon",
+      "parent": "lalock37",
+      "order": 32.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 2075195.3125,
+        "roundness": 0.01,
+        "tilt_deg": 2.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 246.0
+      },
+      "radius_km": 1500.0,
+      "mass_kg": 4.5e+22,
+      "color": "#d3e6ee",
+      "surface": {
+        "class": "ice",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "p5uq9nkc",
+      "name": "Moon 12-7",
+      "kind": "moon",
+      "parent": "zhfeo07v",
+      "order": 131.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 2075195.3125,
+        "roundness": 0.01,
+        "tilt_deg": 2.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 246.0
+      },
+      "radius_km": 1500.0,
+      "mass_kg": 4.5e+22,
+      "color": "#d3e6ee",
+      "surface": {
+        "class": "ice",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "pg0pqf95",
+      "name": "Moon 6-5",
+      "kind": "moon",
+      "parent": "m0agzpn1",
+      "order": 63.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 1328125.0,
+        "roundness": 0.01,
+        "tilt_deg": 0.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 44.0
+      },
+      "radius_km": 1500.0,
+      "mass_kg": 4.5e+22,
+      "color": "#d3e6ee",
+      "surface": {
+        "class": "ice",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "pn5rksl0",
+      "name": "Moon 8-6",
+      "kind": "moon",
+      "parent": "lr2w432a",
+      "order": 87.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 126953.125,
+        "roundness": 0.01,
+        "tilt_deg": 1.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 145.0
+      },
+      "radius_km": 1500.0,
+      "mass_kg": 4.5e+22,
+      "color": "#d3e6ee",
+      "surface": {
+        "class": "ice",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "pp2z8kaa",
+      "name": "Moon 5-8",
+      "kind": "moon",
+      "parent": "rr7s56wi",
+      "order": 55.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 198364.2578125,
+        "roundness": 0.01,
+        "tilt_deg": 3.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 347.0
+      },
+      "radius_km": 1500.0,
+      "mass_kg": 4.5e+22,
+      "color": "#d3e6ee",
+      "surface": {
+        "class": "ice",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "psxqsk3t",
+      "name": "Moon 2-5",
+      "kind": "moon",
+      "parent": "xopvvz7d",
+      "order": 18.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 101562.5,
+        "roundness": 0.01,
+        "tilt_deg": 0.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 44.0
+      },
+      "radius_km": 1500.0,
+      "mass_kg": 4.5e+22,
+      "color": "#d3e6ee",
+      "surface": {
+        "class": "ice",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "ptept9oj",
+      "name": "Moon 6-4",
+      "kind": "moon",
+      "parent": "m0agzpn1",
+      "order": 62.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 1062500.0,
+        "roundness": 0.01,
+        "tilt_deg": 3.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 303.0
+      },
+      "radius_km": 1500.0,
+      "mass_kg": 4.5e+22,
+      "color": "#d3e6ee",
+      "surface": {
+        "class": "ice",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "q3gs3s2s",
+      "name": "Moon 5-5",
+      "kind": "moon",
+      "parent": "rr7s56wi",
+      "order": 52.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 101562.5,
+        "roundness": 0.01,
+        "tilt_deg": 0.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 44.0
+      },
+      "radius_km": 1500.0,
+      "mass_kg": 4.5e+22,
+      "color": "#d3e6ee",
+      "surface": {
+        "class": "ice",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "q43r5e2a",
+      "name": "Moon 1-4",
+      "kind": "moon",
+      "parent": "kdmkffxq",
+      "order": 6.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 81250.0,
+        "roundness": 0.01,
+        "tilt_deg": 3.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 303.0
+      },
+      "radius_km": 1500.0,
+      "mass_kg": 4.5e+22,
+      "color": "#d3e6ee",
+      "surface": {
+        "class": "ice",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "qooc12gl",
+      "name": "Moon 5-10",
+      "kind": "moon",
+      "parent": "rr7s56wi",
+      "order": 57.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 309944.15283203125,
+        "roundness": 0.01,
+        "tilt_deg": 1.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 189.0
+      },
+      "radius_km": 1500.0,
+      "mass_kg": 4.5e+22,
+      "color": "#d3e6ee",
+      "surface": {
+        "class": "ice",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "qpjsgv2p",
+      "name": "Belt 5",
+      "kind": "field",
+      "parent": "kuvu2x0g",
+      "order": 195.0,
+      "color": "#a8957f",
+      "field": {
+        "shape": "belt",
+        "inner_km": 8259214662.263809,
+        "outer_km": 8849158566.711222,
+        "thickness_km": 176983171.33422443,
+        "tilt_deg": 0.0,
+        "tilt_direction_deg": 0.0,
+        "amount": 200000,
+        "smallest_rock_m": 20.0,
+        "largest_rock_m": 50000.0,
+        "materials": {
+          "metal": 0.2,
+          "rock": 0.8
+        },
+        "seed": 1022555705
+      }
+    },
+    {
+      "id": "qq2nhwr4",
+      "name": "Moon 16-5",
+      "kind": "moon",
+      "parent": "aefzt30w",
+      "order": 170.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 101562.5,
+        "roundness": 0.01,
+        "tilt_deg": 0.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 44.0
+      },
+      "radius_km": 1500.0,
+      "mass_kg": 4.5e+22,
+      "color": "#d3e6ee",
+      "surface": {
+        "class": "ice",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "qsitkvho",
+      "name": "Moon 18-2",
+      "kind": "moon",
+      "parent": "v1suhnyu",
+      "order": 187.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 680000.0,
+        "roundness": 0.01,
+        "tilt_deg": 1.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 101.0
+      },
+      "radius_km": 1500.0,
+      "mass_kg": 4.5e+22,
+      "color": "#d3e6ee",
+      "surface": {
+        "class": "ice",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "r3g3dwgf",
+      "name": "Moon 5-7",
+      "kind": "moon",
+      "parent": "rr7s56wi",
+      "order": 54.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 158691.40625,
+        "roundness": 0.01,
+        "tilt_deg": 2.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 246.0
+      },
+      "radius_km": 1500.0,
+      "mass_kg": 4.5e+22,
+      "color": "#d3e6ee",
+      "surface": {
+        "class": "ice",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "r91kgldp",
+      "name": "Moon 3-5",
+      "kind": "moon",
+      "parent": "lalock37",
+      "order": 30.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 1328125.0,
+        "roundness": 0.01,
+        "tilt_deg": 0.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 44.0
+      },
+      "radius_km": 1500.0,
+      "mass_kg": 4.5e+22,
+      "color": "#d3e6ee",
+      "surface": {
+        "class": "ice",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "rbqim75n",
+      "name": "Moon 16-1",
+      "kind": "moon",
+      "parent": "aefzt30w",
+      "order": 166.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 41600.0,
+        "roundness": 0.01,
+        "tilt_deg": 0.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 0.0
+      },
+      "radius_km": 1500.0,
+      "mass_kg": 4.5e+22,
+      "color": "#d3e6ee",
+      "surface": {
+        "class": "ice",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "rdbjgaeq",
+      "name": "Moon 16-8",
+      "kind": "moon",
+      "parent": "aefzt30w",
+      "order": 173.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 198364.2578125,
+        "roundness": 0.01,
+        "tilt_deg": 3.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 347.0
+      },
+      "radius_km": 1500.0,
+      "mass_kg": 4.5e+22,
+      "color": "#d3e6ee",
+      "surface": {
+        "class": "ice",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "rhb1xwz8",
+      "name": "Moon 7-6",
+      "kind": "moon",
+      "parent": "yxpfwbay",
+      "order": 76.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 126953.125,
+        "roundness": 0.01,
+        "tilt_deg": 1.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 145.0
+      },
+      "radius_km": 1500.0,
+      "mass_kg": 4.5e+22,
+      "color": "#d3e6ee",
+      "surface": {
+        "class": "ice",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "rj3l3ogv",
+      "name": "Moon 1-8",
+      "kind": "moon",
+      "parent": "kdmkffxq",
+      "order": 10.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 198364.2578125,
+        "roundness": 0.01,
+        "tilt_deg": 3.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 347.0
+      },
+      "radius_km": 1500.0,
+      "mass_kg": 4.5e+22,
+      "color": "#d3e6ee",
+      "surface": {
+        "class": "ice",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "rldei5kk",
+      "name": "Planet 17",
+      "kind": "planet",
+      "parent": "kuvu2x0g",
+      "order": 175.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 5462443559.698285,
+        "roundness": 0.03,
+        "tilt_deg": 1.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 32.0
+      },
+      "radius_km": 5200.0,
+      "mass_kg": 2.9e+24,
+      "color": "#b08d74",
+      "surface": {
+        "class": "rocky",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "rofjhmpb",
+      "name": "Moon 12-3",
+      "kind": "moon",
+      "parent": "zhfeo07v",
+      "order": 127.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 850000.0,
+        "roundness": 0.01,
+        "tilt_deg": 2.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 202.0
+      },
+      "radius_km": 1500.0,
+      "mass_kg": 4.5e+22,
+      "color": "#d3e6ee",
+      "surface": {
+        "class": "ice",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "rr7s56wi",
+      "name": "Planet 5",
+      "kind": "planet",
+      "parent": "kuvu2x0g",
+      "order": 47.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 149067078.7550226,
+        "roundness": 0.03,
+        "tilt_deg": 4.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 188.0
+      },
+      "radius_km": 5200.0,
+      "mass_kg": 2.9e+24,
+      "color": "#b08d74",
+      "surface": {
+        "class": "rocky",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "rug010ej",
+      "name": "Moon 4-7",
+      "kind": "moon",
+      "parent": "sgeaibuk",
+      "order": 43.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 158691.40625,
+        "roundness": 0.01,
+        "tilt_deg": 2.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 246.0
+      },
+      "radius_km": 1500.0,
+      "mass_kg": 4.5e+22,
+      "color": "#d3e6ee",
+      "surface": {
+        "class": "ice",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "rvwm9yjo",
+      "name": "Moon 9-5",
+      "kind": "moon",
+      "parent": "xm83ognx",
+      "order": 97.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 1328125.0,
+        "roundness": 0.01,
+        "tilt_deg": 0.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 44.0
+      },
+      "radius_km": 1500.0,
+      "mass_kg": 4.5e+22,
+      "color": "#d3e6ee",
+      "surface": {
+        "class": "ice",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "rxsk84bf",
+      "name": "Moon 2-6",
+      "kind": "moon",
+      "parent": "xopvvz7d",
+      "order": 19.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 126953.125,
+        "roundness": 0.01,
+        "tilt_deg": 1.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 145.0
+      },
+      "radius_km": 1500.0,
+      "mass_kg": 4.5e+22,
+      "color": "#d3e6ee",
+      "surface": {
+        "class": "ice",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "s305hz3m",
+      "name": "Moon 11-7",
+      "kind": "moon",
+      "parent": "ogco1yi3",
+      "order": 121.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 158691.40625,
+        "roundness": 0.01,
+        "tilt_deg": 2.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 246.0
+      },
+      "radius_km": 1500.0,
+      "mass_kg": 4.5e+22,
+      "color": "#d3e6ee",
+      "surface": {
+        "class": "ice",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "s8rtu8nm",
+      "name": "Planet 10",
+      "kind": "planet",
+      "parent": "kuvu2x0g",
+      "order": 103.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 668421765.5679673,
+        "roundness": 0.03,
+        "tilt_deg": 4.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 153.0
+      },
+      "radius_km": 5200.0,
+      "mass_kg": 2.9e+24,
+      "color": "#b08d74",
+      "surface": {
+        "class": "rocky",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "sgeaibuk",
+      "name": "Planet 4",
+      "kind": "planet",
+      "parent": "kuvu2x0g",
+      "order": 36.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 110420058.33705376,
+        "roundness": 0.03,
+        "tilt_deg": 3.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 51.0
+      },
+      "radius_km": 5200.0,
+      "mass_kg": 2.9e+24,
+      "color": "#b08d74",
+      "surface": {
+        "class": "rocky",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "skrmgor5",
+      "name": "Moon 13-7",
+      "kind": "moon",
+      "parent": "ngv3l2dj",
+      "order": 141.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 158691.40625,
+        "roundness": 0.01,
+        "tilt_deg": 2.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 246.0
+      },
+      "radius_km": 1500.0,
+      "mass_kg": 4.5e+22,
+      "color": "#d3e6ee",
+      "surface": {
+        "class": "ice",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "sq2roofd",
+      "name": "Moon 12-5",
+      "kind": "moon",
+      "parent": "zhfeo07v",
+      "order": 129.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 1328125.0,
+        "roundness": 0.01,
+        "tilt_deg": 0.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 44.0
+      },
+      "radius_km": 1500.0,
+      "mass_kg": 4.5e+22,
+      "color": "#d3e6ee",
+      "surface": {
+        "class": "ice",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "sraus987",
+      "name": "Moon 13-2",
+      "kind": "moon",
+      "parent": "ngv3l2dj",
+      "order": 136.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 52000.0,
+        "roundness": 0.01,
+        "tilt_deg": 1.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 101.0
+      },
+      "radius_km": 1500.0,
+      "mass_kg": 4.5e+22,
+      "color": "#d3e6ee",
+      "surface": {
+        "class": "ice",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "ssi2zs30",
+      "name": "Moon 11-5",
+      "kind": "moon",
+      "parent": "ogco1yi3",
+      "order": 119.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 101562.5,
+        "roundness": 0.01,
+        "tilt_deg": 0.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 44.0
+      },
+      "radius_km": 1500.0,
+      "mass_kg": 4.5e+22,
+      "color": "#d3e6ee",
+      "surface": {
+        "class": "ice",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "st0zpdjl",
+      "name": "Moon 19-3",
+      "kind": "moon",
+      "parent": "odv3z7z6",
+      "order": 199.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 65000.0,
+        "roundness": 0.01,
+        "tilt_deg": 2.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 202.0
+      },
+      "radius_km": 1500.0,
+      "mass_kg": 4.5e+22,
+      "color": "#d3e6ee",
+      "surface": {
+        "class": "ice",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "sy4b0a8u",
+      "name": "Moon 19-2",
+      "kind": "moon",
+      "parent": "odv3z7z6",
+      "order": 198.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 52000.0,
+        "roundness": 0.01,
+        "tilt_deg": 1.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 101.0
+      },
+      "radius_km": 1500.0,
+      "mass_kg": 4.5e+22,
+      "color": "#d3e6ee",
+      "surface": {
+        "class": "ice",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "t801zzuj",
+      "name": "Moon 12-8",
+      "kind": "moon",
+      "parent": "zhfeo07v",
+      "order": 132.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 2593994.140625,
+        "roundness": 0.01,
+        "tilt_deg": 3.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 347.0
+      },
+      "radius_km": 1500.0,
+      "mass_kg": 4.5e+22,
+      "color": "#d3e6ee",
+      "surface": {
+        "class": "ice",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "tcpjpp0d",
+      "name": "Moon 18-9",
+      "kind": "moon",
+      "parent": "v1suhnyu",
+      "order": 194.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 3242492.67578125,
+        "roundness": 0.01,
+        "tilt_deg": 0.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 88.0
+      },
+      "radius_km": 1500.0,
+      "mass_kg": 4.5e+22,
+      "color": "#d3e6ee",
+      "surface": {
+        "class": "ice",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "te1ppyel",
+      "name": "Moon 7-4",
+      "kind": "moon",
+      "parent": "yxpfwbay",
+      "order": 74.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 81250.0,
+        "roundness": 0.01,
+        "tilt_deg": 3.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 303.0
+      },
+      "radius_km": 1500.0,
+      "mass_kg": 4.5e+22,
+      "color": "#d3e6ee",
+      "surface": {
+        "class": "ice",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "tibdix53",
+      "name": "Moon 2-4",
+      "kind": "moon",
+      "parent": "xopvvz7d",
+      "order": 17.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 81250.0,
+        "roundness": 0.01,
+        "tilt_deg": 3.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 303.0
+      },
+      "radius_km": 1500.0,
+      "mass_kg": 4.5e+22,
+      "color": "#d3e6ee",
+      "surface": {
+        "class": "ice",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "tum617co",
+      "name": "Moon 18-6",
+      "kind": "moon",
+      "parent": "v1suhnyu",
+      "order": 191.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 1660156.25,
+        "roundness": 0.01,
+        "tilt_deg": 1.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 145.0
+      },
+      "radius_km": 1500.0,
+      "mass_kg": 4.5e+22,
+      "color": "#d3e6ee",
+      "surface": {
+        "class": "ice",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "u0244qfj",
+      "name": "Moon 15-7",
+      "kind": "moon",
+      "parent": "l9915r72",
+      "order": 162.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 2075195.3125,
+        "roundness": 0.01,
+        "tilt_deg": 2.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 246.0
+      },
+      "radius_km": 1500.0,
+      "mass_kg": 4.5e+22,
+      "color": "#d3e6ee",
+      "surface": {
+        "class": "ice",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "u1n7j91f",
+      "name": "Moon 8-1",
+      "kind": "moon",
+      "parent": "lr2w432a",
+      "order": 82.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 41600.0,
+        "roundness": 0.01,
+        "tilt_deg": 0.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 0.0
+      },
+      "radius_km": 1500.0,
+      "mass_kg": 4.5e+22,
+      "color": "#d3e6ee",
+      "surface": {
+        "class": "ice",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "u1wablwk",
+      "name": "Moon 19-5",
+      "kind": "moon",
+      "parent": "odv3z7z6",
+      "order": 201.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 101562.5,
+        "roundness": 0.01,
+        "tilt_deg": 0.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 44.0
+      },
+      "radius_km": 1500.0,
+      "mass_kg": 4.5e+22,
+      "color": "#d3e6ee",
+      "surface": {
+        "class": "ice",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "ug3fqicu",
+      "name": "Moon 14-1",
+      "kind": "moon",
+      "parent": "fpp0zcc7",
+      "order": 145.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 41600.0,
+        "roundness": 0.01,
+        "tilt_deg": 0.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 0.0
+      },
+      "radius_km": 1500.0,
+      "mass_kg": 4.5e+22,
+      "color": "#d3e6ee",
+      "surface": {
+        "class": "ice",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "un4g9948",
+      "name": "Moon 2-3",
+      "kind": "moon",
+      "parent": "xopvvz7d",
+      "order": 16.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 65000.0,
+        "roundness": 0.01,
+        "tilt_deg": 2.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 202.0
+      },
+      "radius_km": 1500.0,
+      "mass_kg": 4.5e+22,
+      "color": "#d3e6ee",
+      "surface": {
+        "class": "ice",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "upnygmpk",
+      "name": "Moon 4-4",
+      "kind": "moon",
+      "parent": "sgeaibuk",
+      "order": 40.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 81250.0,
+        "roundness": 0.01,
+        "tilt_deg": 3.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 303.0
+      },
+      "radius_km": 1500.0,
+      "mass_kg": 4.5e+22,
+      "color": "#d3e6ee",
+      "surface": {
+        "class": "ice",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "uvpxvzqv",
+      "name": "Moon 8-5",
+      "kind": "moon",
+      "parent": "lr2w432a",
+      "order": 86.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 101562.5,
+        "roundness": 0.01,
+        "tilt_deg": 0.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 44.0
+      },
+      "radius_km": 1500.0,
+      "mass_kg": 4.5e+22,
+      "color": "#d3e6ee",
+      "surface": {
+        "class": "ice",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "uzgk2yzk",
+      "name": "Moon 3-8",
+      "kind": "moon",
+      "parent": "lalock37",
+      "order": 33.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 2593994.140625,
+        "roundness": 0.01,
+        "tilt_deg": 3.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 347.0
+      },
+      "radius_km": 1500.0,
+      "mass_kg": 4.5e+22,
+      "color": "#d3e6ee",
+      "surface": {
+        "class": "ice",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "v1suhnyu",
+      "name": "Planet 18",
+      "kind": "planet",
+      "parent": "kuvu2x0g",
+      "order": 185.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 7374298805.592686,
+        "roundness": 0.03,
+        "tilt_deg": 2.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 169.0
+      },
+      "radius_km": 68000.0,
+      "mass_kg": 1.6e+27,
+      "color": "#d9b88a",
+      "surface": {
+        "class": "gas_giant",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "v50228yk",
+      "name": "Moon 2-9",
+      "kind": "moon",
+      "parent": "xopvvz7d",
+      "order": 22.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 247955.322265625,
+        "roundness": 0.01,
+        "tilt_deg": 0.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 88.0
+      },
+      "radius_km": 1500.0,
+      "mass_kg": 4.5e+22,
+      "color": "#d3e6ee",
+      "surface": {
+        "class": "ice",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "vavhhn3d",
+      "name": "Moon 14-2",
+      "kind": "moon",
+      "parent": "fpp0zcc7",
+      "order": 146.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 52000.0,
+        "roundness": 0.01,
+        "tilt_deg": 1.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 101.0
+      },
+      "radius_km": 1500.0,
+      "mass_kg": 4.5e+22,
+      "color": "#d3e6ee",
+      "surface": {
+        "class": "ice",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "vl4bfhdk",
+      "name": "Moon 6-8",
+      "kind": "moon",
+      "parent": "m0agzpn1",
+      "order": 66.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 2593994.140625,
+        "roundness": 0.01,
+        "tilt_deg": 3.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 347.0
+      },
+      "radius_km": 1500.0,
+      "mass_kg": 4.5e+22,
+      "color": "#d3e6ee",
+      "surface": {
+        "class": "ice",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "vli7pp01",
+      "name": "Moon 10-7",
+      "kind": "moon",
+      "parent": "s8rtu8nm",
+      "order": 110.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 158691.40625,
+        "roundness": 0.01,
+        "tilt_deg": 2.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 246.0
+      },
+      "radius_km": 1500.0,
+      "mass_kg": 4.5e+22,
+      "color": "#d3e6ee",
+      "surface": {
+        "class": "ice",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "vpk7433o",
+      "name": "Moon 14-5",
+      "kind": "moon",
+      "parent": "fpp0zcc7",
+      "order": 149.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 101562.5,
+        "roundness": 0.01,
+        "tilt_deg": 0.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 44.0
+      },
+      "radius_km": 1500.0,
+      "mass_kg": 4.5e+22,
+      "color": "#d3e6ee",
+      "surface": {
+        "class": "ice",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "vrb0abt4",
+      "name": "Moon 19-7",
+      "kind": "moon",
+      "parent": "odv3z7z6",
+      "order": 203.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 158691.40625,
+        "roundness": 0.01,
+        "tilt_deg": 2.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 246.0
+      },
+      "radius_km": 1500.0,
+      "mass_kg": 4.5e+22,
+      "color": "#d3e6ee",
+      "surface": {
+        "class": "ice",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "vuli55hg",
+      "name": "Moon 15-5",
+      "kind": "moon",
+      "parent": "l9915r72",
+      "order": 160.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 1328125.0,
+        "roundness": 0.01,
+        "tilt_deg": 0.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 44.0
+      },
+      "radius_km": 1500.0,
+      "mass_kg": 4.5e+22,
+      "color": "#d3e6ee",
+      "surface": {
+        "class": "ice",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "vwbkimyp",
+      "name": "Moon 6-2",
+      "kind": "moon",
+      "parent": "m0agzpn1",
+      "order": 60.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 680000.0,
+        "roundness": 0.01,
+        "tilt_deg": 1.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 101.0
+      },
+      "radius_km": 1500.0,
+      "mass_kg": 4.5e+22,
+      "color": "#d3e6ee",
+      "surface": {
+        "class": "ice",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "vxk0sisa",
+      "name": "Moon 11-3",
+      "kind": "moon",
+      "parent": "ogco1yi3",
+      "order": 117.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 65000.0,
+        "roundness": 0.01,
+        "tilt_deg": 2.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 202.0
+      },
+      "radius_km": 1500.0,
+      "mass_kg": 4.5e+22,
+      "color": "#d3e6ee",
+      "surface": {
+        "class": "ice",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "w43sffz9",
+      "name": "Moon 18-4",
+      "kind": "moon",
+      "parent": "v1suhnyu",
+      "order": 189.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 1062500.0,
+        "roundness": 0.01,
+        "tilt_deg": 3.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 303.0
+      },
+      "radius_km": 1500.0,
+      "mass_kg": 4.5e+22,
+      "color": "#d3e6ee",
+      "surface": {
+        "class": "ice",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "w492cc5t",
+      "name": "Moon 14-3",
+      "kind": "moon",
+      "parent": "fpp0zcc7",
+      "order": 147.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 65000.0,
+        "roundness": 0.01,
+        "tilt_deg": 2.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 202.0
+      },
+      "radius_km": 1500.0,
+      "mass_kg": 4.5e+22,
+      "color": "#d3e6ee",
+      "surface": {
+        "class": "ice",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "wevcaauf",
+      "name": "Moon 14-8",
+      "kind": "moon",
+      "parent": "fpp0zcc7",
+      "order": 152.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 198364.2578125,
+        "roundness": 0.01,
+        "tilt_deg": 3.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 347.0
+      },
+      "radius_km": 1500.0,
+      "mass_kg": 4.5e+22,
+      "color": "#d3e6ee",
+      "surface": {
+        "class": "ice",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "wh9apvp1",
+      "name": "Moon 10-3",
+      "kind": "moon",
+      "parent": "s8rtu8nm",
+      "order": 106.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 65000.0,
+        "roundness": 0.01,
+        "tilt_deg": 2.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 202.0
+      },
+      "radius_km": 1500.0,
+      "mass_kg": 4.5e+22,
+      "color": "#d3e6ee",
+      "surface": {
+        "class": "ice",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "wlt7aid8",
+      "name": "Moon 4-2",
+      "kind": "moon",
+      "parent": "sgeaibuk",
+      "order": 38.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 52000.0,
+        "roundness": 0.01,
+        "tilt_deg": 1.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 101.0
+      },
+      "radius_km": 1500.0,
+      "mass_kg": 4.5e+22,
+      "color": "#d3e6ee",
+      "surface": {
+        "class": "ice",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "wyhqmxfa",
+      "name": "Moon 6-7",
+      "kind": "moon",
+      "parent": "m0agzpn1",
+      "order": 65.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 2075195.3125,
+        "roundness": 0.01,
+        "tilt_deg": 2.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 246.0
+      },
+      "radius_km": 1500.0,
+      "mass_kg": 4.5e+22,
+      "color": "#d3e6ee",
+      "surface": {
+        "class": "ice",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "x2gez0l4",
+      "name": "Moon 4-6",
+      "kind": "moon",
+      "parent": "sgeaibuk",
+      "order": 42.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 126953.125,
+        "roundness": 0.01,
+        "tilt_deg": 1.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 145.0
+      },
+      "radius_km": 1500.0,
+      "mass_kg": 4.5e+22,
+      "color": "#d3e6ee",
+      "surface": {
+        "class": "ice",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "x86520om",
+      "name": "Moon 6-3",
+      "kind": "moon",
+      "parent": "m0agzpn1",
+      "order": 61.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 850000.0,
+        "roundness": 0.01,
+        "tilt_deg": 2.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 202.0
+      },
+      "radius_km": 1500.0,
+      "mass_kg": 4.5e+22,
+      "color": "#d3e6ee",
+      "surface": {
+        "class": "ice",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "xh1dd79v",
+      "name": "Moon 3-10",
+      "kind": "moon",
+      "parent": "lalock37",
+      "order": 35.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 4053115.8447265625,
+        "roundness": 0.01,
+        "tilt_deg": 1.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 189.0
+      },
+      "radius_km": 1500.0,
+      "mass_kg": 4.5e+22,
+      "color": "#d3e6ee",
+      "surface": {
+        "class": "ice",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "xm83ognx",
+      "name": "Planet 9",
+      "kind": "planet",
+      "parent": "kuvu2x0g",
+      "order": 92.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 495127233.75404984,
+        "roundness": 0.03,
+        "tilt_deg": 3.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 16.0
+      },
+      "radius_km": 68000.0,
+      "mass_kg": 1.6e+27,
+      "color": "#d9b88a",
+      "surface": {
+        "class": "gas_giant",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "xopvvz7d",
+      "name": "Planet 2",
+      "kind": "planet",
+      "parent": "kuvu2x0g",
+      "order": 13.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 60587137.633499995,
+        "roundness": 0.03,
+        "tilt_deg": 1.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 137.0
+      },
+      "radius_km": 5200.0,
+      "mass_kg": 2.9e+24,
+      "color": "#b08d74",
+      "surface": {
+        "class": "rocky",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "y4ydux0q",
+      "name": "Moon 15-3",
+      "kind": "moon",
+      "parent": "l9915r72",
+      "order": 158.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 850000.0,
+        "roundness": 0.01,
+        "tilt_deg": 2.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 202.0
+      },
+      "radius_km": 1500.0,
+      "mass_kg": 4.5e+22,
+      "color": "#d3e6ee",
+      "surface": {
+        "class": "ice",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "y59mg11t",
+      "name": "Moon 3-4",
+      "kind": "moon",
+      "parent": "lalock37",
+      "order": 29.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 1062500.0,
+        "roundness": 0.01,
+        "tilt_deg": 3.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 303.0
+      },
+      "radius_km": 1500.0,
+      "mass_kg": 4.5e+22,
+      "color": "#d3e6ee",
+      "surface": {
+        "class": "ice",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "y87yonug",
+      "name": "Moon 17-6",
+      "kind": "moon",
+      "parent": "rldei5kk",
+      "order": 181.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 126953.125,
+        "roundness": 0.01,
+        "tilt_deg": 1.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 145.0
+      },
+      "radius_km": 1500.0,
+      "mass_kg": 4.5e+22,
+      "color": "#d3e6ee",
+      "surface": {
+        "class": "ice",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "yc3e8l73",
+      "name": "Moon 19-1",
+      "kind": "moon",
+      "parent": "odv3z7z6",
+      "order": 197.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 41600.0,
+        "roundness": 0.01,
+        "tilt_deg": 0.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 0.0
+      },
+      "radius_km": 1500.0,
+      "mass_kg": 4.5e+22,
+      "color": "#d3e6ee",
+      "surface": {
+        "class": "ice",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "ydekxkhz",
+      "name": "Moon 9-8",
+      "kind": "moon",
+      "parent": "xm83ognx",
+      "order": 100.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 2593994.140625,
+        "roundness": 0.01,
+        "tilt_deg": 3.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 347.0
+      },
+      "radius_km": 1500.0,
+      "mass_kg": 4.5e+22,
+      "color": "#d3e6ee",
+      "surface": {
+        "class": "ice",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "yn6u87rb",
+      "name": "Moon 9-6",
+      "kind": "moon",
+      "parent": "xm83ognx",
+      "order": 98.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 1660156.25,
+        "roundness": 0.01,
+        "tilt_deg": 1.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 145.0
+      },
+      "radius_km": 1500.0,
+      "mass_kg": 4.5e+22,
+      "color": "#d3e6ee",
+      "surface": {
+        "class": "ice",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "ypy8j9sb",
+      "name": "Moon 8-9",
+      "kind": "moon",
+      "parent": "lr2w432a",
+      "order": 90.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 247955.322265625,
+        "roundness": 0.01,
+        "tilt_deg": 0.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 88.0
+      },
+      "radius_km": 1500.0,
+      "mass_kg": 4.5e+22,
+      "color": "#d3e6ee",
+      "surface": {
+        "class": "ice",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "yxpfwbay",
+      "name": "Planet 7",
+      "kind": "planet",
+      "parent": "kuvu2x0g",
+      "order": 70.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 271674751.0310287,
+        "roundness": 0.03,
+        "tilt_deg": 1.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 102.0
+      },
+      "radius_km": 5200.0,
+      "mass_kg": 2.9e+24,
+      "color": "#b08d74",
+      "surface": {
+        "class": "rocky",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "z6e90491",
+      "name": "Moon 2-8",
+      "kind": "moon",
+      "parent": "xopvvz7d",
+      "order": 21.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 198364.2578125,
+        "roundness": 0.01,
+        "tilt_deg": 3.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 347.0
+      },
+      "radius_km": 1500.0,
+      "mass_kg": 4.5e+22,
+      "color": "#d3e6ee",
+      "surface": {
+        "class": "ice",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "z7j5ahjk",
+      "name": "Moon 10-6",
+      "kind": "moon",
+      "parent": "s8rtu8nm",
+      "order": 109.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 126953.125,
+        "roundness": 0.01,
+        "tilt_deg": 1.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 145.0
+      },
+      "radius_km": 1500.0,
+      "mass_kg": 4.5e+22,
+      "color": "#d3e6ee",
+      "surface": {
+        "class": "ice",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "z9eyigzo",
+      "name": "Moon 1-1",
+      "kind": "moon",
+      "parent": "kdmkffxq",
+      "order": 3.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 41600.0,
+        "roundness": 0.01,
+        "tilt_deg": 0.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 0.0
+      },
+      "radius_km": 1500.0,
+      "mass_kg": 4.5e+22,
+      "color": "#d3e6ee",
+      "surface": {
+        "class": "ice",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "zd92klbr",
+      "name": "Moon 3-3",
+      "kind": "moon",
+      "parent": "lalock37",
+      "order": 28.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 850000.0,
+        "roundness": 0.01,
+        "tilt_deg": 2.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 202.0
+      },
+      "radius_km": 1500.0,
+      "mass_kg": 4.5e+22,
+      "color": "#d3e6ee",
+      "surface": {
+        "class": "ice",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "zhfeo07v",
+      "name": "Planet 12",
+      "kind": "planet",
+      "parent": "kuvu2x0g",
+      "order": 124.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 1218198667.7476206,
+        "roundness": 0.03,
+        "tilt_deg": 1.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 67.0
+      },
+      "radius_km": 68000.0,
+      "mass_kg": 1.6e+27,
+      "color": "#d9b88a",
+      "surface": {
+        "class": "gas_giant",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "zil2e4qq",
+      "name": "Moon 13-6",
+      "kind": "moon",
+      "parent": "ngv3l2dj",
+      "order": 140.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 126953.125,
+        "roundness": 0.01,
+        "tilt_deg": 1.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 145.0
+      },
+      "radius_km": 1500.0,
+      "mass_kg": 4.5e+22,
+      "color": "#d3e6ee",
+      "surface": {
+        "class": "ice",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "zkfm0ggt",
+      "name": "Moon 14-4",
+      "kind": "moon",
+      "parent": "fpp0zcc7",
+      "order": 148.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 81250.0,
+        "roundness": 0.01,
+        "tilt_deg": 3.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 303.0
+      },
+      "radius_km": 1500.0,
+      "mass_kg": 4.5e+22,
+      "color": "#d3e6ee",
+      "surface": {
+        "class": "ice",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "zovbdxnb",
+      "name": "Moon 5-9",
+      "kind": "moon",
+      "parent": "rr7s56wi",
+      "order": 56.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 247955.322265625,
+        "roundness": 0.01,
+        "tilt_deg": 0.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 88.0
+      },
+      "radius_km": 1500.0,
+      "mass_kg": 4.5e+22,
+      "color": "#d3e6ee",
+      "surface": {
+        "class": "ice",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "zpckhvsb",
+      "name": "Moon 9-2",
+      "kind": "moon",
+      "parent": "xm83ognx",
+      "order": 94.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 680000.0,
+        "roundness": 0.01,
+        "tilt_deg": 1.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 101.0
+      },
+      "radius_km": 1500.0,
+      "mass_kg": 4.5e+22,
+      "color": "#d3e6ee",
+      "surface": {
+        "class": "ice",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    }
+  ]
+}

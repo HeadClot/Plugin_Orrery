@@ -1,0 +1,143 @@
+{
+  "format": 1,
+  "name": "Twin suns",
+  "epoch": "2950-01-01",
+  "size_scale": 1.0,
+  "distance_scale": 1.0,
+  "cruise_speed_km_s": 50000.0,
+  "bodies": [
+    {
+      "id": "bqm2e62j",
+      "name": "Companion",
+      "kind": "star",
+      "parent": "jsg7jv36",
+      "order": 3.0,
+      "pair_with": "d13g0dl3",
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 27557502.497368418,
+        "roundness": 0.1,
+        "tilt_deg": 0.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 180.0,
+        "phase_deg": 0.0
+      },
+      "radius_km": 208710.0,
+      "mass_kg": 4.9725e+29,
+      "color": "#ff7a52",
+      "star": {
+        "temperature_k": 3300.0,
+        "brightness_suns": 0.01
+      }
+    },
+    {
+      "id": "d13g0dl3",
+      "name": "Ember",
+      "kind": "star",
+      "parent": "jsg7jv36",
+      "order": 2.0,
+      "pair_with": "bqm2e62j",
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 9841965.17763158,
+        "roundness": 0.1,
+        "tilt_deg": 0.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 0.0
+      },
+      "radius_km": 521775.0,
+      "mass_kg": 1.3923e+30,
+      "color": "#ffab5e",
+      "star": {
+        "temperature_k": 4800.0,
+        "brightness_suns": 0.2
+      }
+    },
+    {
+      "id": "huaog5e2",
+      "name": "Sable",
+      "kind": "planet",
+      "parent": "jsg7jv36",
+      "order": 4.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 179517444.83999997,
+        "roundness": 0.0,
+        "tilt_deg": 0.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 80.0
+      },
+      "radius_km": 4100.0,
+      "mass_kg": 1.1e+24,
+      "color": "#d08c52",
+      "surface": {
+        "class": "desert",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "i9i4mlgj",
+      "name": "Ilyra",
+      "kind": "planet",
+      "parent": "jsg7jv36",
+      "order": 5.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 299195741.4,
+        "roundness": 0.0,
+        "tilt_deg": 0.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 220.0
+      },
+      "radius_km": 7600.0,
+      "mass_kg": 8.5e+24,
+      "color": "#3f7fd6",
+      "surface": {
+        "class": "ocean",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "jsg7jv36",
+      "name": "Ember pair",
+      "kind": "barycentre",
+      "order": 1.0,
+      "color": "#94a3b8"
+    },
+    {
+      "id": "z1slvpvz",
+      "name": "Morrow",
+      "kind": "planet",
+      "parent": "jsg7jv36",
+      "order": 6.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 822788288.8499999,
+        "roundness": 0.0,
+        "tilt_deg": 0.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 300.0
+      },
+      "radius_km": 68000.0,
+      "mass_kg": 1.6e+27,
+      "color": "#d9b88a",
+      "surface": {
+        "class": "gas_giant",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    }
+  ]
+}

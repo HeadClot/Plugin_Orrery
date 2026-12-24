@@ -1,0 +1,13 @@
+[package]
+name = "orrery_design"
+version = "0.1.0"
+edition = "2021"
+publish = false
+license = "MPL-2.0"
+description = "The rules of editing a solar system (pulsar.orrery): map maths, edits, presets and checks. No engine and no UI, so they are tested without a window."
+
+[dependencies]
+orrery_core = { workspace = true }
+
+[lints]
+workspace = true

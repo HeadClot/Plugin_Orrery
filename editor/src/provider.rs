@@ -1,0 +1,93 @@
+//! The `.starsystem` file type and the editor that opens it.
+
+use crate::panel::StarSystemEditor;
+use gpui::{App, AppContext as _, Window};
+use orrery_core::{BodyId, System, EXTENSION};
+use plugin_editor_api::*;
+use plugin_manager::{BuiltinEditorProvider, EditorContext};
+use rust_i18n::t;
+use std::path::PathBuf;
+use std::sync::Arc;
+use ui::dock::PanelView;
+use ui::IconName;
+
+/// The provider's id (the registration's).
+pub const PROVIDER_ID: &str = "com.pulsar.star-system-editor";
+const EDITOR_ID: &str = "star-system-editor";
+pub(crate) const ICON: IconName = IconName::PlanetSat;
+
+/// Opens `.starsystem` files.
+pub struct StarSystemEditorProvider;
+
+impl StarSystemEditorProvider {
+    /// The registration's factory.
+    pub fn create() -> Arc<dyn BuiltinEditorProvider> {
+        Arc::new(Self)
+    }
+}
+
+/// What a new file holds: one star. Ids only have to differ inside one file, so
+/// every new file may start with the same one.
+fn new_system() -> System {
+    System::with_one_star("New system", BodyId::new("star0000"))
+}
+
+impl BuiltinEditorProvider for StarSystemEditorProvider {
+    fn provider_id(&self) -> &str {
+        PROVIDER_ID
+    }
+
+    fn file_types(&self) -> Vec<FileTypeDefinition> {
+        vec![FileTypeDefinition {
+            id: FileTypeId::new(EXTENSION),
+            extension: EXTENSION.to_owned(),
+            display_name: t!("Orrery.Tab.Name").to_string(),
+            icon: ICON,
+            color: gpui::rgb(0x5B9EE0).into(),
+            structure: FileStructure::Standalone,
+            default_content: serde_json::to_value(new_system()).unwrap_or_default(),
+            creation_directory: None,
+            cook: plugin_editor_api::file_types::copy_file_for_cook,
+            categories: vec!["World".to_owned()],
+        }]
+    }
+
+    fn editors(&self) -> Vec<EditorMetadata> {
+        vec![EditorMetadata {
+            id: EditorId::new(EDITOR_ID),
+            display_name: "Star System Editor".into(),
+            supported_file_types: vec![FileTypeId::new(EXTENSION)],
+        }]
+    }
+
+    fn can_handle(&self, editor_id: &EditorId) -> bool {
+        editor_id.as_str() == EDITOR_ID
+    }
+
+    fn create_editor(
+        &self,
+        file_path: PathBuf,
+        _editor_context: &EditorContext,
+        _window: &mut Window,
+        cx: &mut App,
+    ) -> Result<Arc<dyn PanelView>, PluginError> {
+        let panel = cx.new(|cx| StarSystemEditor::new(file_path, cx));
+        Ok(Arc::new(panel))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_new_file_reads_back_with_one_star() {
+        let types = StarSystemEditorProvider.file_types();
+        assert_eq!(types.len(), 1);
+        assert!(types[0].is_creatable());
+        let text = types[0].default_content.to_string();
+        let loaded = orrery_core::from_text(&text).expect("the new file reads back");
+        assert_eq!(loaded.system, new_system());
+        assert_eq!(loaded.notes, []);
+    }
+}

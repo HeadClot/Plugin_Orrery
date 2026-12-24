@@ -1,0 +1,421 @@
+{
+  "format": 1,
+  "name": "Halcyon",
+  "epoch": "2950-01-01",
+  "size_scale": 1.0,
+  "distance_scale": 1.0,
+  "cruise_speed_km_s": 50000.0,
+  "bodies": [
+    {
+      "id": "bimg7tnx",
+      "name": "Kelda II",
+      "kind": "moon",
+      "parent": "lyuv3zyl",
+      "order": 16.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 610000.0,
+        "roundness": 0.0,
+        "tilt_deg": 0.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 190.0
+      },
+      "radius_km": 1500.0,
+      "mass_kg": 4.5e+22,
+      "color": "#d3e6ee",
+      "surface": {
+        "class": "ice",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "cpl4aoaa",
+      "name": "Veyra II",
+      "kind": "moon",
+      "parent": "d2wklhez",
+      "order": 6.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 640000.0,
+        "roundness": 0.0,
+        "tilt_deg": 0.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 210.0
+      },
+      "radius_km": 1500.0,
+      "mass_kg": 4.5e+22,
+      "color": "#d3e6ee",
+      "surface": {
+        "class": "ice",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "d2wklhez",
+      "name": "Veyra",
+      "kind": "planet",
+      "parent": "txxkqj0i",
+      "order": 4.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 157077764.23499998,
+        "roundness": 0.02,
+        "tilt_deg": 0.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 320.0
+      },
+      "radius_km": 6371.0,
+      "mass_kg": 5.97e+24,
+      "color": "#5b9ee0",
+      "surface": {
+        "class": "earthlike",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "e7m8lhsm",
+      "name": "Osmund I",
+      "kind": "moon",
+      "parent": "yyy9rftq",
+      "order": 10.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 420000.0,
+        "roundness": 0.0,
+        "tilt_deg": 0.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 20.0
+      },
+      "radius_km": 1800.0,
+      "mass_kg": 8.9e+22,
+      "color": "#e3c65a",
+      "surface": {
+        "class": "lava",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "fcelo878",
+      "name": "Veyra I",
+      "kind": "moon",
+      "parent": "d2wklhez",
+      "order": 5.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 270000.0,
+        "roundness": 0.0,
+        "tilt_deg": 4.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 60.0
+      },
+      "radius_km": 1700.0,
+      "mass_kg": 7e+22,
+      "color": "#b4b2ae",
+      "surface": {
+        "class": "rocky",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "ie5tgv8d",
+      "name": "Osmund IV",
+      "kind": "moon",
+      "parent": "yyy9rftq",
+      "order": 13.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 9000000.0,
+        "roundness": 0.25,
+        "tilt_deg": 150.0,
+        "tilt_direction_deg": 60.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 80.0
+      },
+      "radius_km": 30.0,
+      "mass_kg": 3e+17,
+      "color": "#93877c"
+    },
+    {
+      "id": "lyuv3zyl",
+      "name": "Kelda",
+      "kind": "planet",
+      "parent": "txxkqj0i",
+      "order": 14.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 1855013596.6799998,
+        "roundness": 0.06,
+        "tilt_deg": 3.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 260.0
+      },
+      "radius_km": 25000.0,
+      "mass_kg": 9.5e+25,
+      "color": "#79c7d9",
+      "surface": {
+        "class": "ice_giant",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "oungme3y",
+      "name": "Tarsis",
+      "kind": "planet",
+      "parent": "txxkqj0i",
+      "order": 3.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 101726552.076,
+        "roundness": 0.03,
+        "tilt_deg": 2.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 200.0
+      },
+      "radius_km": 4100.0,
+      "mass_kg": 1.1e+24,
+      "color": "#d08c52",
+      "surface": {
+        "class": "desert",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "pgtsufwr",
+      "name": "Kelda I",
+      "kind": "moon",
+      "parent": "lyuv3zyl",
+      "order": 15.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 340000.0,
+        "roundness": 0.0,
+        "tilt_deg": 0.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 10.0
+      },
+      "radius_km": 1500.0,
+      "mass_kg": 4.5e+22,
+      "color": "#d3e6ee",
+      "surface": {
+        "class": "ice",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "r0k9z2qq",
+      "name": "The Shoals",
+      "kind": "field",
+      "parent": "txxkqj0i",
+      "order": 7.0,
+      "color": "#a8957f",
+      "field": {
+        "shape": "belt",
+        "inner_km": 305179656.228,
+        "outer_km": 412890123.1319999,
+        "thickness_km": 8257802.462639999,
+        "tilt_deg": 0.0,
+        "tilt_direction_deg": 0.0,
+        "amount": 200000,
+        "smallest_rock_m": 20.0,
+        "largest_rock_m": 50000.0,
+        "materials": {
+          "metal": 0.2,
+          "rock": 0.8
+        },
+        "seed": 2246556431
+      }
+    },
+    {
+      "id": "s0me3rz6",
+      "name": "Osmund Ring",
+      "kind": "field",
+      "parent": "yyy9rftq",
+      "order": 9.0,
+      "color": "#a8957f",
+      "field": {
+        "shape": "ring",
+        "inner_km": 124000.0,
+        "outer_km": 196000.0,
+        "thickness_km": 0.1,
+        "tilt_deg": 0.0,
+        "tilt_direction_deg": 0.0,
+        "amount": 5000000,
+        "smallest_rock_m": 0.1,
+        "largest_rock_m": 20.0,
+        "materials": {
+          "ice": 0.9,
+          "rock": 0.1
+        },
+        "seed": 1735777399
+      }
+    },
+    {
+      "id": "s8v3fcky",
+      "name": "Lantern",
+      "kind": "comet",
+      "parent": "txxkqj0i",
+      "order": 17.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 1047185094.8999999,
+        "roundness": 0.88,
+        "tilt_deg": 24.0,
+        "tilt_direction_deg": 30.0,
+        "orbit_direction_deg": 140.0,
+        "phase_deg": 12.0
+      },
+      "radius_km": 6.0,
+      "mass_kg": 500000000000000.0,
+      "color": "#cfe9f5"
+    },
+    {
+      "id": "t4f6shym",
+      "name": "Cinder",
+      "kind": "planet",
+      "parent": "txxkqj0i",
+      "order": 2.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 47871318.624,
+        "roundness": 0.08,
+        "tilt_deg": 0.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 40.0
+      },
+      "radius_km": 5600.0,
+      "mass_kg": 4.2e+24,
+      "color": "#e0583a",
+      "surface": {
+        "class": "lava",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "txxkqj0i",
+      "name": "Halcyon",
+      "kind": "star",
+      "order": 1.0,
+      "radius_km": 695700.0,
+      "mass_kg": 1.989e+30,
+      "color": "#ffd27a",
+      "star": {
+        "temperature_k": 5772.0,
+        "brightness_suns": 1.0
+      }
+    },
+    {
+      "id": "yeiut2sv",
+      "name": "Osmund II",
+      "kind": "moon",
+      "parent": "yyy9rftq",
+      "order": 11.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 670000.0,
+        "roundness": 0.0,
+        "tilt_deg": 0.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 140.0
+      },
+      "radius_km": 1500.0,
+      "mass_kg": 4.5e+22,
+      "color": "#d3e6ee",
+      "surface": {
+        "class": "ice",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "yf0lslw3",
+      "name": "Osmund III",
+      "kind": "moon",
+      "parent": "yyy9rftq",
+      "order": 12.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 1070000.0,
+        "roundness": 0.0,
+        "tilt_deg": 0.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 260.0
+      },
+      "radius_km": 1700.0,
+      "mass_kg": 7e+22,
+      "color": "#b4b2ae",
+      "surface": {
+        "class": "rocky",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "yyy9rftq",
+      "name": "Osmund",
+      "kind": "planet",
+      "parent": "txxkqj0i",
+      "order": 8.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 762949140.5699999,
+        "roundness": 0.04,
+        "tilt_deg": 1.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 115.0
+      },
+      "radius_km": 68000.0,
+      "mass_kg": 1.6e+27,
+      "color": "#d9b88a",
+      "surface": {
+        "class": "gas_giant",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    }
+  ]
+}

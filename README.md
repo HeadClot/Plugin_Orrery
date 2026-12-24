@@ -1,0 +1,199 @@
+# Orrery
+
+A solar system layout tool for the [Pulsar engine](https://github.com/Far-Beyond-Pulsar/Pulsar-Native). Designers lay
+out stars, planets, moons, asteroid belts and their orbits by hand, and get a system that a game can load.
+
+An orrery is a mechanical model of a solar system.
+
+> **Early development.** The file format and the orbit maths work and are tested. In the editor there is only a simple
+> tab so far: it shows what a file holds. The map and the editing tools in the pictures below are **not built yet**.
+> Pictures marked "design mock-up" show the approved design, a clickable web page made before the real tool.
+
+![The design mock-up: a whole system seen from the top, with presets on the left and settings on the right](docs/images/mockup-overview.png)
+*Design mock-up, not the finished tool.*
+
+## The problem it solves
+
+Building a solar system by hand is slow and hard to judge:
+
+- Real distances are enormous. At true scale the planets are dots too small to see, so it is hard to work on them.
+- Orbits are described by numbers that few people can picture. Changing one often moves something else.
+- A system can look fine and still be broken: a moon its planet could never hold, or a comet that passes through its
+  star.
+- What matters to players is travel time, and most tools show only distance.
+
+Orrery is designed around these points:
+
+1. **Speed first.** Every common action is one drag, one click or one typed number.
+2. **The designer is always right.** The tool warns about unrealistic setups. It never refuses or "corrects" them, and
+   never blocks saving because of them.
+3. **Nothing moves by surprise.** Values that follow from others are marked as such.
+4. **Built for the game.** Travel time is shown beside distance.
+5. **Same file, same system.** The same file at the same time gives the same positions on every machine.
+
+It does not simulate gravity between bodies (orbits are fixed paths), sculpt planet surfaces or fly ships.
+
+## What works today
+
+| Part | State |
+|---|---|
+| The `.starsystem` file: reading, writing, keeping settings from newer versions | Works |
+| Orbits, checked against a 50-digit calculation: within 1 metre at the Earth's distance from the Sun | Works |
+| Belts, rings and clusters from a seed; units such as `1.5 AU`; game scales and travel time | Works, in code only |
+| A tab in the editor that shows what a file holds | Works, view only |
+| The map, orbit handles, presets, inspector, saving from the tab | Planned |
+| Warnings with one-click fixes, filling and random systems | Planned |
+| Placing a system in a level | Planned |
+
+## Install
+
+Orrery builds only inside a Pulsar-Native checkout. It is not in the engine's plugin list yet, so for now you add it by
+hand.
+
+1. Clone this repository into the engine folder:
+
+   ```
+   git clone https://github.com/HeadClot/Plugin_Orrery plugins/vendor/orrery
+   ```
+
+2. In the engine's root `Cargo.toml`, add `plugins/vendor/orrery` and its `core`, `design` and `editor` folders to
+   `members`, and these lines to `[workspace.dependencies]`:
+
+   ```toml
+   orrery_plugin = { path = "plugins/vendor/orrery" }
+   orrery_core = { path = "plugins/vendor/orrery/core" }
+   orrery_design = { path = "plugins/vendor/orrery/design" }
+   orrery_editor = { path = "plugins/vendor/orrery/editor" }
+   ```
+
+3. Add the plugin to the engine's list of installed plugins, in name order.
+
+   In `plugins/installed/Cargo.toml`, under `[dependencies]`:
+
+   ```toml
+   orrery_plugin = { workspace = true, optional = true }
+   ```
+
+   In the same file, in the `editor` list under `[features]`:
+
+   ```toml
+       "dep:orrery_plugin",
+   ```
+
+   In `plugins/installed/src/lib.rs`:
+
+   ```rust
+   #[cfg(feature = "editor")]
+   pub use orrery_plugin;
+   ```
+
+4. Build and start the editor: `just run-linked --project-path <your project>`
+
+The plugin is on by default. To turn it off for one project, add this to that project's `Pulsar.toml`:
+
+```toml
+[plugins]
+"pulsar.orrery" = false
+```
+
+## How to use it
+
+### Now
+
+1. Copy a file from `samples/` into your project.
+2. Open it. The tab shows the system's name, how many bodies it holds, and anything wrong with the file. A file that
+   cannot be read is left as it is, and the tab says why.
+
+   ![The real tab today, with the Halcyon sample open](docs/images/editor-tab.png)
+   *The real tab today.*
+
+3. To change a system today, edit the file as text. Units are in the field names, such as `average_distance_km`.
+
+The plugin also adds a **Star System** entry for creating a new file with one star in it. That entry has not been tried by
+hand yet.
+
+The samples:
+
+| File | What it shows |
+|---|---|
+| `halcyon` | A made-up system with moons, a belt, a ring and a comet |
+| `real_sun` | The Sun, its eight planets and the Moon |
+| `twin_suns` | Two stars round a shared balance point |
+| `broken` | One of each mistake the planned warnings look for |
+| `crowded` | 200 bodies and 5 belts, for measuring speed |
+
+### Planned (the approved design)
+
+None of this is in the editor yet.
+
+**Add bodies.** Drag a preset, such as *Earthlike* or *Asteroid belt*, from the list onto the map. Near a planet it
+becomes a moon; hold Shift to orbit the star instead. Hold Alt for no snapping. Escape cancels.
+
+**Shape orbits.** Select a body and drag its handles: the closest and farthest points, the orbit line, the tilt and the
+direction. Or type values.
+
+![Design mock-up: a comet's tilted orbit with its handles](docs/images/mockup-handles.png)
+*Design mock-up.*
+
+**See everything at once.** *Spread out* squeezes distances so that the whole system is readable. *True scale* shows
+real distances. The map can also be tilted.
+
+![Design mock-up: the same system tilted](docs/images/mockup-tilted.png)
+*Design mock-up.*
+
+**Type values the way you think.** Number fields take `1.5 AU`, `2 earth`, `*1.2` or `+500 km`. Drag a field's name to
+change it; hold Shift for fine steps.
+
+**Fill.** Add several planets or moons at once, with a preview before you accept.
+
+![Design mock-up: five planets previewed by Fill](docs/images/mockup-fill.png)
+*Design mock-up.*
+
+**Make pair.** Turn a star or planet into two bodies round a shared balance point.
+
+**Problems.** A list of what is unrealistic. Most have a one-click fix. *Intended* hides a warning for a choice you made
+on purpose.
+
+![Design mock-up: the list of problems for the broken sample](docs/images/mockup-problems.png)
+*Design mock-up.*
+
+| Keys | What they do |
+|---|---|
+| Wheel, drag, right-drag | Zoom, pan, tilt |
+| Double-click, or F | Fly to a body |
+| Home | Show the whole system |
+| 1 / 2 | True scale / Spread out |
+| T | Top or tilted view |
+| Shift-click | Select several |
+| Ctrl+D | Duplicate to the next free orbit |
+| Delete | Delete |
+| Ctrl+Z / Ctrl+Y | Undo / redo |
+| Space | Play or pause time |
+| M | Measure distance and travel time |
+
+## For developers
+
+| Crate | Folder | What |
+|---|---|---|
+| `orrery_plugin` | `.` | The root: the one place that registers the file type and its editor |
+| `orrery_core` | `core/` | The file, orbits, units, belts and game scales. No engine, no UI |
+| `orrery_design` | `design/` | The rules of editing. No engine, no UI. Empty so far |
+| `orrery_editor` | `editor/` | The tab that opens a system |
+
+`.starsystem` is JSON. Only what the designer decided is saved; gravity, density and orbit time are worked out. Bodies
+are sorted by id, so two people's changes usually merge.
+
+Run from the engine folder:
+
+```
+cargo test -p orrery_core                          the file and the maths
+cargo check -p orrery_plugin --tests               the plugin against the engine
+sh plugins/vendor/orrery/samples/make.sh           write the samples again
+```
+
+`core/tests/reference_orbits.csv` is the independent 50-digit calculation. `make_reference_orbits.py` beside it makes
+it. Rules for contributors, people and AI agents alike, are in [AGENTS.md](AGENTS.md).
+
+## Licence
+
+[MPL-2.0](LICENSE)
