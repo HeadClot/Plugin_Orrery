@@ -13,6 +13,10 @@ orrery_design = { workspace = true }
 plugin_manager = { workspace = true }
 plugin_editor_api = { workspace = true, features = ["editor"] }
 engine_fs = { workspace = true }
+# Whether a linked class is in the project.
+pulsar_class = { workspace = true }
+# The editor's own list of problems.
+pulsar_findings = { workspace = true }
 # Where the arrangement of the panels is kept.
 pulsar_install_layout = { workspace = true }
 # Reads files in a task, never on the thread that draws.

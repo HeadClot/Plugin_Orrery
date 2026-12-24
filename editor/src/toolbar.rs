@@ -95,7 +95,14 @@ impl StarSystemEditor {
                 this.finish_typing(cx);
                 this.open_fill(window, cx);
             }));
-        h_flex().gap_1().child(snap).child(fill)
+        let tip = t!("Orrery.Tool.GenerateTip").to_string();
+        let generate = button("orrery-generate", tip, &actions::Generate)
+            .label(t!("Orrery.Tool.Generate").to_string())
+            .on_click(cx.listener(|this, _, window, cx| {
+                this.finish_typing(cx);
+                this.open_generate(window, cx);
+            }));
+        h_flex().gap_1().child(snap).child(fill).child(generate)
     }
 
     /// The buttons that choose how the map is seen.

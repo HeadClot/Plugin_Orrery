@@ -73,8 +73,17 @@ fn end_pair(system: &mut System, gone: &BodyId, mate: &BodyId, keep_children: bo
             system.bodies.remove(&id);
         }
     }
-    let point = point
-        .and_then(|id| system.body(&id).cloned())
+    if let Some(point) = point {
+        take_place_of_point(system, &point, mate);
+    }
+}
+
+/// Puts what is left of a pair where its balance point was, with everything that
+/// went round both.
+pub(crate) fn take_place_of_point(system: &mut System, point: &BodyId, mate: &BodyId) {
+    let point = system
+        .body(point)
+        .cloned()
         .filter(|point| point.kind == Kind::Barycentre);
     if let Some(point) = &point {
         for child in system.bodies.values_mut() {

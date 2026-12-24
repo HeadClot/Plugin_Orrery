@@ -87,17 +87,18 @@ impl StarSystemEditor {
             return;
         };
         let mut map = map.borrow_mut();
-        let selected = map.marks.selected.first().cloned();
-        map.steer(|motion, system, chart, size| match command {
-            Command::Spread(on) => motion.set_spread(system, chart, on),
-            Command::Tilt(on) => motion.set_tilted(on),
-            Command::FitAll => motion.show_all(system, chart, size),
+        match command {
+            Command::Spread(on) => {
+                map.steer(|motion, system, chart, _| motion.set_spread(system, chart, on));
+            }
+            Command::Tilt(on) => map.steer(|motion, _, _, _| motion.set_tilted(on)),
+            Command::FitAll => map.show_all(),
             Command::FlyToSelected => {
-                if let Some(id) = &selected {
-                    motion.fly_to(system, chart, id, size);
+                if let Some(id) = map.marks.selected.first().cloned() {
+                    map.fly_to(&id);
                 }
             }
-        });
+        }
         cx.notify();
     }
 
@@ -263,7 +264,7 @@ impl StarSystemEditor {
         if event.click_count >= 2 && !matches!(hit, Hit::Handle(..)) {
             // The body flies away from under the pointer.
             map.marks.hovered = None;
-            map.steer(|motion, system, chart, size| motion.fly_to(system, chart, &id, size));
+            map.fly_to(&id);
             return None;
         }
         let body = map.system().body(&id)?;

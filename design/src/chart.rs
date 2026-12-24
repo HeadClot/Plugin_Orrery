@@ -93,7 +93,7 @@ pub fn hold_distance_km(system: &System, body: &Body) -> Option<f64> {
     if both <= 0.0 {
         return Some(0.0);
     }
-    Some(Reach::of(body).inner_km * (own / (3.0 * both)).cbrt())
+    Some(Reach::of(body).inner_km * libm::cbrt(own / (3.0 * both)))
 }
 
 /// The curves of all parents. The map moves from one set to another smoothly

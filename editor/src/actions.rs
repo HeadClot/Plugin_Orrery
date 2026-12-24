@@ -40,6 +40,8 @@ actions!(
         Snap,
         /// Adds several bodies round the selected one.
         Fill,
+        /// Makes random planets or moons.
+        Generate,
         /// Makes the selected body half of a pair.
         MakePair,
         /// Gives the selected bodies another parent.
@@ -64,6 +66,8 @@ actions!(
         ShowMap,
         /// Shows the inspector.
         ShowInspector,
+        /// Shows what is wrong with the system.
+        ShowProblems,
     ]
 );
 
@@ -100,6 +104,7 @@ pub(crate) fn bind_keys(cx: &mut App) {
         KeyBinding::new("f", FlyTo, here),
         KeyBinding::new("s", Snap, here),
         KeyBinding::new("a", Fill, here),
+        KeyBinding::new("g", Generate, here),
         KeyBinding::new("p", NewParent, here),
         KeyBinding::new("l", Lock, here),
         KeyBinding::new("h", Hide, here),
@@ -140,6 +145,7 @@ pub(crate) fn full_menu(menu: PopupMenu, focus: FocusHandle) -> PopupMenu {
         menu.separator(),
         vec![
             ("Orrery.Menu.FillAround", Box::new(Fill)),
+            ("Orrery.Menu.Generate", Box::new(Generate)),
             ("Orrery.Menu.Pair", Box::new(MakePair)),
             ("Orrery.Menu.Parent", Box::new(NewParent)),
             ("Orrery.Menu.LockOrUnlock", Box::new(Lock)),
@@ -166,6 +172,7 @@ pub(crate) fn full_menu(menu: PopupMenu, focus: FocusHandle) -> PopupMenu {
             ("Orrery.Menu.ShowOutliner", Box::new(ShowOutliner)),
             ("Orrery.Menu.ShowMap", Box::new(ShowMap)),
             ("Orrery.Menu.ShowInspector", Box::new(ShowInspector)),
+            ("Orrery.Menu.ShowProblems", Box::new(ShowProblems)),
             ("Orrery.Menu.ResetLayout", Box::new(ResetLayout)),
         ],
     )
@@ -211,6 +218,7 @@ impl StarSystemEditor {
             Delete => |this, _, cx| this.delete(false, cx),
             DeleteKeepChildren => |this, _, cx| this.delete(true, cx),
             Fill => |this, window, cx| this.open_fill(window, cx),
+            Generate => |this, window, cx| this.open_generate(window, cx),
             MakePair => |this, window, cx| this.open_pair(window, cx),
             NewParent => |this, _, cx| this.open_parent(cx),
             Lock => |this, _, cx| this.lock_or_unlock(cx),
@@ -231,6 +239,7 @@ impl StarSystemEditor {
             ShowOutliner => |this, window, cx| this.show_part(Part::Outliner, window, cx),
             ShowMap => |this, window, cx| this.show_part(Part::Map, window, cx),
             ShowInspector => |this, window, cx| this.show_part(Part::Inspector, window, cx),
+            ShowProblems => |this, window, cx| this.show_part(Part::Problems, window, cx),
         )
     }
 }

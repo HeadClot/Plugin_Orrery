@@ -281,6 +281,15 @@ impl StarSystemEditor {
         cx.notify();
     }
 
+    /// Locks a value of the selected bodies against Generate, or unlocks it.
+    fn lock_value(&mut self, field: &'static Field, on: bool, cx: &mut Context<Self>) {
+        self.finish_typing(cx);
+        let ids = self.selected();
+        let name = self.name_for(&ids);
+        let lock = |system: &mut System, _: &mut _| fields::lock(system, &ids, field, on);
+        self.edit(What::LockValue, name, lock, cx);
+    }
+
     /// Goes back to the worked-out value.
     fn reset_value(&mut self, field: &'static Field, cx: &mut Context<Self>) {
         self.finish_typing(cx);

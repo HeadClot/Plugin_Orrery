@@ -86,6 +86,8 @@ pub struct Map {
     motion: Option<Motion>,
     pub marks: Marks,
     revision: u64,
+    /// Counts changes to the system, but not those of the picture alone.
+    edits: u64,
     /// The way from the old distances to the new ones after an edit.
     glide: Option<Glide>,
     /// Off: the camera jumps instead of flying.
@@ -109,6 +111,7 @@ impl Map {
             motion: None,
             marks: Marks::default(),
             revision: 0,
+            edits: 0,
             glide: None,
             smooth: true,
             spots: Vec::new(),
@@ -158,6 +161,18 @@ impl Map {
             motion.smooth = self.smooth;
             steer(motion, &self.system, &self.chart, size);
         }
+    }
+
+    /// Flies to where the whole system is in view.
+    pub fn show_all(&mut self) {
+        self.end_glide();
+        self.steer(|motion, system, chart, size| motion.show_all(system, chart, size));
+    }
+
+    /// Flies to a body and shows it with everything that goes round it.
+    pub fn fly_to(&mut self, id: &BodyId) {
+        self.end_glide();
+        self.steer(|motion, system, chart, size| motion.fly_to(system, chart, id, size));
     }
 
     /// The frame on the screen, for turning pixels into places.

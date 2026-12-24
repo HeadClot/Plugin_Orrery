@@ -108,6 +108,11 @@ impl StarSystemEditor {
         add(movable, "Orrery.Menu.Copy", Box::new(actions::Copy));
         add(true, "Orrery.Menu.Paste", Box::new(actions::Paste));
         add(about.fill, "Orrery.Menu.Fill", Box::new(actions::Fill));
+        add(
+            about.fill,
+            "Orrery.Menu.GenerateAround",
+            Box::new(actions::Generate),
+        );
         add(about.pair, "Orrery.Menu.Pair", Box::new(actions::MakePair));
         add(movable, "Orrery.Menu.Parent", Box::new(actions::NewParent));
         add(
@@ -148,6 +153,7 @@ impl StarSystemEditor {
         let mut items = vec![
             item("Orrery.View.FitAll", Box::new(actions::FitAll)),
             item("Orrery.Menu.FillMiddle", Box::new(actions::Fill)),
+            item("Orrery.Menu.Generate", Box::new(actions::Generate)),
             item("Orrery.Menu.Paste", Box::new(actions::Paste)),
         ];
         if hidden {

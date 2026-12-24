@@ -4,8 +4,6 @@ Orrery.Tab.Name: Star System
 Orrery.Tab.Loading: Opening...
 Orrery.File.Broken: This file could not be read, so it is left as it is.
 Orrery.File.Newer: This file was made by a newer version. Settings this version does not know are kept.
-Orrery.File.MissingParent: "\"%{body}\" goes round a body that is not in the file."
-Orrery.File.Loop: "\"%{body}\" goes round itself, through its own children."
 Orrery.File.Saved: Saved
 Orrery.File.SaveProblem: "This could not be saved: %{why}. Your changes are still here."
 Orrery.File.LoadProblem: "The file could not be read, so nothing was changed: %{why}"
@@ -27,6 +25,7 @@ Orrery.Panel.Presets: Presets
 Orrery.Panel.Outliner: Outliner
 Orrery.Panel.Map: Map
 Orrery.Panel.Inspector: Inspector
+Orrery.Panel.Problems: Problems
 Orrery.Panel.IsOpen: "%{panel} is open already"
 
 Orrery.View.TrueScale: True scale
@@ -57,6 +56,8 @@ Orrery.Tool.MenuTip: Every command with its keys
 Orrery.Tool.Snap: Snap
 Orrery.Tool.SnapTip: "Snap to round numbers, neighbours and simple orbit time ratios. Hold Alt while dragging to turn it off"
 Orrery.Tool.Fill: Fill
+Orrery.Tool.Generate: Generate
+Orrery.Tool.GenerateTip: "Make random planets and moons for the whole system, or round the selected body"
 Orrery.Tool.FillTip: "Add several bodies at once round the selected body"
 
 Orrery.Preset.Tip: "%{about}. Drag onto the map, or double-click to add it round the selected body"
@@ -140,6 +141,8 @@ Orrery.Menu.Duplicate: "Duplicate"
 Orrery.Menu.Copy: "Copy"
 Orrery.Menu.Paste: "Paste"
 Orrery.Menu.Fill: Fill around it...
+Orrery.Menu.Generate: Generate...
+Orrery.Menu.GenerateAround: Generate around it...
 Orrery.Menu.FillMiddle: Fill around the middle...
 Orrery.Menu.Pair: Make pair...
 Orrery.Menu.Parent: Give it a new parent...
@@ -164,6 +167,7 @@ Orrery.Menu.ShowPresets: Show presets
 Orrery.Menu.ShowOutliner: Show outliner
 Orrery.Menu.ShowMap: Show map
 Orrery.Menu.ShowInspector: Show inspector
+Orrery.Menu.ShowProblems: Show problems
 Orrery.Menu.ResetLayout: Reset layout
 
 Orrery.Card.Cancel: Cancel
@@ -182,6 +186,101 @@ Orrery.Fill.To: To
 Orrery.Fill.TooFar: "The outermost is too far out for %{name} to hold it."
 Orrery.Fill.Add: "Add %{count}"
 Orrery.Fill.Nothing: "Nothing here can hold other bodies."
+
+Orrery.Generate.Heading: Generate
+Orrery.Generate.For: What
+Orrery.Generate.Whole: The whole system
+Orrery.Generate.Round: "Round %{name}"
+Orrery.Generate.Star: Star
+Orrery.Generate.KeepStar: Keep this one
+Orrery.Generate.AnyStar: One like the Sun
+Orrery.Generate.Planets: "Planets: %{count}"
+Orrery.Generate.Moons: "Moons: %{count}"
+Orrery.Generate.Style: Style
+Orrery.Generate.LikeOurs: Like our own
+Orrery.Generate.Compact: Small and close together
+Orrery.Generate.Giants: Mostly giants
+Orrery.Generate.Wild: Wild
+Orrery.Generate.Seed: Seed
+Orrery.Generate.NoSeed: The seed is a whole number, such as 42.
+Orrery.Generate.Replaces: "Bodies this replaces: %{gone}."
+Orrery.Generate.Stay: "Bodies that stay, because something is locked: %{stay}."
+Orrery.Generate.Close: Close
+Orrery.Generate.CloseTip: Keep what is there
+Orrery.Generate.Reroll: Reroll
+Orrery.Generate.RerollTip: Try another seed with the same settings
+Orrery.Generate.Generate: Generate
+Orrery.Generate.GenerateTip: The same seed and settings always give the same bodies
+Orrery.Generate.System: the system
+Orrery.Generate.Made: "Made from seed %{seed}. Ctrl+Z brings back what was there."
+Orrery.Generate.NoRoom: "There was room for %{count} of %{wanted}, from seed %{seed}. Ctrl+Z brings back what was there."
+
+Orrery.Problem.None: No problems
+Orrery.Problem.Counts: "Errors: %{errors}   Warnings: %{warnings}   Notes: %{notes}"
+Orrery.Problem.More: "And %{count} more."
+Orrery.Problem.Open: Open
+Orrery.Problem.Intend: Intended
+Orrery.Problem.IntendTip: "Hide this until the orbit, size or mass of the body changes"
+Orrery.Problem.ReasonHint: "Why should it stay like this? You can leave this empty"
+Orrery.Problem.Keep: Keep it
+Orrery.Problem.Intended: "Intended."
+Orrery.Problem.IntendedBecause: "Intended: %{reason}"
+Orrery.Problem.TakeBack: Not intended
+Orrery.Problem.TakeBackTip: Count it as a problem again
+Orrery.Problem.ShowIntended: "Show %{count} marked as intended"
+Orrery.Problem.HideIntended: "Hide %{count} marked as intended"
+Orrery.Problem.IntendedAbout: "Problems you marked as intended come back when that body changes"
+Orrery.Problem.Accepted: "Marked as intended. It comes back when %{name} changes."
+Orrery.Problem.Fixed: "Fixed %{name}. Ctrl+Z puts it back."
+Orrery.Problem.NoRoom: "There is no good place for %{name}, so nothing was changed. Move or delete a neighbour first."
+Orrery.Problem.Rough: "The rule was not made for a pair like this, so take it as a rough guess."
+Orrery.Problem.AllowedPositive: more than 0
+Orrery.Problem.AllowedRoundness: from 0 to less than 1
+Orrery.Problem.AllowedEdge: more than the inner edge
+Orrery.Problem.value: "%{what} of %{name} makes no sense, so the game cannot show it as it should. It must be %{allowed}."
+Orrery.Problem.lost: "%{name} goes round a body that is not in the file, so it has no place in the game. Give it another parent."
+Orrery.Problem.loop: "%{name} goes round itself, through %{other}, so none of them has a place in the game. One of them must go round something else."
+Orrery.Problem.widow: "%{name} is half of a pair, but its other half is gone, so nothing balances it. Let it go on alone."
+Orrery.Problem.content: "%{name} should load \"%{what}\", which is not in this project, so nothing appears there. Correct the path, or take the link away."
+Orrery.Problem.hit: "%{name} comes as near as %{now} to the middle of %{other}. At the sizes of the game they touch there. It must stay at least %{km} away."
+Orrery.Problem.touch: "%{name} and %{other} touch each other at the sizes of the game. They stay clear when %{name} is at %{km} or farther out."
+Orrery.Problem.far: "%{name} gets as far as %{now} from %{other}, which can hold it only out to about %{km}. Beyond that, something heavier pulls it away. Keep its farthest point nearer than that."
+Orrery.Problem.near: "%{name} comes as near as %{now} to %{other}. Nearer than about %{km}, a body this large is pulled apart into a ring. Keep its closest point farther out than that."
+Orrery.Problem.one_of_pair: "%{name} gets as far as %{now} from %{other}. The other half of the pair pulls away what is farther out than about %{km}. Keep its farthest point nearer than that."
+Orrery.Problem.both_of_pair: "%{name} comes as near as %{now} to the middle of the pair. Nearer than about %{km}, the two throw it out in the end. Keep its closest point farther out than that."
+Orrery.Problem.cross: "The orbits of %{name} and %{other} cross, so the two can meet one day. They stay apart when %{name} is at %{km} or farther out."
+Orrery.Problem.crowded: "%{name} and %{other} are so close that they pull each other out of their orbits. Both can stay when %{name} is at about %{km} or farther out."
+Orrery.Problem.heavy: "%{name} is heavier than %{other}, so neither would stay in the middle. Make them a pair, or make %{name} lighter than %{mass} kg."
+Orrery.Problem.close: "%{name} and %{other} are fairly close, as Jupiter and Saturn are. They pull at each other a little, and that is fine."
+Orrery.Problem.name: "%{name} has the same name as another body with the same parent. A game that looks for it by name may find the wrong one."
+
+# The errors as one line, for the editor's own list of problems.
+Orrery.Short.value: "%{name}: a value makes no sense"
+Orrery.Short.lost: "%{name} has no parent"
+Orrery.Short.loop: "%{name} goes round itself"
+Orrery.Short.widow: "%{name} has lost its other half"
+Orrery.Short.content: "%{name}: its level or object is missing"
+Orrery.Short.hit: "%{name} passes through %{other}"
+Orrery.Short.touch: "%{name} touches %{other}"
+
+Orrery.Fix.Value: Correct it
+Orrery.Fix.Parent: Give it a parent
+Orrery.Fix.EndPair: Go on alone
+Orrery.Fix.Unlink: Take link away
+Orrery.Fix.In: Bring it in
+Orrery.Fix.Out: Move it out
+Orrery.Fix.Apart: Separate them
+Orrery.Fix.Pair: Make pair
+Orrery.Fix.Rename: Rename it
+Orrery.FixTip.Value: Replace it with a usual value
+Orrery.FixTip.Parent: Let it go round the middle of the system
+Orrery.FixTip.EndPair: "It takes the place of the pair"
+Orrery.FixTip.Unlink: Load nothing there
+Orrery.FixTip.In: Move it to a good place nearer in
+Orrery.FixTip.Out: Move it to a good place farther out
+Orrery.FixTip.Apart: Move one of them to a good place
+Orrery.FixTip.Pair: Let both go round their shared balance point
+Orrery.FixTip.Rename: Give it a name that nothing else has
 
 Orrery.Pair.Heading: "Make %{name} part of a pair"
 Orrery.Pair.About: "Both go round a shared balance point. Whatever is far enough out goes round both."
@@ -211,6 +310,10 @@ Orrery.Undo.Fill: "Fill around %{name}"
 Orrery.Undo.Pair: "Make pair with %{name}"
 Orrery.Undo.Lock: "Lock or unlock %{name}"
 Orrery.Undo.Hide: "Hide or show %{name}"
+Orrery.Undo.Repair: "Fix %{name}"
+Orrery.Undo.Intend: "Mark problem of %{name}"
+Orrery.Undo.Generate: "Generate %{name}"
+Orrery.Undo.LockValue: "Lock or unlock a value of %{name}"
 Orrery.Undo.Value: "Change %{value} of %{name}"
 Orrery.Undo.Load: "Load %{name} again"
 Orrery.Undo.Restore: "Restore the kept copy of %{name}"
@@ -253,6 +356,8 @@ Orrery.Inspector.AutoTip: "It follows from other values now. Typing one sets it,
 Orrery.Inspector.Reset: Auto
 Orrery.Inspector.ResetTip: Work it out again instead of using your value
 Orrery.Inspector.InGame: "In the game: %{value}"
+Orrery.Inspector.LockValue: "Keep this value when bodies are generated again"
+Orrery.Inspector.UnlockValue: "This value stays when bodies are generated again. Click to let it change"
 Orrery.Inspector.Idle: "It makes no difference at the moment."
 Orrery.Inspector.DragTip: "Drag to change it, slowly with Shift held."
 

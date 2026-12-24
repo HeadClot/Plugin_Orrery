@@ -1,11 +1,13 @@
 //! Small cards over the map for things that need a few answers first.
 //!
 //! - [`fill`]: several bodies at once.
+//! - [`generate`]: random planets or moons.
 //! - [`pair`]: a body and its partner.
 //! - [`parent`]: a new parent for the selected bodies.
 //! - [`preset`]: keeps a body as a preset of the project.
 
 pub(crate) mod fill;
+pub(crate) mod generate;
 pub(crate) mod pair;
 pub(crate) mod parent;
 pub(crate) mod preset;
@@ -23,6 +25,7 @@ use ui::{h_flex, v_flex, ActiveTheme as _, Sizable as _};
 
 pub(crate) enum Card {
     Fill(fill::FillCard),
+    Generate(generate::GenerateCard),
     Pair(pair::PairCard),
     Parent(parent::ParentCard),
     Preset(preset::PresetCard),
@@ -44,6 +47,7 @@ impl StarSystemEditor {
     fn accept_card(&mut self, cx: &mut Context<Self>) {
         match &self.card {
             Some(Card::Fill(card)) if card.is_ready() => self.accept_fill(cx),
+            Some(Card::Generate(card)) if card.is_ready() => self.accept_generate(cx),
             Some(Card::Pair(card)) if card.is_ready() => self.accept_pair(cx),
             Some(Card::Preset(card)) if card.is_ready() => self.accept_preset(cx),
             _ => {}
@@ -62,6 +66,7 @@ impl StarSystemEditor {
         let stays = match &self.card {
             None => return,
             Some(Card::Fill(card)) => there(&card.fill.parent),
+            Some(Card::Generate(card)) => card.settings.parent.as_ref().is_none_or(there),
             Some(Card::Pair(card)) => card.is_possible(system),
             Some(Card::Parent(card)) => card.ids.iter().all(there),
             Some(Card::Preset(card)) => there(&card.id),
@@ -81,6 +86,7 @@ impl StarSystemEditor {
         let system = map.system();
         let content = match self.card.as_ref()? {
             Card::Fill(card) => fill::card(card, system, cx),
+            Card::Generate(card) => generate::card(card, system, cx),
             Card::Pair(card) => pair::card(card, system, cx),
             Card::Parent(card) => parent::card(card, self, system, cx),
             Card::Preset(card) => preset::card(card, system, cx),

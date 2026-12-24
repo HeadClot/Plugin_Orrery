@@ -137,7 +137,7 @@ impl Fill {
 }
 
 /// The light of all stars, compared with the Sun.
-fn brightness(system: &System) -> f64 {
+pub(crate) fn brightness(system: &System) -> f64 {
     let stars = system.bodies.values().filter_map(|body| body.star.as_ref());
     let all: f64 = stars.map(|star| star.brightness_suns).sum();
     if all > 0.0 {

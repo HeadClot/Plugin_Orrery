@@ -155,6 +155,8 @@ impl Preset {
             notes: String::new(),
             locked: false,
             hidden_in_editor: false,
+            locked_values: Default::default(),
+            intended: Default::default(),
             name: name.to_owned(),
             ..body.clone()
         };

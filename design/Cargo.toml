@@ -9,6 +9,8 @@ description = "The rules of editing a solar system (pulsar.orrery): map maths, e
 [dependencies]
 orrery_core = { workspace = true }
 glam = { workspace = true }
+# The same digits on every computer, for what ends up in a file.
+libm = "0.2.16"
 # Presets are data files.
 serde = { workspace = true }
 serde_json = { workspace = true }

@@ -123,6 +123,7 @@ impl StarSystemEditor {
                         this.file.base = Some(print);
                         this.file.offer = kept;
                         this.content = Content::open(loaded);
+                        this.report_when_ready();
                     }
                     Err(reason) => this.content = Content::Broken(reason),
                 }
@@ -152,6 +153,7 @@ impl StarSystemEditor {
                 return;
             }
         };
+        self.report_before_saving();
         let edited = self.is_unsaved();
         // What is edited from now on is not in the file.
         lock(&self.history).mark_saved();
@@ -183,6 +185,7 @@ impl StarSystemEditor {
                 self.file.base = Some(print);
                 self.file.unwritten = false;
                 self.file.outside = None;
+                self.report_saved();
                 self.file.problem =
                     copy_problem.map(|why| t!("Orrery.File.CopyProblem", why = why).to_string());
                 self.say(t!("Orrery.File.Saved").to_string(), cx);
@@ -221,7 +224,7 @@ impl StarSystemEditor {
                 this.file.reading = None;
                 // Presets may have been added too.
                 this.library = presets;
-                cx.notify();
+                this.forget_links(cx);
                 // A save may have run meanwhile: it looked for itself.
                 if this.file.saving.is_some() {
                     return;
@@ -275,6 +278,7 @@ impl StarSystemEditor {
                         this.file.problem = None;
                         this.take_over(What::Load, opened.loaded.system, cx);
                         lock(&this.history).mark_saved();
+                        this.report_when_ready();
                         this.keep_copy(cx);
                     }
                     Err(why) => {

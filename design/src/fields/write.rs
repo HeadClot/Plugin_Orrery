@@ -264,7 +264,7 @@ fn pulled(how: &Number, range: Range, old: f64, pixels: f64, body: Option<&Body>
 }
 
 /// The number with only so many digits that matter.
-fn round_to(number: f64, digits: usize) -> f64 {
+pub(crate) fn round_to(number: f64, digits: usize) -> f64 {
     let text = format!("{number:.*e}", digits.saturating_sub(1));
     text.parse().unwrap_or(number)
 }

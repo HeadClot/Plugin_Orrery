@@ -23,6 +23,12 @@
 - What an edit does is in `design/src/edits/`, and what a drag does in `design/src/grab/`. The tab only calls them. Every
   edit goes through `StarSystemEditor::edit`, which makes it one step to undo.
 - A step of a drag starts from the body as it was when the drag began. Never add steps up.
+- A check is one more `Check` in `design/src/checks/`, with a key that never changes, its words in `en.yml`
+  (`editor/src/problems/text.rs` picks them) and one mistake in the `broken` sample. `real_sun` must stay without errors
+  and warnings.
+- A fix is an edit in `design/src/checks/fix.rs`. It leaves the system alone when it finds no good place.
+- Generate (`design/src/generate/`) may depend only on the seed, the settings and what is locked. What will be made again
+  is set aside first (`keep.rs`), or its old place would change the result.
 - Presets are data: `design/presets/built_in.json`.
 - Reading, saving and the recovery copy are in `editor/src/file/`. Files are written whole or not at all.
 - The inspector is one table: `design/src/fields/`. A new value is one more line there, with its name and tooltip in

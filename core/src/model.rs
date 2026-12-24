@@ -199,6 +199,24 @@ pub struct Body {
     pub locked: bool,
     #[serde(default, skip_serializing_if = "is_off")]
     pub hidden_in_editor: bool,
+    /// Values that Generate leaves as they are, by the key of their field.
+    #[serde(default, skip_serializing_if = "BTreeSet::is_empty")]
+    pub locked_values: BTreeSet<String>,
+    /// Warnings the designer wants to keep as they are, by the key of the check.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub intended: BTreeMap<String, Intended>,
+    #[serde(flatten)]
+    pub other: Map<String, Value>,
+}
+
+/// A warning that was accepted.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct Intended {
+    /// Stands for the orbits and sizes it was accepted for. The warning is back
+    /// when they no longer give the same mark.
+    pub mark: String,
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub reason: String,
     #[serde(flatten)]
     pub other: Map<String, Value>,
 }
@@ -388,6 +406,8 @@ impl Body {
             notes: String::new(),
             locked: false,
             hidden_in_editor: false,
+            locked_values: BTreeSet::new(),
+            intended: BTreeMap::new(),
             other: Map::new(),
         }
     }

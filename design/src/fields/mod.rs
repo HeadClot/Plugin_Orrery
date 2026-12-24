@@ -21,6 +21,7 @@ use orrery_core::units::Quantity;
 use orrery_core::{Body, BodyId, System};
 
 pub use text::color as color_text;
+pub(crate) use write::round_to;
 pub use write::{write, Note, Problem, Typed};
 
 /// Two numbers this close, compared with their size, are the same value.
@@ -274,6 +275,25 @@ impl Field {
         self.free = true;
         self
     }
+
+    /// Belongs to a body, not to the system as a whole.
+    pub fn is_of_body(&self) -> bool {
+        matches!(self.place, Place::Body { .. })
+    }
+
+    /// Whether it can be locked against Generate.
+    pub fn can_lock(&self) -> bool {
+        self.is_of_body() && !self.free
+    }
+
+    /// Gives `to` this value of `from`, when it has one.
+    pub(crate) fn copy(&self, system: &System, from: &Body, to: &mut Body) {
+        if let Place::Body { read, write } = self.place {
+            let value = read(system, from).filter(|_| (self.has)(from) && (self.has)(to));
+            // A value that was allowed there is allowed here too.
+            let _ = value.map(|value| write(system, to, value));
+        }
+    }
 }
 
 fn plain(_: f64) -> Unit {
@@ -343,6 +363,8 @@ pub struct Row {
     pub resets: bool,
     /// The value in the game, when that is another one.
     pub in_game: Option<f64>,
+    /// Whether Generate leaves it as it is. Only when all bodies have it locked.
+    pub locked: bool,
 }
 
 impl Row {
@@ -409,6 +431,20 @@ impl Field {
             worked_out,
             resets: self.reset.is_some() && !worked_out,
             in_game,
+            locked: any(|_| true) && bodies.iter().all(|b| b.locked_values.contains(self.key)),
+        }
+    }
+}
+
+/// Locks a value of `ids` against Generate, or unlocks it.
+pub fn lock(system: &mut System, ids: &[BodyId], field: &Field, on: bool) {
+    for id in ids {
+        if let Some(body) = system.bodies.get_mut(id).filter(|_| field.can_lock()) {
+            if on {
+                body.locked_values.insert(field.key.to_owned());
+            } else {
+                body.locked_values.remove(field.key);
+            }
         }
     }
 }

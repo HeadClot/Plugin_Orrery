@@ -53,6 +53,33 @@ impl Maker {
         id
     }
 
+    fn change(&mut self, id: &BodyId, change: impl FnOnce(&mut Body)) {
+        if let Some(body) = self.system.bodies.get_mut(id) {
+            change(body);
+        }
+    }
+
+    /// Turns `point` into a balance point with two like `look` round it, `gap_km`
+    /// apart.
+    fn halves(&mut self, point: &BodyId, look: &Look, gap_km: f64) -> [BodyId; 2] {
+        self.change(point, |body| {
+            body.kind = Kind::Barycentre;
+            body.radius_km = None;
+            body.mass_kg = None;
+            body.surface = None;
+        });
+        let halves = [("One", 0.0), ("Other", 180.0)].map(|(name, turned)| {
+            let mut path = orbit(0.5 * gap_km, 0.0, 0.0, 0.0);
+            path.orbit_direction_deg = turned;
+            self.add(name, look, Some(point), path)
+        });
+        for (half, mate) in [(0, 1), (1, 0)] {
+            let mate = halves[mate].clone();
+            self.change(&halves[half], |body| body.pair_with = Some(mate));
+        }
+        halves
+    }
+
     fn field(&mut self, name: &str, parent: &BodyId, shape: FieldShape, edges_km: [f64; 2]) {
         let id = self.system.free_id(&mut self.random);
         let mut body = Body::new(id, name, Kind::Field);
@@ -436,6 +463,45 @@ fn broken() -> System {
         Some(&tiny),
         orbit(40_000.0, 0.0, 0.0, 0.0),
     );
+    // Two giants round each other, with a moon too far out from one of them and a
+    // planet too near to both.
+    let pair = m.add("Couple", &gas_giant(), Some(&sun), at(40.0, 0.0, 60.0));
+    let [one, _] = m.halves(&pair, &gas_giant(), 4.0e6);
+    m.add("Torn", &icy_moon(), Some(&one), orbit(1.6e6, 0.0, 0.0, 0.0));
+    m.add(
+        "Tossed",
+        &rocky(),
+        Some(&pair),
+        orbit(6.0e6, 0.0, 0.0, 90.0),
+    );
+    // Fairly close, which is only a note, with two moons that scrape along each
+    // other.
+    let cosy = m.add("Cosy", &gas_giant(), Some(&sun), at(75.0, 0.0, 140.0));
+    m.add("Rub", &icy_moon(), Some(&cosy), orbit(1.0e6, 0.0, 0.0, 0.0));
+    m.add(
+        "Scrape",
+        &icy_moon(),
+        Some(&cosy),
+        orbit(1.002e6, 0.0, 0.0, 90.0),
+    );
+    // Values that make no sense, two of one name, and links to nothing.
+    let speck = m.add("Speck", &rocky(), Some(&sun), at(120.0, 0.0, 10.0));
+    m.change(&speck, |body| body.radius_km = Some(0.0));
+    m.add("Twin", &rocky(), Some(&sun), at(160.0, 0.0, 30.0));
+    m.add("Twin", &rocky(), Some(&sun), at(200.0, 0.0, 50.0));
+    let base = m.add("Base", &rocky(), Some(&sun), at(250.0, 0.0, 70.0));
+    m.change(&base, |body| {
+        body.content = Some("scene/not_there.level".to_owned());
+    });
+    let orphan = m.add("Orphan", &rocky(), Some(&sun), at(300.0, 0.0, 0.0));
+    m.change(&orphan, |body| body.parent = Some(BodyId::new("gone0000")));
+    let widow = m.add("Widow", &rocky(), Some(&sun), at(350.0, 0.0, 0.0));
+    m.change(&widow, |body| {
+        body.pair_with = Some(BodyId::new("gone0000"))
+    });
+    let head = m.add("Head", &rocky(), Some(&sun), at(400.0, 0.0, 0.0));
+    let tail = m.add("Tail", &rocky(), Some(&head), at(0.01, 0.0, 0.0));
+    m.change(&head, |body| body.parent = Some(tail));
     m.system
 }
 

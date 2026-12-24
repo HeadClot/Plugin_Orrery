@@ -1,5 +1,5 @@
 //! The rules of editing a solar system, with no engine and no UI. The map,
-//! edits and presets; checks and the generator come later.
+//! edits, presets, checks and the generator.
 //!
 //! What is drawn and what is clicked come from the same numbers:
 //!
@@ -12,6 +12,8 @@
 //! - [`shape`]: the plain shapes and names of that picture.
 //! - [`overlay`]: what is drawn on top while editing: handles, previews, zones.
 //! - [`grab`]: handles, snapping, dragging and dropping.
+//! - [`checks`]: what is wrong with a system, and how to put it right.
+//! - [`generate`]: new planets and moons from a seed.
 //! - [`edits`]: every change to a system, and undoing it.
 //! - [`fields`]: every value of a body, for the inspector.
 //! - [`outline`]: the bodies as a tree.
@@ -23,9 +25,11 @@
 
 pub mod camera;
 pub mod chart;
+pub mod checks;
 pub mod cut;
 pub mod edits;
 pub mod fields;
+pub mod generate;
 pub mod grab;
 pub mod outline;
 pub mod overlay;

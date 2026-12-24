@@ -32,6 +32,7 @@ mod outliner;
 mod palette;
 mod panel;
 mod pointer;
+mod problems;
 pub mod provider;
 mod speak;
 mod toolbar;

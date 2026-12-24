@@ -81,10 +81,16 @@ impl StarSystemEditor {
             }
         };
         let name = rows.iter().find(|row| row.field.group == Group::Identity);
-        head.children(name.map(|row| self.control(row, cx)))
+        let name_line = |row: &Row| {
+            let control = div().flex_1().min_w_0().child(self.control(row, cx));
+            let lock = self.value_lock(row, cx);
+            h_flex().gap_1().child(control).children(lock)
+        };
+        head.children(name.map(name_line))
             .children(name.and_then(|row| self.problem(row.field, cx)))
             .child(small(kind_line(system, body)))
             .children(travel_line(system, body).map(small))
+            .children(self.problem_notes(system, &body.id, cx))
             .child(self.head_buttons(cx))
     }
 
@@ -180,6 +186,7 @@ impl StarSystemEditor {
             .on_click(cx.listener(move |this, _, _, cx| this.reset_value(field, cx)));
             line = line.child(reset);
         }
+        line = line.children(self.value_lock(row, cx));
         let in_game = row.in_game.map(|value| {
             let value = field.text(&Value::Number(value));
             let text = t!("Orrery.Inspector.InGame", value = value).to_string();
@@ -189,6 +196,29 @@ impl StarSystemEditor {
             .child(line)
             .children(in_game)
             .children(self.problem(field, cx))
+    }
+
+    /// Keeps a value when bodies are generated again.
+    fn value_lock(&self, row: &Row, cx: &mut Context<Self>) -> Option<Div> {
+        let (field, locked) = (row.field, row.locked);
+        if !field.can_lock() {
+            return None;
+        }
+        let tip = if locked {
+            t!("Orrery.Inspector.UnlockValue")
+        } else {
+            t!("Orrery.Inspector.LockValue")
+        };
+        let id = format!("orrery-lock-value-{}", field.key);
+        let button = Button::new(ElementId::Name(id.into()))
+            .icon(IconName::Lock)
+            .tooltip(tip.to_string())
+            .xsmall()
+            .ghost()
+            .on_click(cx.listener(move |this, _, _, cx| this.lock_value(field, !locked, cx)));
+        // What is as usual stays in the background.
+        let shown = div().flex_none().opacity(if locked { 1.0 } else { 0.2 });
+        Some(shown.child(button))
     }
 
     /// The name of a field. Numbers change when it is dragged.

@@ -45,7 +45,8 @@ It does not simulate gravity between bodies (orbits are fixed paths), sculpt pla
 | Editing on the map: presets, orbit handles, snapping, undo, fill, pairs, new parents | New: tried by hand, its tests have not been run |
 | Saving, a recovery copy after a crash, a warning when another program changed the file | New: tried by hand, its tests have not been run |
 | Inspector, list of bodies, your own presets, panels you can arrange | New: tried by hand, its tests have not been run |
-| Warnings with one-click fixes, random systems | Planned |
+| Warnings with one-click fixes, random systems that keep what you locked | New: tried by hand, its tests have not been run |
+| Zones and rulers on the map, a time bar, measuring, tools for AI assistants | Planned |
 | A star system in a level: spheres, starlight, linked levels and classes, questions from Rust and Blueprints | New: tried by hand, its tests have not been run. Bodies stay where they are at time zero |
 
 ## Install
@@ -134,6 +135,27 @@ The plugin is on by default. To turn it off for one project, add this to that pr
 11. **Save** with Ctrl+S. If another program changed the file meanwhile, the tab asks which version should stay. If the
     editor crashes, the tab offers your unsaved work the next time you open the file.
 
+### Problems
+
+The list below the map shows what does not work or is not realistic, worst first. It follows every change.
+
+- Each line says what is wrong and what value would be right. Click it to fly to the body.
+- Most lines have a button that fixes it. One undo takes the fix back.
+- *Intended* hides a warning for a choice you made on purpose, with a reason if you like. It comes back when the orbit,
+  size or mass of that body changes. Errors cannot be hidden, but they never stop you from saving.
+- The errors of a saved system are also in the editor's own Problems panel.
+
+The limits are rules of thumb for bodies that move under gravity, not a simulation.
+
+### Random systems
+
+*Generate* (G) makes planets and moons for the whole system, or moons for the selected body. *Reroll* tries another seed.
+Each try is one step to undo.
+
+- The same seed and settings always give the same system, as long as the same things are locked.
+- Lock a body to keep it as it is, with everything round it. Lock one value in the inspector to keep only that value:
+  the rest of the body is made again.
+
 ### In a level
 
 1. Choose *Star System* in the level editor's Create menu, and pick a `.starsystem` file in its properties. Every star,
@@ -203,7 +225,7 @@ The samples:
 | `halcyon` | A made-up system with moons, a belt, a ring and a comet |
 | `real_sun` | The Sun, its eight planets and the Moon |
 | `twin_suns` | Two stars round a shared balance point |
-| `broken` | One of each mistake the planned warnings look for |
+| `broken` | One of each mistake the warnings look for. Try the fixes on it |
 | `crowded` | 200 bodies and 5 belts, for measuring speed |
 
 ### Planned (the approved design)
@@ -211,12 +233,6 @@ The samples:
 None of this is in the editor yet.
 
 ![Design mock-up: presets on the left, the map in the middle and settings on the right](docs/images/mockup-overview.png)
-*Design mock-up.*
-
-**Problems.** A list of what is unrealistic. Most have a one-click fix. *Intended* hides a warning for a choice you made
-on purpose.
-
-![Design mock-up: the list of problems for the broken sample](docs/images/mockup-problems.png)
 *Design mock-up.*
 
 | Keys | What they do |

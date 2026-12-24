@@ -131,6 +131,7 @@ impl StarSystemEditor {
     fn outline_row(&self, line: &Line, cx: &mut Context<Self>) -> Option<impl IntoElement> {
         let map = self.map()?.borrow();
         let body = map.system().body(&line.id)?;
+        let sign = self.problem_sign(map.system(), &line.id, cx);
         let selected = map.marks.selected.contains(&line.id);
         let theme = cx.theme();
         let (chosen, hover) = (theme.list_active, theme.list_hover);
@@ -176,6 +177,7 @@ impl StarSystemEditor {
         let (over, dropped) = (cx.weak_entity(), line.id.clone());
         let to = line.id.clone();
         row = row
+            .children(sign)
             .child(self.lock_button(&line.id, body.locked, cx))
             .child(self.hide_button(&line.id, body.hidden_in_editor, cx));
         Some(

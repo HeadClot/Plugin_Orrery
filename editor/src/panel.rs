@@ -10,10 +10,11 @@ use crate::map::{self, Map};
 use crate::menus::OpenMenu;
 use crate::outliner::Outline;
 use crate::pointer::{Held, Tip};
+use crate::problems::Problems;
 use crate::speak::Step;
 use glam::DVec2;
 use gpui::*;
-use orrery_core::{BodyId, FileNote, Loaded, Random, System};
+use orrery_core::{FileNote, Loaded, Random};
 use orrery_design::edits::parent::Keep;
 use plugin_editor_api::{DocumentId, Redo, SharedHistory, Undo, UndoService};
 use rust_i18n::t;
@@ -40,7 +41,7 @@ pub(crate) enum Content {
 impl Content {
     pub fn open(Loaded { system, notes }: Loaded) -> Self {
         Self::Open {
-            notes: notes.iter().map(|note| note_text(&system, note)).collect(),
+            notes: notes.iter().filter_map(note_text).collect(),
             map: Rc::new(RefCell::new(Map::new(system))),
         }
     }
@@ -75,25 +76,19 @@ pub struct StarSystemEditor {
     pub(crate) preset_search: Entity<InputState>,
     pub(crate) outline: Outline,
     pub(crate) inspector: Inspector,
+    pub(crate) problems: Problems,
     pub(crate) focus: FocusHandle,
     /// This tab, for when only the app is at hand.
     this: WeakEntity<Self>,
     _events: [Subscription; 4],
 }
 
-/// What a note about the file says to the designer.
-fn note_text(system: &System, note: &FileNote) -> String {
-    let name = |id: &BodyId| {
-        system
-            .body(id)
-            .map_or_else(|| id.to_string(), |body| body.name.clone())
-    };
+/// What a note about the file says to the designer. The others are in the list of
+/// problems, which follows every edit.
+fn note_text(note: &FileNote) -> Option<String> {
     match note {
-        FileNote::Newer { .. } => t!("Orrery.File.Newer").to_string(),
-        FileNote::MissingParent { body, .. } => {
-            t!("Orrery.File.MissingParent", body = name(body)).to_string()
-        }
-        FileNote::Loop { body } => t!("Orrery.File.Loop", body = name(body)).to_string(),
+        FileNote::Newer { .. } => Some(t!("Orrery.File.Newer").to_string()),
+        FileNote::MissingParent { .. } | FileNote::Loop { .. } => None,
     }
 }
 
@@ -134,7 +129,10 @@ impl StarSystemEditor {
                     this.look_outside(cx);
                 }
             }),
-            cx.on_release(|this, _| this.close_file()),
+            cx.on_release(|this, _| {
+                this.close_file();
+                this.report_nothing();
+            }),
         ];
         let mut this = Self {
             file: FileState::new(path),
@@ -156,6 +154,7 @@ impl StarSystemEditor {
             preset_search: presets,
             outline: Outline::new(bodies, cx),
             inspector: Inspector::default(),
+            problems: Problems::default(),
             focus: cx.focus_handle(),
             this: cx.weak_entity(),
             _events: events,
@@ -306,6 +305,7 @@ impl Panel for StarSystemEditor {
 
 impl Render for StarSystemEditor {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        self.fresh_problems(cx);
         let tab = v_flex()
             .size_full()
             .track_focus(&self.focus)

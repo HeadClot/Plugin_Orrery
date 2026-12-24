@@ -52,6 +52,17 @@ impl Map {
         self.show_change(&before);
     }
 
+    /// The system is another one now.
+    fn edited(&mut self) {
+        self.revision += 1;
+        self.edits += 1;
+    }
+
+    /// A number that is another one after every change to the system.
+    pub fn edits(&self) -> u64 {
+        self.edits
+    }
+
     /// One step of a drag. The curves of the map stand still meanwhile.
     pub fn drag(&mut self, drag: &Drag, at: DVec2, snap: bool) -> Option<Moved> {
         self.glide = None;
@@ -61,7 +72,7 @@ impl Map {
         let mate = room::mate_of(&self.system, drag.id());
         let changed = std::iter::once(drag.id()).chain(&mate);
         self.chart.follow(&self.system, changed);
-        self.revision += 1;
+        self.edited();
         Some(moved)
     }
 
@@ -76,7 +87,7 @@ impl Map {
         let mates: Vec<BodyId> = mates.collect();
         self.chart
             .follow(&self.system, changed.iter().chain(&mates));
-        self.revision += 1;
+        self.edited();
     }
 
     /// Lets go. `before` is the system from when the drag began.
@@ -119,7 +130,7 @@ impl Map {
         marks.selected.retain(|id| system.body(id).is_some());
         marks.hovered = None;
         marks.held = None;
-        self.revision += 1;
+        self.edited();
     }
 
     /// Keeps the camera on something that is still there.
@@ -178,6 +189,15 @@ impl Map {
             motion.stretch(|spread| chart.stretch(&curves, parent, at_km, spread));
         }
         self.chart.set_curves(curves);
+    }
+
+    /// Ends the glide at once, for when the camera goes somewhere of its own: a
+    /// place that is measured halfway would be wrong at the end.
+    pub(super) fn end_glide(&mut self) {
+        if let Some(glide) = self.glide.take() {
+            self.chart.set_curves(glide.to);
+            self.revision += 1;
+        }
     }
 
     /// Moves the distances on. `true` while there is more to come.

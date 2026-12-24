@@ -23,6 +23,10 @@ const CHANNEL: DockChannel = DockChannel(24);
 const SAVE_AFTER: Duration = Duration::from_millis(600);
 /// A larger file is not one of ours.
 const MOST_BYTES: usize = 256 * 1024;
+/// Goes up when there is a new panel, so that older arrangements get it too.
+const VERSION: usize = 2;
+/// How high the list of problems is at first.
+const PROBLEMS_HEIGHT: Pixels = px(130.0);
 
 /// The parts of the tab.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -31,10 +35,17 @@ pub(crate) enum Part {
     Outliner,
     Map,
     Inspector,
+    Problems,
 }
 
 impl Part {
-    const ALL: [Self; 4] = [Self::Presets, Self::Outliner, Self::Map, Self::Inspector];
+    const ALL: [Self; 5] = [
+        Self::Presets,
+        Self::Outliner,
+        Self::Map,
+        Self::Inspector,
+        Self::Problems,
+    ];
 
     /// Its name in the saved arrangement.
     fn name(self) -> &'static str {
@@ -43,6 +54,7 @@ impl Part {
             Self::Outliner => "orrery-outliner",
             Self::Map => "orrery-map",
             Self::Inspector => "orrery-inspector",
+            Self::Problems => "orrery-problems",
         }
     }
 
@@ -52,6 +64,7 @@ impl Part {
             Self::Outliner => t!("Orrery.Panel.Outliner"),
             Self::Map => t!("Orrery.Panel.Map"),
             Self::Inspector => t!("Orrery.Panel.Inspector"),
+            Self::Problems => t!("Orrery.Panel.Problems"),
         }
         .to_string()
     }
@@ -62,6 +75,7 @@ impl Part {
             Self::Presets | Self::Outliner => DockPlacement::Left,
             Self::Map => DockPlacement::Center,
             Self::Inspector => DockPlacement::Right,
+            Self::Problems => DockPlacement::Bottom,
         }
     }
 }
@@ -166,6 +180,7 @@ impl StarSystemEditor {
             Part::Outliner => self.outliner(cx).into_any_element(),
             Part::Map => self.map_area(window, cx).into_any_element(),
             Part::Inspector => self.inspector(window, cx).into_any_element(),
+            Part::Problems => self.problems_panel(cx),
         }
     }
 
@@ -183,9 +198,15 @@ impl StarSystemEditor {
             cx.new(|cx| Workspace::new_with_channel("orrery-workspace", CHANNEL, window, cx));
         let area = workspace.read(cx).dock_area().clone();
         let editor = cx.entity().downgrade();
-        let restored = self.saved_layout.take().is_some_and(|state| {
+        let restored = self.saved_layout.take().is_some_and(|mut state| {
+            let version = state.version.take().unwrap_or(1);
+            let had_problems = version >= VERSION;
             cx.set_global(Restoring(editor.clone()));
-            DockArea::load(&area, state, window, cx).is_ok()
+            let loaded = DockArea::load(&area, state, window, cx).is_ok();
+            if loaded && !had_problems {
+                add_problems(&editor, &area, window, cx);
+            }
+            loaded
         });
         if !restored {
             arrange(&editor, &area, window, cx);
@@ -217,7 +238,8 @@ impl StarSystemEditor {
                 let Some(area) = this.dock_area(cx) else {
                     return;
                 };
-                let state = area.read(cx).dump(cx);
+                let mut state = area.read(cx).dump(cx);
+                state.version = Some(VERSION);
                 let about = TaskDescription::new("Save panels", "orrery", TaskDuration::Short);
                 editor_task_queue::global().submit(about, move |_| write(&state));
             });
@@ -243,11 +265,16 @@ impl StarSystemEditor {
         let (state, home) = (area.read(cx).dump(cx), part.home());
         if names(&state).iter().any(|name| name == part.name()) {
             // Its side of the dock may be folded away.
-            let sides = [DockPlacement::Left, DockPlacement::Right];
+            let sides = [
+                DockPlacement::Left,
+                DockPlacement::Right,
+                DockPlacement::Bottom,
+            ];
             area.update(cx, |area, cx| {
                 for side in sides {
                     let dock = match side {
                         DockPlacement::Left => &state.left_dock,
+                        DockPlacement::Bottom => &state.bottom_dock,
                         _ => &state.right_dock,
                     };
                     let mut there = Vec::new();
@@ -272,8 +299,23 @@ impl StarSystemEditor {
     }
 }
 
-/// Presets above the outliner on the left, the map, and the inspector on the
-/// right.
+/// Puts the list of problems below the map.
+fn add_problems(
+    editor: &WeakEntity<StarSystemEditor>,
+    area: &Entity<DockArea>,
+    window: &mut Window,
+    cx: &mut App,
+) {
+    let panel = cx.new(|cx| PartPanel::new(editor.clone(), Part::Problems, cx));
+    let panel: Arc<dyn PanelView> = Arc::new(panel);
+    let problems = DockItem::tabs(vec![panel], Some(0), &area.downgrade(), window, cx);
+    area.update(cx, |area, cx| {
+        area.set_bottom_dock(problems, Some(PROBLEMS_HEIGHT), true, window, cx);
+    });
+}
+
+/// Presets above the outliner on the left, the map with the problems below it, and
+/// the inspector on the right.
 fn arrange(
     editor: &WeakEntity<StarSystemEditor>,
     area: &Entity<DockArea>,
@@ -303,6 +345,7 @@ fn arrange(
         area.set_left_dock(left, Some(px(240.0)), true, window, cx);
         area.set_right_dock(inspector, Some(px(300.0)), true, window, cx);
     });
+    add_problems(editor, area, window, cx);
 }
 
 fn leaves(state: &PanelState, found: &mut Vec<String>) {

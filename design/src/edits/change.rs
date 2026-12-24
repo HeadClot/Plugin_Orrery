@@ -19,6 +19,13 @@ pub enum What {
     Pair,
     Lock,
     Hide,
+    /// Put right what a check found.
+    Repair,
+    /// Accepted a warning, or took that back.
+    Intend,
+    Generate,
+    /// Locked a value against Generate, or unlocked it.
+    LockValue,
     /// Changed the field with this key.
     Value(&'static str),
     /// Took over the file as it is on the disk.
