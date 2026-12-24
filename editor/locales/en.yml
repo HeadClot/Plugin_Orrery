@@ -2,9 +2,24 @@
 
 Orrery.Tab.Name: Star System
 Orrery.Tab.Loading: Opening...
-Orrery.Tab.Bodies: "Bodies: %{count}"
-Orrery.Tab.Empty: The map is not built yet. This tab only shows what the file holds.
 Orrery.File.Broken: This file could not be read, so it is left as it is.
 Orrery.File.Newer: This file was made by a newer version. Settings this version does not know are kept.
 Orrery.File.MissingParent: "\"%{body}\" goes round a body that is not in the file."
 Orrery.File.Loop: "\"%{body}\" goes round itself, through its own children."
+
+Orrery.View.TrueScale: True scale
+Orrery.View.TrueScaleTip: "Real distances. Key: 1"
+Orrery.View.SpreadOut: Spread out
+Orrery.View.SpreadOutTip: "Squeezes distances, so that planets and moons are all readable at once. Key: 2"
+Orrery.View.Top: Top
+Orrery.View.TopTip: "Look straight down. Key: T"
+Orrery.View.Tilted: Tilted
+Orrery.View.TiltedTip: "Look from the side, to see tilted orbits. Key: T"
+Orrery.View.FitAll: Fit all
+Orrery.View.FitAllTip: "Show the whole system. Key: Home"
+
+Orrery.Map.NotToScale: "Spread out: distances are squeezed, not to scale"
+Orrery.Map.ToScale: True scale
+Orrery.Map.Empty: This system has no bodies yet.
+Orrery.Map.Hint: "Wheel: zoom.  Drag: pan.  Right-drag: tilt.  Double-click: fly to."
+Orrery.Map.Reach: "%{from} to %{to}"

@@ -5,12 +5,12 @@ out stars, planets, moons, asteroid belts and their orbits by hand, and get a sy
 
 An orrery is a mechanical model of a solar system.
 
-> **Early development.** The file format and the orbit maths work and are tested. In the editor there is only a simple
-> tab so far: it shows what a file holds. The map and the editing tools in the pictures below are **not built yet**.
-> Pictures marked "design mock-up" show the approved design, a clickable web page made before the real tool.
+> **Early development.** The file format and the orbit maths work and are tested. In the editor you can open a system
+> and look round it on a map. The editing tools are **not built yet**. Pictures marked "design mock-up" show the
+> approved design, a clickable web page made before the real tool.
 
-![The design mock-up: a whole system seen from the top, with presets on the left and settings on the right](docs/images/mockup-overview.png)
-*Design mock-up, not the finished tool.*
+![The map in the Pulsar editor: a star, five planets, an asteroid belt and a comet, seen from the top](docs/images/map-top.png)
+*The real tool today: the Halcyon sample, spread out so that everything can be read.*
 
 ## The problem it solves
 
@@ -40,8 +40,8 @@ It does not simulate gravity between bodies (orbits are fixed paths), sculpt pla
 | The `.starsystem` file: reading, writing, keeping settings from newer versions | Works |
 | Orbits, checked against a 50-digit calculation: within 1 metre at the Earth's distance from the Sun | Works |
 | Belts, rings and clusters from a seed; units such as `1.5 AU`; game scales and travel time | Works, in code only |
-| A tab in the editor that shows what a file holds | Works, view only |
-| The map, orbit handles, presets, inspector, saving from the tab | Planned |
+| The map: zoom, pan, tilt, true scale or spread out, fly to a body | Works, view only |
+| Orbit handles, presets, inspector, saving from the tab | Planned |
 | Warnings with one-click fixes, filling and random systems | Planned |
 | Placing a system in a level | Planned |
 
@@ -101,13 +101,34 @@ The plugin is on by default. To turn it off for one project, add this to that pr
 ### Now
 
 1. Copy a file from `samples/` into your project.
-2. Open it. The tab shows the system's name, how many bodies it holds, and anything wrong with the file. A file that
-   cannot be read is left as it is, and the tab says why.
+2. Open it. The tab shows the map, and above it anything unusual about the file. A file that cannot be read is left as
+   it is, and the tab says why.
+3. Double-click a planet to fly to it and its moons. Press Home to see the whole system again.
 
-   ![The real tab today, with the Halcyon sample open](docs/images/editor-tab.png)
-   *The real tab today.*
+   ![The map after flying to a planet: four moons and a ring](docs/images/map-moons.png)
+   *A planet with its four moons and its ring.*
 
-3. To change a system today, edit the file as text. Units are in the field names, such as `average_distance_km`.
+4. *Spread out* squeezes distances so that planets and moons are all readable. *True scale* shows real distances.
+   *Tilted* shows which orbits are tilted.
+
+   ![The same system seen from the side](docs/images/map-tilted.png)
+   *Tilted: the comet's orbit stands out.*
+
+5. To change a system today, edit the file as text. Units are in the field names, such as `average_distance_km`.
+
+| Mouse and keys | What they do |
+|---|---|
+| Wheel | Zoom in or out at the pointer |
+| Drag | Pan |
+| Right-drag or middle-drag | Tilt and turn |
+| Point at a body or an orbit | See its distance and how long one round takes |
+| Click | Select. On empty space: select nothing |
+| Double-click, or F for the selected body | Fly to it |
+| Home | Show the whole system |
+| 1 / 2 | True scale / Spread out |
+| T | Top or tilted view |
+
+The camera jumps instead of flying when *Reduce Motion* is on in the editor's settings.
 
 The plugin also adds a **Star System** entry for creating a new file with one star in it. That entry has not been tried by
 hand yet.
@@ -126,6 +147,9 @@ The samples:
 
 None of this is in the editor yet.
 
+![Design mock-up: presets on the left, the map in the middle and settings on the right](docs/images/mockup-overview.png)
+*Design mock-up.*
+
 **Add bodies.** Drag a preset, such as *Earthlike* or *Asteroid belt*, from the list onto the map. Near a planet it
 becomes a moon; hold Shift to orbit the star instead. Hold Alt for no snapping. Escape cancels.
 
@@ -133,12 +157,6 @@ becomes a moon; hold Shift to orbit the star instead. Hold Alt for no snapping. 
 direction. Or type values.
 
 ![Design mock-up: a comet's tilted orbit with its handles](docs/images/mockup-handles.png)
-*Design mock-up.*
-
-**See everything at once.** *Spread out* squeezes distances so that the whole system is readable. *True scale* shows
-real distances. The map can also be tilted.
-
-![Design mock-up: the same system tilted](docs/images/mockup-tilted.png)
 *Design mock-up.*
 
 **Type values the way you think.** Number fields take `1.5 AU`, `2 earth`, `*1.2` or `+500 km`. Drag a field's name to
@@ -159,11 +177,6 @@ on purpose.
 
 | Keys | What they do |
 |---|---|
-| Wheel, drag, right-drag | Zoom, pan, tilt |
-| Double-click, or F | Fly to a body |
-| Home | Show the whole system |
-| 1 / 2 | True scale / Spread out |
-| T | Top or tilted view |
 | Shift-click | Select several |
 | Ctrl+D | Duplicate to the next free orbit |
 | Delete | Delete |
@@ -177,8 +190,8 @@ on purpose.
 |---|---|---|
 | `orrery_plugin` | `.` | The root: the one place that registers the file type and its editor |
 | `orrery_core` | `core/` | The file, orbits, units, belts and game scales. No engine, no UI |
-| `orrery_design` | `design/` | The rules of editing. No engine, no UI. Empty so far |
-| `orrery_editor` | `editor/` | The tab that opens a system |
+| `orrery_design` | `design/` | The map's maths, and later the rules of editing. No engine, no UI |
+| `orrery_editor` | `editor/` | The tab that opens a system, and the map drawn on the graphics card |
 
 `.starsystem` is JSON. Only what the designer decided is saved; gravity, density and orbit time are worked out. Bodies
 are sorted by id, so two people's changes usually merge.
@@ -187,6 +200,7 @@ Run from the engine folder:
 
 ```
 cargo test -p orrery_core                          the file and the maths
+cargo test -p orrery_design                        the map's maths
 cargo check -p orrery_plugin --tests               the plugin against the engine
 sh plugins/vendor/orrery/samples/make.sh           write the samples again
 ```

@@ -8,6 +8,7 @@ description = "The solar system editor (pulsar.orrery): the .starsystem file typ
 
 [dependencies]
 orrery_core = { workspace = true }
+orrery_design = { workspace = true }
 # The file type, its editor and the project's files.
 plugin_manager = { workspace = true }
 plugin_editor_api = { workspace = true, features = ["editor"] }
@@ -19,6 +20,14 @@ gpui-ce = { workspace = true }
 ui = { workspace = true }
 serde_json = { workspace = true }
 rust-i18n = { workspace = true }
+# The map is one draw on the graphics card.
+wgpu = { workspace = true }
+bytemuck = { workspace = true }
+glam = { workspace = true }
+profiling = { workspace = true }
+
+[dev-dependencies]
+naga = { version = "30", features = ["wgsl-in"] }
 
 [lints]
 workspace = true

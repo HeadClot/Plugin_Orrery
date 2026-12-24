@@ -1,4 +1,29 @@
-//! The rules of editing a solar system, with no engine and no UI: the map's
-//! maths, edits and their undo steps, presets, checks and the generator.
+//! The rules of editing a solar system, with no engine and no UI. So far the
+//! map; edits, presets, checks and the generator come later.
 //!
-//! Empty so far. It starts with the map's maths.
+//! What is drawn and what is clicked come from the same numbers:
+//!
+//! - [`chart`]: where every body is at one moment, and the "Spread out" curves.
+//! - [`camera`]: where the map looks, and flights from one view to another.
+//! - [`view`]: one frame: places turned into pixels and back.
+//! - [`cut`]: smooth lines cut into straight pieces, only as fine as needed.
+//! - [`picture`]: everything the map shows, as plain shapes and names.
+//! - [`pick`]: what is under the pointer.
+//! - [`words`]: distances and times as people read them.
+//!
+//! Map axes: X is where angles start, Y is a quarter turn further along seen
+//! from above, Z is up. (The core and the engine have Y up.)
+
+pub mod camera;
+pub mod chart;
+pub mod cut;
+pub mod pick;
+pub mod picture;
+pub mod view;
+pub mod words;
+
+pub use camera::{Camera, Motion};
+pub use chart::Chart;
+pub use pick::{pick, Hit};
+pub use picture::{picture, Highlight, Picture};
+pub use view::View;

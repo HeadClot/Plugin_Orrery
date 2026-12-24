@@ -11,3 +11,12 @@
 - A new number in a body goes into `numbers_of` in `core/src/io.rs`.
 - Text people read goes in `editor/locales/en.yml`, in plain English.
 - Never read or write a file on the thread that draws. Use `cx.in_task` (`ui_common::in_task`), as `editor/src/panel.rs` does.
+- What the map draws and what a click finds must come from the same numbers: `View` in `design/src/view.rs`. Map axes
+  have Z up; the core has Y up. Only `chart.rs` converts.
+- Work out map places from what the camera looks at, in `f64`, and make them short only as pixels. Otherwise a moon
+  far from the star shakes.
+- The map draws again only when something in `Drawn` (`editor/src/map/mod.rs`) changes. Add to it what a new thing on
+  the map depends on.
+- `f64` methods are fine for pixels. Anything that ends up in a file or in the game still needs `libm`.
+- Words such as `from` are reserved in the shader and stop the editor when the map opens. The test in
+  `editor/src/map/renderer.rs` finds them.
