@@ -10,8 +10,8 @@ An orrery is a mechanical model of a solar system.
 > tests have not been run. Pictures marked "design mock-up" show the approved design, a clickable web page made before
 > the real tool.
 
-![The map in the Pulsar editor: a star, five planets, an asteroid belt and a comet, seen from the top](docs/images/map-top.png)
-*The real tool today: the Halcyon sample, spread out so that everything can be read.*
+![Orrery in the Pulsar editor: presets and the list of bodies on the left, the map in the middle, settings on the right, time and problems below](docs/images/map-top.png)
+*The Halcyon sample, spread out so that everything can be read. The green band is the habitable zone.*
 
 ## The problem it solves
 
@@ -109,14 +109,15 @@ The plugin is on by default. To turn it off for one project, add this to that pr
    it is, and the tab says why.
 3. Double-click a planet to fly to it and its moons. Press Home to see the whole system again.
 
-   ![The map after flying to a planet: four moons and a ring](docs/images/map-moons.png)
-   *A planet with its four moons and its ring.*
+   ![The map after flying to a planet: four moons, a ring and a shaded disc around them](docs/images/map-moons.png)
+   *A planet with its four moons and its ring. The shaded disc is its capture zone; the orange dashes at the inner edge of
+   the ring are its break-up distance. Both are off until you turn them on under Overlays.*
 
 4. *Spread out* squeezes distances so that planets and moons are all readable. *True scale* shows real distances.
    *Tilted* shows which orbits are tilted.
 
-   ![The same system seen from the side](docs/images/map-tilted.png)
-   *Tilted: the comet's orbit stands out.*
+   ![The same system seen from the side, with the comet selected](docs/images/map-tilted.png)
+   *Tilted: the comet's orbit stands out. It is selected, so its handles and its values show.*
 
 5. **Add bodies.** Drag a preset, such as *Earthlike* or *Asteroid belt*, from the list onto the map. Near a planet it
    becomes a moon; hold Shift to orbit the star instead. Double-click a preset to add it round the selected body.
@@ -138,6 +139,9 @@ The plugin is on by default. To turn it off for one project, add this to that pr
 ### Problems
 
 The list below the map shows what does not work or is not realistic, worst first. It follows every change.
+
+![The list of problems below the map, with a button on each line](docs/images/problems.png)
+*The "broken" sample, made to show the warnings.*
 
 - Each line says what is wrong and what value would be right. Click it to fly to the body.
 - Most lines have a button that fixes it. One undo takes the fix back.
@@ -185,6 +189,9 @@ The bar below the map shows the system on any day.
 
 Press M or *Measure*, then click two bodies. The card shows their distance and travel time now, and the closest and
 farthest they get within 30 days to 10,000 years from day 0. Click a day in the card to see it on the map.
+
+![A line between two planets, and a card with distances and travel times](docs/images/measure.png)
+*From Veyra to Osmund: now, and the closest and farthest within 10 years.*
 
 ### AI assistants
 
