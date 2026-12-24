@@ -19,6 +19,7 @@
 //! direction angles start from. Seen from above, bodies go round anticlockwise.
 
 pub mod belt;
+pub mod color;
 pub mod constants;
 pub mod id;
 pub mod io;

@@ -8,6 +8,7 @@ pub use crate::shape::{Color, Name, Shape, Spot};
 use crate::shape::{Dashes, Stroke};
 use crate::{words, View};
 use glam::{DVec2, DVec3};
+pub use orrery_core::color::body_color;
 use orrery_core::constants::AU_KM;
 use orrery_core::{Body, BodyId, Kind, Orbit, OrbitMode};
 use std::collections::BTreeSet;
@@ -147,23 +148,6 @@ pub(crate) fn marker_px(body: &Body) -> f64 {
         Kind::Marker => 6.0,
         _ => 3.0,
     }
-}
-
-/// The colour in the file, `#rrggbb`, or one that suits the kind.
-pub fn body_color(body: &Body) -> [f32; 3] {
-    let read = |text: &str| {
-        let digits = text.strip_prefix('#').filter(|digits| digits.len() == 6)?;
-        let value = u32::from_str_radix(digits, 16).ok()?;
-        Some([16, 8, 0].map(|shift| (value >> shift & 0xFF) as f32 / 255.0))
-    };
-    body.color
-        .as_deref()
-        .and_then(read)
-        .unwrap_or(match body.kind {
-            Kind::Star => [1.0, 0.82, 0.48],
-            Kind::Planet => [0.36, 0.62, 0.88],
-            _ => [0.66, 0.65, 0.63],
-        })
 }
 
 pub(crate) fn solid([r, g, b]: [f32; 3], alpha: f32) -> Color {

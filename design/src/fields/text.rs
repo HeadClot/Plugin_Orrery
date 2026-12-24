@@ -2,6 +2,7 @@
 
 use super::Problem;
 use crate::words;
+pub use orrery_core::color::star_color;
 use orrery_core::constants::AU_KM;
 use orrery_core::units::{self, Quantity};
 use std::collections::BTreeMap;
@@ -96,28 +97,6 @@ pub(super) fn read_color(text: &str) -> Result<String, Problem> {
         Ok(format!("#{digits}"))
     } else {
         Err(Problem::Color)
-    }
-}
-
-/// Roughly how a glowing star of this temperature looks: red, orange, white, blue.
-pub fn star_color(kelvin: f64) -> [f32; 3] {
-    const STOPS: [(f64, [f32; 3]); 6] = [
-        (1_000.0, [1.0, 0.22, 0.0]),
-        (3_000.0, [1.0, 0.71, 0.42]),
-        (4_500.0, [1.0, 0.86, 0.73]),
-        (6_500.0, [1.0, 0.98, 0.99]),
-        (10_000.0, [0.79, 0.86, 1.0]),
-        (30_000.0, [0.63, 0.75, 1.0]),
-    ];
-    let above = STOPS.iter().position(|(stop, _)| kelvin < *stop);
-    match above {
-        Some(0) => STOPS[0].1,
-        None => STOPS[STOPS.len() - 1].1,
-        Some(next) => {
-            let ((from, cool), (to, hot)) = (STOPS[next - 1], STOPS[next]);
-            let part = ((kelvin - from) / (to - from)) as f32;
-            std::array::from_fn(|k| cool[k] + (hot[k] - cool[k]) * part)
-        }
     }
 }
 

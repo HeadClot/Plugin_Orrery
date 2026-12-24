@@ -1,33 +1,36 @@
 //! Orrery (`pulsar.orrery`): lays out solar systems. The plugin's root crate,
-//! the one place it registers what it contributes: the `.starsystem` file type
-//! and its editor.
+//! the one place it registers what it contributes.
 //!
 //! The crates:
 //!
 //! - `orrery_core`: the file, orbits, units and belts. No engine, no UI.
+//! - `orrery_component`: a star system in a level. Games link it.
 //! - `orrery_design`: the rules of editing. No engine, no UI.
 //! - `orrery_editor`: the tab that opens a system.
 
 // The descriptor and the build: linking the root installs the plugin.
 pulsar_plugins::installed!("pulsar-plugin.toml", build);
 
+// The level editor's text (`locales/`).
+#[cfg(feature = "editor")]
+rust_i18n::i18n!("locales", fallback = "en");
+
+#[cfg(feature = "editor")]
+mod editor;
+mod runtime;
+
 /// Everything the plugin registers.
 pub fn build(p: &mut pulsar_plugins::PluginBuilder) {
-    // The icon the editor shows beside this plugin (Extensions window).
-    p.add(pulsar_plugins::PluginIcon {
-        origin: p.origin(),
-        format: pulsar_plugins::IconFormat::Png,
-        bytes: include_bytes!("../icon.png"),
-    });
-    p.add(plugin_manager::PluginEditorProvider {
-        origin: p.origin(),
-        id: orrery_editor::PROVIDER_ID,
-        create: orrery_editor::StarSystemEditorProvider::create,
-    });
+    runtime::build(p);
+    #[cfg(feature = "editor")]
+    editor::build(p);
 }
 
-// Hosts and tests reach the plugin's crates through its root.
+// Hosts and tests reach the plugin's crates through its root. Game code asks
+// about star systems through `orrery_component`.
+pub use orrery_component;
 pub use orrery_core;
+#[cfg(feature = "editor")]
 pub use orrery_editor;
 
 // The plugin as a library of its own, loaded by the editor from `plugins/editor`
@@ -45,7 +48,7 @@ mod tests {
             .collect();
         assert!(ours
             .iter()
-            .any(|summary| summary.category == "editor.provider"));
+            .any(|summary| summary.category == "component.class"));
         for summary in &ours {
             assert_eq!(
                 pulsar_plugins::plugin_of(summary.origin).map(|plugin| plugin.id.as_str()),

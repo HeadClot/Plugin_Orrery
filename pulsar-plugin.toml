@@ -1,15 +1,22 @@
 # The `pulsar.orrery` plugin's descriptor. A project turns it on or off in its
-# Pulsar.toml (`[plugins]`). Turned off, the `.starsystem` file type and its
-# editor are absent. Its root crate carries this file
+# Pulsar.toml (`[plugins]`). Turned off, the `.starsystem` file type, its editor
+# and the star systems in levels are absent. Its root crate carries this file
 # (`pulsar_plugins::installed!`).
 id = "pulsar.orrery"
 name = "Orrery"
-description = "The .starsystem file type and its editor: lay out solar systems by hand, with stars, planets, moons, belts and their orbits"
+description = "Lay out solar systems by hand, with stars, planets, moons, belts and their orbits, and place them in a level"
 enabled_by_default = true
-requires = []
+provides = [
+  { id = "pulsar.orrery.classes", kind = "class", members = ["StarSystemComponent"], version = 1 },
+]
+requires = [
+  # What the spheres and the light of the stars are made of. Without them the
+  # bodies are there, unseen.
+  { id = "pulsar.meshes.classes", optional = true },
+  { id = "pulsar.lights.api", optional = true },
+]
 
 # The plugin's root crate (the package in this directory): the one place it
-# registers what it contributes. An editor tool for now: a game does not link it
-# until there is a component that places a system in a level.
+# registers what it contributes. A game links it without its `editor` feature;
+# the editor links it with.
 root = "orrery_plugin"
-editor_only = true

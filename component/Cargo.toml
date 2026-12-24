@@ -1,0 +1,39 @@
+[package]
+name = "orrery_component"
+version = "0.1.0"
+edition = "2021"
+publish = false
+license = "MPL-2.0"
+description = "Solar systems in a level (pulsar.orrery): the star system component, the objects it makes and what game code can ask"
+
+[features]
+# The file picker of the inspector.
+editor = ["dep:gpui-ce", "dep:ui_common"]
+
+[dependencies]
+orrery_core = { workspace = true }
+engine_class_derive = { workspace = true }
+pulsar_reflection = { workspace = true }
+pulsar_scenedb = { workspace = true }
+pulsar_scene_model = { workspace = true }
+pulsar_world_registry = { workspace = true }
+# What scripts and Blueprints call.
+pulsar_script_vm = { workspace = true }
+# Linked classes are placed as the engine places its own.
+pulsar_class = { workspace = true }
+engine_backend = { path = "../../../../crates/core/engine_backend", default-features = false }
+# Files are read through the project's file system, on a thread of their own.
+helio_component = { workspace = true }
+engine_fs = { workspace = true }
+engine_state = { workspace = true }
+editor_task_queue = { workspace = true }
+profiling = { workspace = true }
+glam = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+tracing = { workspace = true }
+gpui-ce = { workspace = true, optional = true }
+ui_common = { workspace = true, optional = true }
+
+[lints]
+workspace = true

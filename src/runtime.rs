@@ -1,0 +1,57 @@
+//! What the plugin registers for a game, and for the editor's level.
+
+use engine_backend::scene::game_hooks::AssetChangedRegistration;
+use engine_backend::scene::{ClassSpec, ComponentsBuilder};
+use engine_fs::watchers::AssetChangeKind;
+use orrery_component::sync::{needs_steps, StarSystems};
+use orrery_component::{library, scripts, StarSystemComponent};
+use pulsar_world_registry::{
+    ScenePayloadRegistration, SceneSubsystemRegistration, ScriptFunctionsRegistration,
+};
+use ui_types_common::AssetKind;
+
+/// The kind of asset a star system file is.
+const SYSTEM_FILES: &str = "orrery.system";
+
+pub(crate) fn build(p: &mut pulsar_plugins::PluginBuilder) {
+    p.components()
+        .class::<StarSystemComponent>(ClassSpec::default());
+
+    // Keeps the bodies in the level, while editing and in the game.
+    p.add(SceneSubsystemRegistration {
+        origin: p.origin(),
+        name: StarSystems::NAME,
+        install: |scene| scene.register_subsystem(StarSystems),
+    });
+
+    // Nothing is handed to the renderer: this is how content asks for another
+    // step when nothing in the level itself changes.
+    p.add(ScenePayloadRegistration {
+        origin: p.origin(),
+        key: StarSystems::NAME,
+        publish: |_, _| None,
+        settling: needs_steps,
+        temporal: false,
+    });
+
+    // A saved file reaches every open level that shows it.
+    p.add(AssetChangeKind {
+        origin: p.origin(),
+        id: "orrery.system_files",
+        kind_of: |path| {
+            library::is_system_file(path).then(|| AssetKind::Custom(SYSTEM_FILES.into()))
+        },
+    });
+    p.add(AssetChangedRegistration {
+        origin: p.origin(),
+        name: "orrery.systems.reload",
+        on_changed: |_, path| usize::from(library::is_system_file(path) && library::changed(path)),
+    });
+
+    // The `orrery::` functions of scripts and Blueprints.
+    p.add(ScriptFunctionsRegistration {
+        origin: p.origin(),
+        namespace: scripts::NAMESPACE,
+        functions: scripts::all,
+    });
+}

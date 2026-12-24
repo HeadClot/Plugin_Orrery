@@ -4,21 +4,38 @@ license = "MPL-2.0"
 version = "0.1.0"
 edition = "2021"
 publish = false
-description = "Orrery (pulsar.orrery): the plugin's root crate, the one place it registers the .starsystem file type and its editor"
+description = "Orrery (pulsar.orrery): the plugin's root crate, the one place it registers what a game needs (always) and the editor (with `editor`)"
 
 [features]
 # The plugin as a library of its own, loaded by the editor from plugins/editor:
 # cargo build -p <this package> --release --features dll
-dll = ["dep:plugin_editor_api", "plugin_editor_api/editor", "plugin_editor_api/shared-dylibs"]
+dll = ["editor", "dep:plugin_editor_api", "plugin_editor_api/editor", "plugin_editor_api/shared-dylibs"]
+# The editor's side: the .starsystem editor, the file picker and the Create menu.
+editor = [
+    "dep:orrery_editor",
+    "dep:plugin_manager",
+    "dep:ui_level_editor",
+    "dep:rust-i18n",
+    "orrery_component/editor",
+]
 
 [dependencies]
 # The plugin library's editor plugin entry point (feature `dll`).
 plugin_editor_api = { workspace = true, optional = true }
-# The plugin gate and the editor provider's registration.
+# The plugin gate and the builder its registrations go through.
 pulsar_plugins = { workspace = true }
-plugin_manager = { workspace = true }
 orrery_core = { workspace = true }
-orrery_editor = { workspace = true }
+orrery_component = { workspace = true }
+# The engine seams the plugin registers into.
+engine_backend = { path = "../../../crates/core/engine_backend", default-features = false }
+engine_fs = { workspace = true }
+pulsar_world_registry = { workspace = true }
+ui_types_common = { workspace = true }
+# The editor.
+orrery_editor = { workspace = true, optional = true }
+plugin_manager = { workspace = true, optional = true }
+ui_level_editor = { workspace = true, optional = true }
+rust-i18n = { workspace = true, optional = true }
 
 [lints]
 workspace = true

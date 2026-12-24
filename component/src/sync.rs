@@ -1,0 +1,315 @@
+//! Makes the level match its star systems, in the editor and in the game.
+//!
+//! Looked at every frame, and done with quickly while nothing changed. When a
+//! file is saved or a choice changes, only the bodies that differ are touched,
+//! so linked content that stays the same keeps running.
+
+use std::collections::{BTreeMap, BTreeSet};
+use std::sync::Arc;
+
+use orrery_core::{BodyId, System};
+use pulsar_class::world::is_generated_child;
+use pulsar_scene_model::attachments::enabled_components;
+use pulsar_scene_model::hierarchy_transform::reparent_keeping_world;
+use pulsar_scene_model::level_instances::{is_member, mark_member};
+use pulsar_scene_model::world_ext::{SceneWorldExt, SpawnObject};
+use pulsar_scene_model::{Name, Parent, Transform, TransformValue};
+use pulsar_scenedb::phase::SimulateA;
+use pulsar_scenedb::{Entity, Subsystem, World};
+
+use crate::wanted::{bodies, find, Choices, Wanted};
+use crate::{library, parts, StarSystemComponent};
+
+/// How many objects above a star system are looked at, so that parents that go
+/// round in a circle cannot stop the editor.
+const DEEPEST: usize = 256;
+
+/// On the object of a body: which star system made it, and how.
+pub struct BodyObject {
+    /// The star system component, as an entity.
+    pub system: Entity,
+    pub body: Wanted,
+}
+
+/// On a star system component: what the level shows of it now.
+struct Shown {
+    system: Arc<System>,
+    choices: Choices,
+    /// How many objects without a parent the level had at the last look for
+    /// strays. See [`remove_strays`].
+    tops: usize,
+}
+
+/// A star system component that wants its bodies in the level.
+struct Placed {
+    component: Entity,
+    owner: Entity,
+    file: String,
+    choices: Choices,
+}
+
+/// Runs [`sync`] for every scene.
+#[derive(Default)]
+pub struct StarSystems;
+
+impl StarSystems {
+    pub const NAME: &'static str = "pulsar.orrery.star_systems";
+}
+
+impl Subsystem for StarSystems {
+    fn name(&self) -> &'static str {
+        Self::NAME
+    }
+
+    fn simulate_a(&mut self, world: &mut World, _witness: &SimulateA) {
+        sync(world);
+    }
+
+    fn as_any(&self) -> &dyn std::any::Any {
+        self
+    }
+
+    fn as_any_mut(&mut self) -> &mut dyn std::any::Any {
+        self
+    }
+}
+
+/// Brings every star system up to date.
+pub fn sync(world: &mut World) {
+    let placed = placed(world);
+    remove_left_overs(world, &placed);
+    for star_system in placed {
+        // Not read yet: what is shown stays until it is.
+        let Some(system) = library::peek(&star_system.file) else {
+            continue;
+        };
+        if !is_shown(world, &star_system, &system) {
+            show(world, &star_system, &system);
+            let shown = Shown {
+                system,
+                choices: star_system.choices.clone(),
+                tops: 0,
+            };
+            world.insert(star_system.component, shown);
+        }
+        remove_strays(world, &star_system);
+    }
+}
+
+/// Removes what the engine leaves of a linked level that it could not load to
+/// the end: objects with no parent and no mark, which would be saved with this
+/// level. Looks only when the number of objects without a parent changed.
+fn remove_strays(world: &mut World, placed: &Placed) {
+    let tops = world.children_of(None);
+    let seen = world.get::<Shown>(placed.component).map(|shown| shown.tops);
+    if seen == Some(tops.len()) {
+        return;
+    }
+    let start = id_start(world, placed.owner);
+    let mut left = tops.len();
+    for object in tops {
+        let is_stray = world
+            .stable_id_of(object)
+            .is_some_and(|id| id.starts_with(&start));
+        if is_stray {
+            world.despawn_tree(object);
+            left -= 1;
+        }
+    }
+    if let Some(mut shown) = world.get_mut::<Shown>(placed.component) {
+        shown.tops = left;
+    }
+}
+
+/// Whether a star system is not in the level as it should be yet. The editor
+/// looks at a level only when it changes; this makes it look again when a file
+/// has been read.
+pub fn needs_steps(world: &World) -> bool {
+    placed(world).iter().any(|star_system| {
+        library::is_waiting(&star_system.file)
+            || library::peek(&star_system.file)
+                .is_some_and(|system| !is_shown(world, star_system, &system))
+    })
+}
+
+fn is_shown(world: &World, placed: &Placed, system: &Arc<System>) -> bool {
+    world
+        .get::<Shown>(placed.component)
+        .is_some_and(|shown| Arc::ptr_eq(&shown.system, system) && shown.choices == placed.choices)
+}
+
+fn placed(world: &World) -> Vec<Placed> {
+    enabled_components::<StarSystemComponent>(world)
+        .filter(|(_, owner, chosen)| {
+            chosen.enabled && !chosen.system.is_empty() && !is_inside_itself(world, *owner, chosen)
+        })
+        .map(|(component, owner, chosen)| Placed {
+            component,
+            owner,
+            file: chosen.system.to_string(),
+            choices: Choices {
+                origin: chosen.origin_body.clone(),
+                star_light: chosen.star_light,
+                light_strength: chosen.light_strength,
+            },
+        })
+        .collect()
+}
+
+/// Whether the star system `chosen` on `owner` is part of what is linked to one
+/// of its own bodies. Showing it would go on without end.
+fn is_inside_itself(world: &World, owner: Entity, chosen: &StarSystemComponent) -> bool {
+    let above = std::iter::successors(Some(owner), |object| {
+        world.get::<Parent>(*object).map(|parent| parent.0)
+    });
+    above.take(DEEPEST).any(|object| {
+        world
+            .get::<BodyObject>(object)
+            .and_then(|made| world.get::<StarSystemComponent>(made.system))
+            .is_some_and(|around| *around.system == *chosen.system)
+    })
+}
+
+/// Removes the bodies of star systems that were switched off or taken away.
+fn remove_left_overs(world: &mut World, placed: &[Placed]) {
+    let gone: Vec<(Entity, Entity)> = world
+        .query::<&BodyObject>()
+        .filter(|(_, made)| placed.iter().all(|one| one.component != made.system))
+        .map(|(object, made)| (object, made.system))
+        .collect();
+    for (object, component) in gone {
+        if world.is_alive(object) {
+            remove(world, object);
+        }
+        if world.is_alive(component) {
+            world.remove::<Shown>(component);
+        }
+    }
+}
+
+/// Removes bodies of `owner` that lost their marks. When Play stops, the editor
+/// brings back every object as an ordinary one, ours too: they would stand in
+/// the way of the new ones, and be saved with the level.
+fn remove_unmarked(world: &mut World, owner: Entity) {
+    let start = id_start(world, owner);
+    let unmarked = |object: &Entity| {
+        let ours = |id: &str| id.starts_with(&start);
+        world.stable_id_of(*object).is_some_and(ours) && world.get::<BodyObject>(*object).is_none()
+    };
+    let objects: Vec<Entity> = world
+        .children_of(Some(owner))
+        .into_iter()
+        .filter(unmarked)
+        .collect();
+    for object in objects {
+        remove(world, object);
+    }
+}
+
+/// Removes the object of a body with all we made under it. What a designer put
+/// there moves to the star system's own object, and stays where it is.
+fn remove(world: &mut World, body: Entity) {
+    let owner = world.parent_of(body);
+    let start = id_start(world, body);
+    let mut waiting = vec![body];
+    while let Some(object) = waiting.pop() {
+        for child in world.children_of(Some(object)) {
+            let ours = is_member(world, child)
+                || is_generated_child(world, child)
+                || world
+                    .stable_id_of(child)
+                    .is_some_and(|id| id.starts_with(&start));
+            if ours {
+                waiting.push(child);
+            } else if let Err(error) = reparent_keeping_world(world, child, owner) {
+                tracing::warn!("an object could not leave a body that is removed: {error}");
+            }
+        }
+    }
+    world.despawn_tree(body);
+}
+
+/// What the ids of everything we make under `object` start with.
+fn id_start(world: &World, object: Entity) -> String {
+    format!("{}/", world.stable_id_of(object).unwrap_or("star_system"))
+}
+
+fn show(world: &mut World, placed: &Placed, system: &System) {
+    profiling::profile_scope!("Orrery::show");
+    let origin = &placed.choices.origin;
+    if !origin.trim().is_empty() && find(system, origin).is_none() {
+        tracing::warn!(
+            "'{origin}' is not in '{}', so the middle of the system is at its place",
+            placed.file
+        );
+    }
+    let wanted = bodies(system, &placed.choices);
+    remove_unmarked(world, placed.owner);
+    let mut there = objects_of(world, placed.component);
+    let stay: BTreeSet<&BodyId> = wanted.iter().map(|body| &body.id).collect();
+    there.retain(|id, object| {
+        let stays = stay.contains(id);
+        if !stays {
+            remove(world, *object);
+        }
+        stays
+    });
+    for body in wanted {
+        match there.get(&body.id) {
+            Some(object) => update(world, placed, *object, body),
+            None => add(world, placed, body),
+        }
+    }
+}
+
+/// The object of each body the component made.
+pub fn objects_of(world: &World, component: Entity) -> BTreeMap<BodyId, Entity> {
+    world
+        .query::<&BodyObject>()
+        .filter(|(_, made)| made.system == component)
+        .map(|(object, made)| (made.body.id.clone(), object))
+        .collect()
+}
+
+fn update(world: &mut World, placed: &Placed, object: Entity, body: Wanted) {
+    let Some(old) = world.get::<BodyObject>(object).map(|made| &made.body) else {
+        return;
+    };
+    if *old == body {
+        return;
+    }
+    if old.look != body.look {
+        remove(world, object);
+        add(world, placed, body);
+        return;
+    }
+    world.insert(object, Name(body.name.clone()));
+    world.insert(object, Transform::new(at(body.place)));
+    let system = placed.component;
+    world.insert(object, BodyObject { system, body });
+}
+
+fn add(world: &mut World, placed: &Placed, body: Wanted) {
+    let id = id_start(world, placed.owner) + body.id.as_str();
+    let mut spawn = SpawnObject::new(body.name.clone()).with_id(id.clone());
+    spawn.parent = Some(placed.owner);
+    spawn.transform = at(body.place);
+    let object = match world.spawn_object(spawn) {
+        Ok(object) => object,
+        Err(error) => {
+            tracing::warn!("'{}' could not be placed: {error}", body.name);
+            return;
+        }
+    };
+    mark_member(world, placed.owner, object);
+    parts::fill(world, placed.owner, object, &id, &body.look);
+    let system = placed.component;
+    world.insert(object, BodyObject { system, body });
+}
+
+fn at(place: [f64; 3]) -> TransformValue {
+    TransformValue {
+        position: place,
+        ..TransformValue::default()
+    }
+}

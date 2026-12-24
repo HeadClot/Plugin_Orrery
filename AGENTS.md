@@ -31,3 +31,10 @@
   with only one group of tabs can get height 0 and look empty.
 - `on_release` does not run when a tab that the engine restored at startup is closed: the engine's dock keeps it. Do not
   build anything on it that must happen.
+- `component/` is what games link. It never uses `orrery_design` or `orrery_editor`, and names meshes, lights and
+  sub-levels by class name, so it needs none of those plugins.
+- What a body becomes in a level is worked out in `component/src/wanted.rs`, without engine objects. `sync.rs` compares
+  that with the level and touches only what differs: linked content must keep running when another body changes.
+- The engine's sphere has a radius of 100 m at scale 1.
+- The light of a star is a point light with shadows off. Shadows from spheres as large as planets turn near things black.
+- Colours are in `core/src/color.rs`, so the map and the game agree.

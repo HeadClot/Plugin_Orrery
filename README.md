@@ -46,7 +46,7 @@ It does not simulate gravity between bodies (orbits are fixed paths), sculpt pla
 | Saving, a recovery copy after a crash, a warning when another program changed the file | New: tried by hand, its tests have not been run |
 | Inspector, list of bodies, your own presets, panels you can arrange | New: tried by hand, its tests have not been run |
 | Warnings with one-click fixes, random systems | Planned |
-| Placing a system in a level | Planned |
+| A star system in a level: spheres, starlight, linked levels and classes, questions from Rust and Blueprints | New: tried by hand, but not yet from Rust game code; its tests have not been run. Bodies stay where they are at time zero |
 
 ## Install
 
@@ -59,12 +59,13 @@ hand.
    git clone https://github.com/HeadClot/Plugin_Orrery plugins/vendor/orrery
    ```
 
-2. In the engine's root `Cargo.toml`, add `plugins/vendor/orrery` and its `core`, `design` and `editor` folders to
-   `members`, and these lines to `[workspace.dependencies]`:
+2. In the engine's root `Cargo.toml`, add `plugins/vendor/orrery` and its `core`, `component`, `design` and `editor`
+   folders to `members`, and these lines to `[workspace.dependencies]`:
 
    ```toml
    orrery_plugin = { path = "plugins/vendor/orrery" }
    orrery_core = { path = "plugins/vendor/orrery/core" }
+   orrery_component = { path = "plugins/vendor/orrery/component" }
    orrery_design = { path = "plugins/vendor/orrery/design" }
    orrery_editor = { path = "plugins/vendor/orrery/editor" }
    ```
@@ -74,19 +75,18 @@ hand.
    In `plugins/installed/Cargo.toml`, under `[dependencies]`:
 
    ```toml
-   orrery_plugin = { workspace = true, optional = true }
+   orrery_plugin = { workspace = true }
    ```
 
    In the same file, in the `editor` list under `[features]`:
 
    ```toml
-       "dep:orrery_plugin",
+       "orrery_plugin/editor",
    ```
 
    In `plugins/installed/src/lib.rs`:
 
    ```rust
-   #[cfg(feature = "editor")]
    pub use orrery_plugin;
    ```
 
@@ -133,6 +133,31 @@ The plugin is on by default. To turn it off for one project, add this to that pr
     everyone who works on it can use it.
 11. **Save** with Ctrl+S. If another program changed the file meanwhile, the tab asks which version should stay. If the
     editor crashes, the tab offers your unsaved work the next time you open the file.
+
+### In a level
+
+1. Choose *Star System* in the level editor's Create menu, and pick a `.starsystem` file in its properties. Every star,
+   planet and moon appears at its real place, at its real size times the system's *size scale*.
+2. **Origin body** puts the body the player is at in the middle of the world, where things are most exact.
+3. **Star light** lights every body from its star. It casts no shadows.
+4. A body whose *Level or object* names a `.level` file or a class gets that instead of its sphere.
+   For now, link a level to one body only: the engine cannot show the same level twice. A class can be used on many.
+5. Saving the system updates the levels that show it.
+
+Game code asks through the object the star system is on. In Rust, `days` after time zero:
+
+```rust
+use crate::plugins::StarSystem;
+
+if let Some(system) = StarSystem::on(cx.world, star_system_object) {
+    if let Some(moon) = system.body("Moon") {
+        let metres = system.world_position_m(cx.world, moon, 0.0);
+    }
+}
+```
+
+Blueprints have the same under *Star System*: Has Body, Body Position, Body Velocity, Body Parent, Body Number, Body
+Object and Center On Body.
 
 The button at the right of the toolbar lists every command with its key. You can change the keys in the editor's
 settings. The panels can be dragged and resized; *Reset layout* puts them back.
