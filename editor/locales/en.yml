@@ -59,6 +59,58 @@ Orrery.Tool.Fill: Fill
 Orrery.Tool.Generate: Generate
 Orrery.Tool.GenerateTip: "Make random planets and moons for the whole system, or round the selected body"
 Orrery.Tool.FillTip: "Add several bodies at once round the selected body"
+Orrery.Tool.Measure: Measure
+Orrery.Tool.MeasureTip: "Click two bodies to see how far apart they are, now and over time"
+
+Orrery.Overlay.Name: Overlays
+Orrery.Overlay.Tip: "Choose what is drawn over the map to help you place bodies"
+Orrery.Overlay.Rings: Distance rings
+Orrery.Overlay.Names: Names
+Orrery.Overlay.Habitable: "Habitable zone (green): water can be liquid"
+Orrery.Overlay.Frost: "Frost line (blue): ice lasts beyond it"
+Orrery.Overlay.Capture: "Capture zones (violet): moons can stay inside"
+Orrery.Overlay.BreakUp: "Break-up distance (orange): large moons are pulled apart inside"
+
+Orrery.Time.Play: Play
+Orrery.Time.Pause: Pause
+Orrery.Time.PlayTip: "Let time run, or stop it. Time never changes the file"
+Orrery.Time.BackTip: "Let time run back"
+Orrery.Time.SpeedTip: "How much time goes by in one second"
+Orrery.Time.Real: Real time
+Orrery.Time.Hour: 1 hour a second
+Orrery.Time.Day: 1 day a second
+Orrery.Time.Days10: 10 days a second
+Orrery.Time.Days50: 50 days a second
+Orrery.Time.Year: 1 year a second
+Orrery.Time.Years10: 10 years a second
+Orrery.Time.Years100: 100 years a second
+Orrery.Time.DayText: "Day %{day}"
+Orrery.Time.DayTip: "Days since the epoch, where bodies start. Type a number, a time such as 3 years, or a date such as 2950-06-01. Yellow: the map shows another day than the epoch. A body you drag ends up where you drop it on the day that is shown"
+Orrery.Time.Epoch: Back to epoch
+Orrery.Time.EpochTip: "Go back to day 0, where bodies start"
+
+Orrery.Measure.Heading: Measure
+Orrery.Measure.First: Click the first body.
+Orrery.Measure.Second: "From %{name}. Click the second body."
+Orrery.Measure.Between: "%{one} to %{other}"
+Orrery.Measure.Now: Now
+Orrery.Measure.Far: "%{km}, %{time}"
+Orrery.Measure.Span: From day 0
+Orrery.Measure.SpanTip: "How long to look for the closest and farthest, counted from the epoch"
+Orrery.Measure.Month: 30 days
+Orrery.Measure.Year: 1 year
+Orrery.Measure.Years10: 10 years
+Orrery.Measure.Years100: 100 years
+Orrery.Measure.Years1000: 1,000 years
+Orrery.Measure.Years10000: 10,000 years
+Orrery.Measure.Closest: Closest
+Orrery.Measure.Farthest: Farthest
+Orrery.Measure.On: "on day %{day}"
+Orrery.Measure.OnTip: Show that day on the map
+Orrery.Measure.Working: Looking for the closest and farthest...
+Orrery.Measure.Rough: "These bodies go round very often in this time. A closer or farther moment may have been missed."
+Orrery.Measure.Steady: "Trips are at a steady %{speed} km/s, without speeding up or slowing down."
+Orrery.Measure.Close: Close
 
 Orrery.Preset.Tip: "%{about}. Drag onto the map, or double-click to add it round the selected body"
 Orrery.Preset.Hint: "Drop near a planet to make it a moon. Shift: round the star instead. Alt: no snapping. Esc: cancel."
@@ -168,6 +220,9 @@ Orrery.Menu.ShowOutliner: Show outliner
 Orrery.Menu.ShowMap: Show map
 Orrery.Menu.ShowInspector: Show inspector
 Orrery.Menu.ShowProblems: Show problems
+Orrery.Menu.Measure: Measure
+Orrery.Menu.PlayTime: Play or pause time
+Orrery.Menu.ReverseTime: Run time back
 Orrery.Menu.ResetLayout: Reset layout
 
 Orrery.Card.Cancel: Cancel
@@ -313,6 +368,7 @@ Orrery.Undo.Hide: "Hide or show %{name}"
 Orrery.Undo.Repair: "Fix %{name}"
 Orrery.Undo.Intend: "Mark problem of %{name}"
 Orrery.Undo.Generate: "Generate %{name}"
+Orrery.Undo.Assist: "Assistant: change %{name}"
 Orrery.Undo.LockValue: "Lock or unlock a value of %{name}"
 Orrery.Undo.Value: "Change %{value} of %{name}"
 Orrery.Undo.Load: "Load %{name} again"

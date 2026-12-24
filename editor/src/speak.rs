@@ -33,6 +33,7 @@ impl UndoEntry for Step {
             What::Repair => t!("Orrery.Undo.Repair", name = name),
             What::Intend => t!("Orrery.Undo.Intend", name = name),
             What::Generate => t!("Orrery.Undo.Generate", name = name),
+            What::Assist => t!("Orrery.Undo.Assist", name = name),
             What::LockValue => t!("Orrery.Undo.LockValue", name = name),
             What::Value(key) => t!("Orrery.Undo.Value", value = field(key), name = name),
             What::Load => t!("Orrery.Undo.Load", name = name),

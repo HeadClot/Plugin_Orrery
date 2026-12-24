@@ -19,10 +19,16 @@
 //! - [`outline`]: the bodies as a tree.
 //! - [`presets`]: ready-made bodies.
 //! - [`words`]: distances and times as people read them.
+//! - [`assist`]: what an assistant can ask and change, as JSON.
+//! - [`calendar`]: dates, counted from the date of time zero.
+//! - [`measure`]: how far apart two bodies are, now and over a span of time.
+//! - [`zones`]: what can be laid over the map, such as the habitable zone.
 //!
 //! Map axes: X is where angles start, Y is a quarter turn further along seen
 //! from above, Z is up. (The core and the engine have Y up.)
 
+pub mod assist;
+pub mod calendar;
 pub mod camera;
 pub mod chart;
 pub mod checks;
@@ -31,6 +37,7 @@ pub mod edits;
 pub mod fields;
 pub mod generate;
 pub mod grab;
+pub mod measure;
 pub mod outline;
 pub mod overlay;
 pub mod pick;
@@ -39,9 +46,11 @@ pub mod presets;
 pub mod shape;
 pub mod view;
 pub mod words;
+pub mod zones;
 
 pub use camera::{Camera, Motion};
 pub use chart::Chart;
 pub use pick::{pick, Hit};
 pub use picture::{picture, Highlight, Picture};
 pub use view::View;
+pub use zones::Overlays;

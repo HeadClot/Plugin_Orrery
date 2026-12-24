@@ -120,6 +120,8 @@ impl StarSystemEditor {
         }
         if self.held.is_some() {
             self.cancel_held(cx);
+        } else if self.is_typing_day(window, cx) {
+            self.forget_typed_day(window, cx);
         } else if self.is_typing() {
             self.leave_typing();
         } else if self.card.is_some() {
@@ -234,11 +236,17 @@ impl StarSystemEditor {
             self.choose_parent(hit.id(), cx);
             return;
         }
+        if let (true, true, Some(hit)) = (self.is_measuring(), left, &hit) {
+            self.pick_measured(hit.id(), cx);
+            return;
+        }
         self.held = if left && !choosing {
             self.press(&map, event, at, hit)
         } else {
             Some(Held::Camera(CameraDrag::new(!left, at, hit)))
         };
+        let holds = matches!(self.held, Some(Held::Edit(_)));
+        map.borrow_mut().clock.held = holds;
         cx.notify();
     }
 
@@ -295,6 +303,8 @@ impl StarSystemEditor {
         self.finish_typing(cx);
         window.focus(&self.focus, cx);
         self.last_place = at;
+        // It stays where it is dropped, so time stops.
+        self.play(0, cx);
         self.held = Some(Held::Preset {
             preset,
             landing: None,
@@ -382,6 +392,7 @@ impl StarSystemEditor {
         let Some(map) = self.map().cloned() else {
             return;
         };
+        map.borrow_mut().clock.held = false;
         match held {
             Held::Camera(camera) if camera.moved => {}
             Held::Camera(camera) if camera.turns => {
@@ -427,6 +438,7 @@ impl StarSystemEditor {
             return;
         };
         self.tip = None;
+        map.borrow_mut().clock.held = false;
         match held {
             Held::Edit(edit) => {
                 if let Some(before) = edit.before {
@@ -546,6 +558,8 @@ impl EditDrag {
                 return None;
             }
             self.before = Some(map.system().clone());
+            // It stays where it is dropped: time does not carry it on.
+            map.play(0);
         }
         map.marks.hovered = None;
         map.marks.held = self.drag.handle();

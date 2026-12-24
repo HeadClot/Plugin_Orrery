@@ -46,7 +46,7 @@ It does not simulate gravity between bodies (orbits are fixed paths), sculpt pla
 | Saving, a recovery copy after a crash, a warning when another program changed the file | New: tried by hand, its tests have not been run |
 | Inspector, list of bodies, your own presets, panels you can arrange | New: tried by hand, its tests have not been run |
 | Warnings with one-click fixes, random systems that keep what you locked | New: tried by hand, its tests have not been run |
-| Zones and rulers on the map, a time bar, measuring, tools for AI assistants | Planned |
+| Zones on the map, a time bar, measuring two bodies, tools for AI assistants | New: tried by hand, its tests have not been run |
 | A star system in a level: spheres, starlight, linked levels and classes, questions from Rust and Blueprints | New: tried by hand, its tests have not been run. Bodies stay where they are at time zero |
 
 ## Install
@@ -156,6 +156,42 @@ Each try is one step to undo.
 - Lock a body to keep it as it is, with everything round it. Lock one value in the inspector to keep only that value:
   the rest of the body is made again.
 
+### Zones on the map
+
+*Overlays* in the bar above the map chooses what is drawn over it. It changes nothing in the file.
+
+| Overlay | What it shows |
+|---|---|
+| Habitable zone (green) | Where water can be liquid on a planet with air |
+| Frost line (blue) | Ice lasts beyond it |
+| Capture zones (violet) | How far a planet can hold on to moons at all. Up to about half of that is safe. For a moon, select it |
+| Break-up distance (orange) | Nearer than this, a large moon is pulled apart. Zoom in on a planet to see it |
+
+The first two follow the brightness of the star. Where a second star would pull planets away they are left out: two stars
+close together share one zone round both, or have none.
+
+### Time
+
+The bar below the map shows the system on any day.
+
+- Play runs time on (Space), the arrow runs it back, and the list beside it sets the speed, from real time to 100 years a
+  second.
+- Drag the slider, or type a day: `400`, `3 years`, or a date such as `2950-06-01`.
+- A yellow frame round the day means that you are not looking at day 0, where bodies start. A body you drag then ends up
+  where you drop it *on that day*. Taking hold of a body stops time.
+- *Back to epoch* goes back to day 0. Time never changes the file and is not a step to undo.
+
+### Measuring
+
+Press M or *Measure*, then click two bodies. The card shows their distance and travel time now, and the closest and
+farthest they get within 30 days to 10,000 years from day 0. Click a day in the card to see it on the map.
+
+### AI assistants
+
+With the editor's MCP server on, an assistant can work on an open system: `orrery_list_bodies`, `orrery_add_body`,
+`orrery_edit_body`, `orrery_check` and `orrery_save`. They follow the same rules as the inspector, and each change is one
+step to undo. With several systems open, `file_path` says which one is meant.
+
 ### In a level
 
 1. Choose *Star System* in the level editor's Create menu, and pick a `.starsystem` file in its properties. Every star,
@@ -227,18 +263,6 @@ The samples:
 | `twin_suns` | Two stars round a shared balance point |
 | `broken` | One of each mistake the warnings look for. Try the fixes on it |
 | `crowded` | 200 bodies and 5 belts, for measuring speed |
-
-### Planned (the approved design)
-
-None of this is in the editor yet.
-
-![Design mock-up: presets on the left, the map in the middle and settings on the right](docs/images/mockup-overview.png)
-*Design mock-up.*
-
-| Keys | What they do |
-|---|---|
-| Space | Play or pause time |
-| M | Measure distance and travel time |
 
 ## Known limits
 

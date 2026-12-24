@@ -12,6 +12,7 @@ use crate::outliner::Outline;
 use crate::pointer::{Held, Tip};
 use crate::problems::Problems;
 use crate::speak::Step;
+use crate::time::TimeBar;
 use glam::DVec2;
 use gpui::*;
 use orrery_core::{FileNote, Loaded, Random};
@@ -77,6 +78,7 @@ pub struct StarSystemEditor {
     pub(crate) outline: Outline,
     pub(crate) inspector: Inspector,
     pub(crate) problems: Problems,
+    pub(crate) time: TimeBar,
     pub(crate) focus: FocusHandle,
     /// This tab, for when only the app is at hand.
     this: WeakEntity<Self>,
@@ -155,6 +157,7 @@ impl StarSystemEditor {
             outline: Outline::new(bodies, cx),
             inspector: Inspector::default(),
             problems: Problems::default(),
+            time: TimeBar::new(window, cx),
             focus: cx.focus_handle(),
             this: cx.weak_entity(),
             _events: events,
@@ -191,8 +194,18 @@ impl StarSystemEditor {
             )
     }
 
+    /// The map, and the time bar below it.
+    pub(crate) fn map_part(&mut self, window: &mut Window, cx: &mut Context<Self>) -> AnyElement {
+        self.follow_time(window, cx);
+        v_flex()
+            .size_full()
+            .child(div().flex_1().min_h_0().child(self.map_area(window, cx)))
+            .children(self.time_bar(cx))
+            .into_any_element()
+    }
+
     /// The map with what is written on top of it.
-    pub(crate) fn map_area(&self, window: &mut Window, cx: &mut Context<Self>) -> AnyElement {
+    fn map_area(&self, window: &mut Window, cx: &mut Context<Self>) -> AnyElement {
         let Some(map) = self.map() else {
             return div().into_any_element();
         };
@@ -306,6 +319,7 @@ impl Panel for StarSystemEditor {
 impl Render for StarSystemEditor {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         self.fresh_problems(cx);
+        self.fresh_measure(cx);
         let tab = v_flex()
             .size_full()
             .track_focus(&self.focus)

@@ -67,12 +67,13 @@ pub fn instance(shape: &Shape, scale: f32) -> Instance {
         Shape::Oval {
             at,
             radius,
+            inner,
             squash,
             color,
         } => (
             [px(at.x), px(at.y), px(radius), squash as f32],
             color,
-            [OVAL, 0.0, 0.0, 0.0],
+            [OVAL, px(inner), 0.0, 0.0],
         ),
     };
     Instance {

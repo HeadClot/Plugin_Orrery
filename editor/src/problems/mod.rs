@@ -82,6 +82,18 @@ impl StarSystemEditor {
         self.report_opened();
     }
 
+    /// Every finding with its text, for the assistant.
+    pub(crate) fn told_problems(&mut self, cx: &mut Context<Self>) -> Vec<(Finding, String)> {
+        self.fresh_problems(cx);
+        let Some(map) = self.map().map(|map| map.borrow()) else {
+            return Vec::new();
+        };
+        let found = self.problems.found.iter();
+        found
+            .map(|finding| (finding.clone(), text::text(map.system(), finding)))
+            .collect()
+    }
+
     /// Looks again at the next chance, although the system is the same.
     fn check_again(&mut self, cx: &mut Context<Self>) {
         self.problems.seen = None;

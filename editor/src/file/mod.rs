@@ -177,6 +177,18 @@ impl StarSystemEditor {
         cx.notify();
     }
 
+    /// How the last save went, for the assistant. `None` while it is under way.
+    pub(crate) fn save_result(&self) -> Option<Result<(), String>> {
+        if self.file.saving.is_some() {
+            return None;
+        }
+        Some(if self.file.outside.is_some() {
+            Err(t!("Orrery.File.Outside").to_string())
+        } else {
+            self.file.problem.clone().map_or(Ok(()), Err)
+        })
+    }
+
     fn saved(&mut self, saved: Saved, copy_problem: Option<String>, cx: &mut Context<Self>) {
         self.file.saving = None;
         self.file.problem = None;

@@ -10,7 +10,9 @@
 //! - `actions`: every command, with the keys it has at first.
 //! - `pointer`: what the mouse does to the map.
 //! - `editing`: what can be done to the system, each one step to undo.
+//! - `assistant`: the tools with which an assistant works on an open system.
 //! - `file`: saving, changes from outside and the recovery copy.
+//! - `time`: the time bar below the map.
 //! - `speak`: values and edits as text.
 //! - `map`: the map itself, drawn on the graphics card.
 //!
@@ -20,6 +22,7 @@
 rust_i18n::i18n!("locales", fallback = "en");
 
 mod actions;
+mod assistant;
 mod cards;
 mod editing;
 mod file;
@@ -35,6 +38,7 @@ mod pointer;
 mod problems;
 pub mod provider;
 mod speak;
+mod time;
 mod toolbar;
 
 pub use panel::StarSystemEditor;

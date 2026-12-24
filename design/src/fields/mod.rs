@@ -21,6 +21,7 @@ use orrery_core::units::Quantity;
 use orrery_core::{Body, BodyId, System};
 
 pub use text::color as color_text;
+pub(crate) use text::read_date;
 pub(crate) use write::round_to;
 pub use write::{write, Note, Problem, Typed};
 

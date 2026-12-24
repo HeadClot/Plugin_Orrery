@@ -6,6 +6,7 @@ use crate::cut::cut;
 use crate::grab::{Handle, HandleSpot};
 pub use crate::shape::{Color, Name, Shape, Spot};
 use crate::shape::{Dashes, Stroke};
+use crate::zones::Overlays;
 use crate::{words, View};
 use glam::{DVec2, DVec3};
 pub use orrery_core::color::body_color;
@@ -22,7 +23,7 @@ const NAME: Color = [0.788, 0.808, 0.847, 1.0];
 const SELECTED_NAME: Color = [1.0, 1.0, 1.0, 1.0];
 
 /// An orbit smaller than this is not drawn: it would be a blot.
-const SMALLEST_ORBIT_PX: f64 = 7.0;
+pub(crate) const SMALLEST_ORBIT_PX: f64 = 7.0;
 /// Below this its parent's marker stands for a body.
 const SMALLEST_SHOWN_PX: f64 = 9.0;
 /// The nearest two distance rings may be.
@@ -54,6 +55,10 @@ pub struct Highlight<'a> {
     pub ghosts: &'a [Body],
     /// The body that would become the parent, and whether it may.
     pub zone: Option<(&'a BodyId, bool)>,
+    /// What is laid over the map.
+    pub overlays: Overlays,
+    /// Two bodies with a line between them.
+    pub measured: Option<(&'a BodyId, &'a BodyId)>,
 }
 
 impl Highlight<'_> {
@@ -73,7 +78,10 @@ pub fn picture(
     text_width: &mut dyn FnMut(&str) -> f64,
 ) -> Picture {
     let mut picture = Picture::default();
-    picture.add_distance_rings(view);
+    if highlight.overlays.rings {
+        picture.add_distance_rings(view);
+    }
+    picture.add_overlays(view, highlight);
     let shown = || view.system.bodies.values().filter(|b| !b.hidden_in_editor);
     for body in shown() {
         if body.field.is_some() {
@@ -99,10 +107,17 @@ pub fn picture(
             named.push((rank, body, at, radius));
         }
     }
+    if let Some((one, other)) = highlight.measured {
+        picture.add_measure(view, one, other);
+    }
     picture.add_handles(view, highlight);
     named.sort_by_key(|(rank, ..)| *rank);
     let mut taken = Vec::new();
     for (rank, body, at, radius) in named {
+        // What is selected or pointed at always says what it is.
+        if !highlight.overlays.names && rank > 0 && !highlight.is_hovered(body) {
+            continue;
+        }
         // Past the ring round the selected body.
         let gap = if rank == 0 { 11.0 } else { 6.0 };
         let at = at + DVec2::new(radius + gap, 0.0);
@@ -428,6 +443,8 @@ mod tests {
             handle: None,
             ghosts: &[],
             zone: None,
+            overlays: Overlays::default(),
+            measured: None,
         };
         picture(&view, highlight, &mut width)
     }

@@ -22,6 +22,7 @@ pub use fix::{fix, Fix, Stuck};
 pub use intended::{accept, accepted, take_back};
 
 pub(crate) use fix::place_near;
+pub(crate) use parent::{break_up_km, pair_limits_km};
 
 use orrery_core::model::SurfaceClass;
 use orrery_core::{Body, BodyId, Kind, OrbitMode, System};

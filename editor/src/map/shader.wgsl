@@ -33,7 +33,7 @@ struct Instance {
     // then the radius, and for an oval its height over its width.
     @location(0) place: vec4<f32>,
     @location(1) color: vec4<f32>,
-    // Kind; line and ring: width. Letter: where it is in `letters`. Ball: the
+    // Kind; line and ring: width. Oval: the radius of its hole. Letter: where it is in `letters`. Ball: the
     // direction of the light, or zero for a flat disc.
     @location(2) extra: vec4<f32>,
 }
@@ -162,7 +162,11 @@ fn fs_main(in: Varying) -> @location(0) vec4<f32> {
     }
     if kind == OVAL {
         let round = vec2<f32>(local.x, local.y / max(in.place.w, 0.01));
-        return vec4<f32>(in.color.rgb, in.color.a * cover(length(round) - radius));
+        var ink = cover(length(round) - radius);
+        if in.extra.y > 0.0 {
+            ink = ink * (1.0 - cover(length(round) - in.extra.y));
+        }
+        return vec4<f32>(in.color.rgb, in.color.a * ink);
     }
     let off = (abs(local.x) + abs(local.y) - radius) * 0.7071;
     return vec4<f32>(in.color.rgb, in.color.a * cover(off));

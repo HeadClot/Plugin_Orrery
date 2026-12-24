@@ -179,6 +179,12 @@ impl Chart {
         self.days
     }
 
+    /// Goes to another moment. The curves stay: they hold for a whole orbit.
+    pub fn set_days(&mut self, system: &System, days: f64) {
+        self.days = days;
+        self.follow(system, system.bodies.keys());
+    }
+
     /// Takes the new places of bodies that were moved, but not of a new parent.
     /// The curves stay, so the map holds still under the pointer during a drag.
     pub fn follow<'a>(&mut self, system: &System, moved: impl IntoIterator<Item = &'a BodyId>) {

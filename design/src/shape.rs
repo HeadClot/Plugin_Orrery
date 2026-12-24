@@ -51,10 +51,12 @@ pub enum Shape {
         radius: f64,
         color: Color,
     },
-    /// A flat disc seen from the side: `squash` is its height over its width.
+    /// A flat disc seen from the side: `squash` is its height over its width. It has
+    /// a hole as big as `inner`, which may be 0.
     Oval {
         at: DVec2,
         radius: f64,
+        inner: f64,
         squash: f64,
         color: Color,
     },

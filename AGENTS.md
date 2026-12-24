@@ -33,6 +33,10 @@
 - Reading, saving and the recovery copy are in `editor/src/file/`. Files are written whole or not at all.
 - The inspector is one table: `design/src/fields/`. A new value is one more line there, with its name and tooltip in
   `en.yml`. The inspector itself knows no field by name.
+- What an assistant can do is in `design/src/assist.rs`, on the same table of fields as the inspector. The tab's side is
+  `editor/src/assistant.rs`. A request with a mistake in it changes nothing.
+- The moment that is shown belongs to the map (`editor/src/map/clock.rs`), never to the system. A new edit that depends on
+  where bodies are takes `Map::days`.
 - The dock needs a place of known size (the end of `render` in `editor/src/panel.rs`). Measured by its contents, a side
   with only one group of tabs can get height 0 and look empty.
 - `on_release` does not run when a tab that the engine restored at startup is closed: the engine's dock keeps it. Do not

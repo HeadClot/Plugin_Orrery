@@ -4,15 +4,18 @@
 //! - `renderer` and `shader.wgsl`: the one draw.
 //! - `shapes`: a picture as what the shader reads.
 //! - `letters`: the UI's letters in a texture.
+//! - `clock`: which moment is shown, and whether time runs.
 //! - `edit`: changing the system while it is shown.
 //!
 //! The map is only drawn again when something it shows has changed.
 
+mod clock;
 mod edit;
 mod letters;
 mod renderer;
 mod shapes;
 
+use clock::Clock;
 use edit::Glide;
 use glam::DVec2;
 use gpui::{canvas, div, prelude::*, Bounds, Pixels, Point, Window};
@@ -20,7 +23,7 @@ use letters::Letters;
 use orrery_core::{Body, BodyId, System};
 use orrery_design::grab::{Handle, HandleSpot};
 use orrery_design::picture::Spot;
-use orrery_design::{pick, picture, Camera, Chart, Highlight, Hit, Motion, View};
+use orrery_design::{pick, picture, Camera, Chart, Highlight, Hit, Motion, Overlays, View};
 use renderer::Renderer;
 use shapes::Instance;
 use std::cell::RefCell;
@@ -55,6 +58,10 @@ pub struct Marks {
     pub ghosts: Vec<Body>,
     /// The body that would become the parent, and whether it may.
     pub zone: Option<(BodyId, bool)>,
+    /// Two bodies whose distance is measured.
+    pub measured: Option<(BodyId, BodyId)>,
+    /// What the designer laid over the map.
+    pub overlays: Overlays,
 }
 
 impl Marks {
@@ -75,6 +82,8 @@ impl Marks {
             handle: self.held.or(over),
             ghosts: &self.ghosts,
             zone: self.zone.as_ref().map(|(id, may)| (id, *may)),
+            overlays: self.overlays,
+            measured: self.measured.as_ref().map(|(one, other)| (one, other)),
         }
     }
 }
@@ -90,6 +99,7 @@ pub struct Map {
     edits: u64,
     /// The way from the old distances to the new ones after an edit.
     glide: Option<Glide>,
+    pub clock: Clock,
     /// Off: the camera jumps instead of flying.
     pub smooth: bool,
     /// Where the bodies were last drawn.
@@ -113,6 +123,7 @@ impl Map {
             revision: 0,
             edits: 0,
             glide: None,
+            clock: Clock::default(),
             smooth: true,
             spots: Vec::new(),
             handles: Vec::new(),
@@ -205,15 +216,16 @@ impl Map {
     fn paint(&mut self, bounds: Bounds<Pixels>, window: &Window) -> bool {
         self.settle(bounds);
         let now = Instant::now();
-        let step = self
+        let seconds = self
             .last_frame
             .map_or(0.0, |last| (now - last).as_secs_f64());
         let Some(motion) = &mut self.motion else {
             return self.draw_empty(window);
         };
-        let step = step.min(LONGEST_STEP);
+        let step = seconds.min(LONGEST_STEP);
         let flying = motion.advance(step);
         let flying = self.glide_on(step) || flying;
+        let flying = self.run_clock(seconds) || flying;
         let Some(motion) = &self.motion else {
             return true;
         };

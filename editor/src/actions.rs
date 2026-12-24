@@ -56,6 +56,14 @@ actions!(
         SaveAsPreset,
         /// Searches the bodies by name or tag.
         FindBody,
+        /// Lets time run, or stops it.
+        PlayTime,
+        /// Lets time run back, or stops it.
+        ReverseTime,
+        /// Goes back to day 0, where the bodies start.
+        ToEpoch,
+        /// Measures how far apart two bodies are.
+        Measure,
         /// Puts the panels back where they were at first.
         ResetLayout,
         /// Shows the presets.
@@ -105,6 +113,8 @@ pub(crate) fn bind_keys(cx: &mut App) {
         KeyBinding::new("s", Snap, here),
         KeyBinding::new("a", Fill, here),
         KeyBinding::new("g", Generate, here),
+        KeyBinding::new("m", Measure, here),
+        KeyBinding::new("space", PlayTime, here),
         KeyBinding::new("p", NewParent, here),
         KeyBinding::new("l", Lock, here),
         KeyBinding::new("h", Hide, here),
@@ -163,6 +173,15 @@ pub(crate) fn full_menu(menu: PopupMenu, focus: FocusHandle) -> PopupMenu {
             ("Orrery.View.TrueScale", Box::new(TrueScale)),
             ("Orrery.View.SpreadOut", Box::new(SpreadOut)),
             ("Orrery.Menu.Tilt", Box::new(TiltView)),
+            ("Orrery.Menu.Measure", Box::new(Measure)),
+        ],
+    );
+    let menu = part(
+        menu.separator(),
+        vec![
+            ("Orrery.Menu.PlayTime", Box::new(PlayTime)),
+            ("Orrery.Menu.ReverseTime", Box::new(ReverseTime)),
+            ("Orrery.Time.Epoch", Box::new(ToEpoch)),
         ],
     );
     part(
@@ -233,6 +252,10 @@ impl StarSystemEditor {
             TiltView => |this, _, cx| this.run(Command::Tilt(!this.is_tilted()), cx),
             FitAll => |this, _, cx| this.run(Command::FitAll, cx),
             FlyTo => |this, _, cx| this.run(Command::FlyToSelected, cx),
+            Measure => |this, _, cx| this.measure_or_stop(cx),
+            PlayTime => |this, _, cx| this.play_or_stop(1, cx),
+            ReverseTime => |this, _, cx| this.play_or_stop(-1, cx),
+            ToEpoch => |this, _, cx| this.go_to_epoch(cx),
             FindBody => |this, window, cx| this.find_body(window, cx),
             ResetLayout => |this, window, cx| this.reset_layout(window, cx),
             ShowPresets => |this, window, cx| this.show_part(Part::Presets, window, cx),

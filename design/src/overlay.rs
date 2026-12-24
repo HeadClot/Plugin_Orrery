@@ -4,7 +4,7 @@
 use crate::chart::{field_directions, hold_distance_km, map_axes, Reach};
 use crate::grab::handles::{beside, handles, Handle};
 use crate::picture::{body_color, marker_px, solid, Color, Highlight, Picture, Shape, SELECTED};
-use crate::shape::Stroke;
+use crate::shape::{Dashes, Stroke};
 use crate::View;
 use glam::{DVec2, DVec3};
 use orrery_core::{Body, BodyId, Orbit};
@@ -14,6 +14,27 @@ const INSIDE: Color = [0.043, 0.071, 0.125, 1.0];
 const LIT: Color = [1.0; 4];
 /// For what is not allowed. It is also said in words.
 const REFUSED: Color = [0.973, 0.443, 0.443, 1.0];
+
+/// For the line between two measured bodies.
+const MEASURED: Color = [0.984, 0.749, 0.141, 1.0];
+
+/// The part of a straight line that is on a map of this size.
+fn on_map(from: DVec2, to: DVec2, size: DVec2) -> Option<(DVec2, DVec2)> {
+    let along = to - from;
+    let (mut start, mut end) = (0.0_f64, 1.0_f64);
+    for (from, along, size) in [(from.x, along.x, size.x), (from.y, along.y, size.y)] {
+        if along == 0.0 {
+            if !(0.0..=size).contains(&from) {
+                return None;
+            }
+            continue;
+        }
+        let (one, other) = (-from / along, (size - from) / along);
+        start = start.max(one.min(other));
+        end = end.min(one.max(other));
+    }
+    (start < end).then(|| (from + along * start, from + along * end))
+}
 
 fn faint([r, g, b, _]: Color, alpha: f32) -> Color {
     [r, g, b, alpha]
@@ -40,6 +61,7 @@ impl Picture {
         self.shapes.push(Shape::Oval {
             at: middle,
             radius: view.pixels(Some(id), hold),
+            inner: 0.0,
             squash: view.camera.tilt.cos(),
             color: faint(color, 0.13),
         });
@@ -71,6 +93,26 @@ impl Picture {
             radius: marker_px(ghost) + 1.0,
             color: solid(body_color(ghost), 1.0),
             light: DVec2::ZERO,
+        });
+    }
+
+    /// The line between two bodies that are measured. A body too near its parent to
+    /// be drawn is measured from where its parent is.
+    pub(crate) fn add_measure(&mut self, view: &View, one: &BodyId, other: &BodyId) {
+        let ends = [one, other].map(|id| view.screen(view.place(Some(id))));
+        let shapes = &mut self.shapes;
+        let mut dashes = Dashes::default();
+        // Only what is on the map: a far end may be millions of pixels away.
+        let Some((from, to)) = on_map(ends[0], ends[1], view.size) else {
+            return;
+        };
+        dashes.add(from, to, &mut |from, to| {
+            shapes.push(Shape::Line {
+                from,
+                to,
+                width: 1.5,
+                color: MEASURED,
+            });
         });
     }
 

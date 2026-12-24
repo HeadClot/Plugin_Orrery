@@ -24,6 +24,8 @@ pub enum What {
     /// Accepted a warning, or took that back.
     Intend,
     Generate,
+    /// An assistant changed several values, or the parent.
+    Assist,
     /// Locked a value against Generate, or unlocked it.
     LockValue,
     /// Changed the field with this key.

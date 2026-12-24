@@ -4,11 +4,26 @@ use crate::actions::{self, FitAll, Save, SpreadOut, TiltView, TrueScale, CONTEXT
 use crate::pointer::Command;
 use crate::StarSystemEditor;
 use gpui::*;
+use orrery_design::Overlays;
 use plugin_editor_api::undo::lock;
 use plugin_editor_api::{Redo, Undo};
 use rust_i18n::t;
 use ui::button::{Button, ButtonVariants as _};
+use ui::menu::PopupMenuItem;
 use ui::{h_flex, ActiveTheme as _, Disableable as _, IconName, Selectable as _, Sizable as _};
+
+/// One overlay: whether it is shown.
+type Part = fn(&mut Overlays) -> &mut bool;
+
+/// The overlays by name.
+const OVERLAYS: [(&str, Part); 6] = [
+    ("Orrery.Overlay.Rings", |on| &mut on.rings),
+    ("Orrery.Overlay.Names", |on| &mut on.names),
+    ("Orrery.Overlay.Habitable", |on| &mut on.habitable),
+    ("Orrery.Overlay.Frost", |on| &mut on.frost),
+    ("Orrery.Overlay.Capture", |on| &mut on.capture),
+    ("Orrery.Overlay.BreakUp", |on| &mut on.break_up),
+];
 
 /// A button that does what a command does, with its keys in the tooltip.
 fn button(id: &'static str, tip: String, action: &dyn Action) -> Button {
@@ -102,7 +117,53 @@ impl StarSystemEditor {
                 this.finish_typing(cx);
                 this.open_generate(window, cx);
             }));
-        h_flex().gap_1().child(snap).child(fill).child(generate)
+        let tip = t!("Orrery.Tool.MeasureTip").to_string();
+        let measure = button("orrery-measure", tip, &actions::Measure)
+            .label(t!("Orrery.Tool.Measure").to_string())
+            .selected(self.is_measuring())
+            .on_click(cx.listener(|this, _, _, cx| {
+                this.finish_typing(cx);
+                this.measure_or_stop(cx);
+                cx.notify();
+            }));
+        h_flex()
+            .gap_1()
+            .child(snap)
+            .child(fill)
+            .child(generate)
+            .child(measure)
+            .child(self.overlay_button(cx))
+    }
+
+    /// The list of what can be laid over the map.
+    fn overlay_button(&self, cx: &mut Context<Self>) -> impl IntoElement {
+        let view = cx.weak_entity();
+        let on = self.map().map(|map| map.borrow().marks.overlays);
+        let on = on.unwrap_or_default();
+        Button::new("orrery-overlays")
+            .label(t!("Orrery.Overlay.Name").to_string())
+            .tooltip(t!("Orrery.Overlay.Tip").to_string())
+            .small()
+            .ghost()
+            .dropdown_caret(true)
+            .dropdown_menu_with_anchor(Corner::TopLeft, move |menu, _, _| {
+                OVERLAYS.iter().fold(menu, |menu, (key, part)| {
+                    let view = view.clone();
+                    let item = PopupMenuItem::new(t!(*key).to_string());
+                    let item = item.checked(*part(&mut on.clone()));
+                    menu.item(item.on_click(move |_, _, cx| {
+                        // The tab may be closed by now.
+                        let _ = view.update(cx, |this, cx| {
+                            if let Some(map) = this.map() {
+                                let mut map = map.borrow_mut();
+                                let shown = part(&mut map.marks.overlays);
+                                *shown = !*shown;
+                                cx.notify();
+                            }
+                        });
+                    }))
+                })
+            })
     }
 
     /// The buttons that choose how the map is seen.

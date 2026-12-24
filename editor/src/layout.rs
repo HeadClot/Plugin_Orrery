@@ -178,7 +178,7 @@ impl StarSystemEditor {
         match part {
             Part::Presets => self.palette(cx).into_any_element(),
             Part::Outliner => self.outliner(cx).into_any_element(),
-            Part::Map => self.map_area(window, cx).into_any_element(),
+            Part::Map => self.map_part(window, cx),
             Part::Inspector => self.inspector(window, cx).into_any_element(),
             Part::Problems => self.problems_panel(cx),
         }

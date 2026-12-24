@@ -101,7 +101,7 @@ pub(super) fn read_color(text: &str) -> Result<String, Problem> {
 }
 
 /// A date such as `2950-01-01`. Only for show, so every month has 31 days here.
-pub(super) fn read_date(text: &str) -> Result<String, Problem> {
+pub(crate) fn read_date(text: &str) -> Result<String, Problem> {
     let text = text.trim();
     let parts: Vec<&str> = text.split('-').collect();
     let number = |part: &str, most: u32| {

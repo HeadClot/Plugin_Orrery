@@ -2,12 +2,14 @@
 //!
 //! - [`fill`]: several bodies at once.
 //! - [`generate`]: random planets or moons.
+//! - [`measure`]: how far apart two bodies are.
 //! - [`pair`]: a body and its partner.
 //! - [`parent`]: a new parent for the selected bodies.
 //! - [`preset`]: keeps a body as a preset of the project.
 
 pub(crate) mod fill;
 pub(crate) mod generate;
+pub(crate) mod measure;
 pub(crate) mod pair;
 pub(crate) mod parent;
 pub(crate) mod preset;
@@ -17,6 +19,7 @@ use crate::StarSystemEditor;
 use gpui::*;
 use orrery_core::constants::AU_KM;
 use orrery_core::units::{self, Quantity};
+use orrery_core::BodyId;
 use orrery_design::words;
 use rust_i18n::t;
 use ui::button::{Button, ButtonVariants as _};
@@ -26,6 +29,7 @@ use ui::{h_flex, v_flex, ActiveTheme as _, Sizable as _};
 pub(crate) enum Card {
     Fill(fill::FillCard),
     Generate(generate::GenerateCard),
+    Measure(measure::MeasureCard),
     Pair(pair::PairCard),
     Parent(parent::ParentCard),
     Preset(preset::PresetCard),
@@ -39,6 +43,7 @@ impl StarSystemEditor {
             let marks = &mut map.borrow_mut().marks;
             marks.ghosts.clear();
             marks.zone = None;
+            marks.measured = None;
         }
         cx.notify();
     }
@@ -62,11 +67,15 @@ impl StarSystemEditor {
         };
         let mut map = map.borrow_mut();
         let system = map.system();
-        let there = |id| system.body(id).is_some();
+        let there = |id: &BodyId| system.body(id).is_some();
+        if let Some(Card::Measure(card)) = &mut self.card {
+            card.keep_only(there);
+        }
         let stays = match &self.card {
             None => return,
             Some(Card::Fill(card)) => there(&card.fill.parent),
             Some(Card::Generate(card)) => card.settings.parent.as_ref().is_none_or(there),
+            Some(Card::Measure(_)) => true,
             Some(Card::Pair(card)) => card.is_possible(system),
             Some(Card::Parent(card)) => card.ids.iter().all(there),
             Some(Card::Preset(card)) => there(&card.id),
@@ -74,6 +83,10 @@ impl StarSystemEditor {
         map.marks.ghosts = match &self.card {
             Some(Card::Fill(card)) if stays => card.fill.preview(system, map.chart().days()),
             _ => Vec::new(),
+        };
+        map.marks.measured = match &self.card {
+            Some(Card::Measure(card)) => card.both(),
+            _ => None,
         };
         if !stays {
             map.marks.zone = None;
@@ -87,6 +100,7 @@ impl StarSystemEditor {
         let content = match self.card.as_ref()? {
             Card::Fill(card) => fill::card(card, system, cx),
             Card::Generate(card) => generate::card(card, system, cx),
+            Card::Measure(card) => measure::card(card, system, map.days(), cx),
             Card::Pair(card) => pair::card(card, system, cx),
             Card::Parent(card) => parent::card(card, self, system, cx),
             Card::Preset(card) => preset::card(card, system, cx),

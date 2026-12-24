@@ -10,6 +10,8 @@ use orrery_core::{Body, Kind, System};
 /// How far a fluid body must stay away, for equal densities, in radii of its
 /// parent (the Roche limit).
 const BREAK_UP: f64 = 2.44;
+/// The density of a rocky moon.
+const ROCK_G_CM3: f64 = 3.0;
 /// Rounding must not put a body that just touches inside.
 const TOUCH: f64 = 1.0 - 1e-9;
 
@@ -158,13 +160,52 @@ fn far(system: &System, parent: &Body, body: &Body) -> Option<Finding> {
     Some(finding.fixed_by(Fix::In))
 }
 
+/// How near something of this density may come before `parent` pulls it apart.
+fn break_up_of_km(parent: &Body, density: f64) -> Option<f64> {
+    let ratio = parent.density_g_cm3()? / density;
+    Some(BREAK_UP * parent.radius_km? * libm::cbrt(ratio))
+}
+
+/// How near a large body may come to `parent`, for the map: the farthest limit of
+/// those that go round it, or that of rock when there are none.
+pub(crate) fn break_up_km(system: &System, parent: &Body) -> Option<f64> {
+    if !is_solid(parent) || !makes_sense(parent) {
+        return None;
+    }
+    let children = system.children(Some(&parent.id)).into_iter();
+    let large = children.filter(|body| {
+        let size = body.radius_km.is_some_and(|radius| radius >= LARGE_KM);
+        size && is_solid(body) && moves(body) && makes_sense(body)
+    });
+    let limits = large.filter_map(|body| break_up_of_km(parent, body.density_g_cm3()?));
+    limits
+        .reduce(f64::max)
+        .or_else(|| break_up_of_km(parent, ROCK_G_CM3))
+}
+
+/// How far out something round the first of two bodies stays with it, and from how
+/// far out something round both stays. `gap_km` is their average distance.
+pub(crate) fn pair_limits_km(
+    system: &System,
+    (one, other): (&Body, &Body),
+    gap_km: f64,
+    roundness: f64,
+) -> Option<(f64, f64)> {
+    let (own, others) = (system.mass_kg(one), system.mass_kg(other));
+    let pair = (own > 0.0 && others > 0.0).then(|| Pair {
+        gap_km,
+        roundness,
+        share: others / (own + others),
+    })?;
+    Some((pair.round_one_km(), pair.round_both_km()))
+}
+
 /// Nearer than its own weight can hold it together.
 fn near(parent: &Body, body: &Body) -> Option<Finding> {
     if !is_solid(body) || !moves(body) || body.radius_km? < LARGE_KM {
         return None;
     }
-    let ratio = parent.density_g_cm3()? / body.density_g_cm3()?;
-    let limit = BREAK_UP * parent.radius_km? * libm::cbrt(ratio);
+    let limit = break_up_of_km(parent, body.density_g_cm3()?)?;
     let nearest = Reach::of(body).inner_km;
     (nearest < limit).then(|| {
         let finding = Finding::new(Check::Near, body).with(parent);

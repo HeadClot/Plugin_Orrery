@@ -1,12 +1,13 @@
 //! The `.starsystem` file type and the editor that opens it.
 
+use crate::assistant;
 use crate::panel::StarSystemEditor;
 use gpui::{App, AppContext as _, Window};
 use orrery_core::{BodyId, System, EXTENSION};
 use plugin_editor_api::*;
 use plugin_manager::{BuiltinEditorProvider, EditorContext};
 use rust_i18n::t;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use ui::dock::PanelView;
 use ui::IconName;
@@ -74,7 +75,22 @@ impl BuiltinEditorProvider for StarSystemEditorProvider {
         let project = editor_context.project_root.clone();
         let undo = &editor_context.services.undo;
         let panel = cx.new(|cx| StarSystemEditor::new(file_path, project, undo, window, cx));
+        assistant::remember(&panel, cx);
         Ok(Arc::new(panel))
+    }
+
+    fn ai_tools(&self) -> Vec<AiToolDefinition> {
+        assistant::tools()
+    }
+
+    fn execute_ai_tool(
+        &self,
+        file_path: &Path,
+        tool_name: &str,
+        tool_args: serde_json::Value,
+    ) -> Result<serde_json::Value, PluginError> {
+        assistant::run(file_path, tool_name, tool_args)
+            .map_err(|message| PluginError::Other { message })
     }
 }
 
