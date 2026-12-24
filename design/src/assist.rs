@@ -5,7 +5,9 @@
 //! changes nothing.
 
 use crate::edits;
+use crate::edits::delete;
 use crate::edits::parent::{reparent, Keep, Refusal};
+use crate::edits::room::with_everything_below;
 use crate::fields::{self, Control, Note, Shown, Typed, Value as Held};
 use crate::grab;
 use crate::presets::Preset;
@@ -220,6 +222,34 @@ pub fn edit(
     Ok(notes)
 }
 
+/// Deletes a body with everything round it, or with `keep_children` lets that go
+/// round its parent. Says which bodies went and which got another parent.
+pub fn remove(system: &mut System, id: &BodyId, keep_children: bool) -> Result<Value, String> {
+    // Locked things may not disappear along with something else either.
+    let gone = if keep_children {
+        vec![id.clone()]
+    } else {
+        with_everything_below(system, id)
+    };
+    let mut gone = gone.iter().filter_map(|id| system.body(id));
+    if let Some(body) = gone.find(|body| body.locked) {
+        return Err(format!("{} is locked.", body.name));
+    }
+    let mut next = system.clone();
+    if delete::delete(&mut next, std::slice::from_ref(id), keep_children) {
+        return Err("Everything goes round this body, so it has to stay.".to_owned());
+    }
+    let gone = system.bodies.keys().filter(|id| next.body(id).is_none());
+    let gone: Vec<Value> = gone.map(|id| head(system, id).into()).collect();
+    let moved = next.bodies.values().filter(|body| {
+        let before = system.body(&body.id);
+        before.is_some_and(|before| before.parent != body.parent)
+    });
+    let moved: Vec<Value> = moved.map(|body| head(&next, &body.id).into()).collect();
+    *system = next;
+    Ok(json!({ "deleted": gone, "new_parent": moved }))
+}
+
 fn refused(why: Refusal) -> String {
     match why {
         Refusal::Itself => "A body cannot go round itself.",
@@ -282,6 +312,48 @@ mod tests {
         let orbit = system.body(&id).and_then(|body| body.orbit.clone());
         let km = orbit.map(|orbit| orbit.average_distance_km);
         assert_eq!(km, Some(200_000_000.0));
+    }
+
+    /// Home with a moon called Pebble.
+    fn with_moon() -> (System, BodyId, BodyId) {
+        let (mut system, home) = with_planet();
+        let values = values(json!({ "name": "Pebble" }));
+        let wanted = Wanted {
+            preset: presets::named("Rocky moon").expect("a preset"),
+            around: Some("Home"),
+            values: &values,
+        };
+        let moon = add(&mut system, &wanted, 0.0, &mut Random::new(2)).expect("a moon");
+        (system, home, moon)
+    }
+
+    #[test]
+    fn a_deleted_planet_takes_its_moon_along_or_leaves_it_behind() {
+        let (system, home, moon) = with_moon();
+        let mut all = system.clone();
+        let told = remove(&mut all, &home, false).expect("it can go");
+        assert_eq!(told["deleted"].as_array().map(Vec::len), Some(2));
+        assert!(all.body(&moon).is_none());
+
+        let mut kept = system;
+        let told = remove(&mut kept, &home, true).expect("it can go");
+        assert_eq!(told["deleted"].as_array().map(Vec::len), Some(1));
+        assert_eq!(told["new_parent"][0]["parent"], "sun");
+        assert!(kept.body(&home).is_none() && kept.body(&moon).is_some());
+    }
+
+    #[test]
+    fn the_middle_and_locked_bodies_stay() {
+        let (mut system, home, moon) = with_moon();
+        let before = system.clone();
+        assert!(remove(&mut system, &BodyId::new("sun"), false).is_err());
+        assert_eq!(system, before);
+
+        system.bodies.get_mut(&moon).expect("the moon").locked = true;
+        let before = system.clone();
+        assert!(remove(&mut system, &moon, false).is_err());
+        assert!(remove(&mut system, &home, false).is_err());
+        assert_eq!(system, before);
     }
 
     #[test]

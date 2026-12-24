@@ -198,8 +198,12 @@ farthest they get within 30 days to 10,000 years from day 0. Click a day in the 
 ### AI assistants
 
 With the editor's MCP server on, an assistant can work on an open system: `orrery_list_bodies`, `orrery_add_body`,
-`orrery_edit_body`, `orrery_check` and `orrery_save`. They follow the same rules as the inspector, and each change is one
-step to undo. With several systems open, `file_path` says which one is meant.
+`orrery_edit_body`, `orrery_delete_body`, `orrery_check` and `orrery_save`. They follow the same rules as the inspector,
+and each change is one step to undo.
+
+- Deleting takes along everything that goes round the body, unless `keep_children` is true. Locked bodies and the middle
+  of the system stay.
+- With several systems open, `file_path` says which one is meant. It must be the full path.
 
 ### In a level
 

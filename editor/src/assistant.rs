@@ -27,6 +27,7 @@ const LOOK: Duration = Duration::from_millis(50);
 const LIST: &str = "orrery_list_bodies";
 const ADD: &str = "orrery_add_body";
 const EDIT: &str = "orrery_edit_body";
+const DELETE: &str = "orrery_delete_body";
 const CHECK: &str = "orrery_check";
 const SAVE: &str = "orrery_save";
 
@@ -84,6 +85,15 @@ pub(crate) fn tools() -> Vec<AiToolDefinition> {
             json!([]),
         ),
         tool(
+            DELETE,
+            "Deletes one body of the open star system, together with everything that goes round it. One step to undo. Answers with the bodies that were deleted and those that got a new parent. Refuses locked bodies and the middle of the system.",
+            json!({
+                "body": { "type": "string", "description": "Id or name." },
+                "keep_children": { "type": "boolean", "description": "true: what goes round it stays, and goes round its parent instead. Default: false." }
+            }),
+            json!(["body"]),
+        ),
+        tool(
             CHECK,
             "Lists what is wrong with the open star system, worst first: what, why it matters, and what would be right. Problems never stop it from being saved.",
             json!({}),
@@ -107,6 +117,7 @@ pub(crate) fn run(file: &Path, tool: &str, arguments: Value) -> Result<Value, St
         LIST => in_tab(file, move |tab, _| tab.told_bodies(&asked)),
         ADD => in_tab(file, move |tab, cx| tab.add_for_assistant(&asked, cx)),
         EDIT => in_tab(file, move |tab, cx| tab.edit_for_assistant(&asked, cx)),
+        DELETE => in_tab(file, move |tab, cx| tab.delete_for_assistant(&asked, cx)),
         CHECK => in_tab(file, |tab, cx| {
             Ok(json!({ "problems": tab.problems_as_json(None, cx) }))
         }),
@@ -122,6 +133,15 @@ impl Asked {
     fn text(&self, key: &str) -> Option<&str> {
         let text = self.0.get(key).and_then(Value::as_str);
         text.filter(|text| !text.trim().is_empty())
+    }
+
+    /// Yes or no, and no when it is left out.
+    fn flag(&self, key: &str) -> Result<bool, String> {
+        match self.0.get(key) {
+            None | Some(Value::Null) => Ok(false),
+            Some(Value::Bool(on)) => Ok(*on),
+            Some(_) => Err(format!("\"{key}\" must be true or false.")),
+        }
     }
 
     /// The new values. A mistake in how they are given is said, not passed over.
@@ -162,11 +182,12 @@ fn find_tab(file: Option<&Path>, cx: &mut App) -> Result<Entity<StarSystemEditor
         ([], Some(file)) => Err(format!("{} is not open. Open it first.", file.display())),
         ([], None) => Err("No star system is open. Open one first.".to_owned()),
         (several, _) => {
-            let names = several.iter().filter_map(|tab| tab.read(cx).file.name());
-            let names: Vec<String> = names.collect();
-            let names = names.join(", ");
+            // In full: the engine refuses a path from the project's folder.
+            let paths = several.iter().map(|tab| tab.read(cx).path());
+            let paths: Vec<String> = paths.map(|path| path.display().to_string()).collect();
+            let paths = paths.join(", ");
             Err(format!(
-                "Several star systems are open: {names}. Say which with file_path."
+                "Several star systems are open. Say which with file_path, one of: {paths}"
             ))
         }
     }
@@ -262,6 +283,22 @@ impl StarSystemEditor {
         self.edit(What::Assist, name, edit, cx)
             .ok_or("No star system is open.")??;
         self.answer(id.as_ref(), cx)
+    }
+
+    fn delete_for_assistant(
+        &mut self,
+        asked: &Asked,
+        cx: &mut Context<Self>,
+    ) -> Result<Value, String> {
+        self.finish_typing(cx);
+        let keep_children = asked.flag("keep_children")?;
+        let body = asked.text("body").ok_or("Say which body to delete.")?;
+        let id = self.with_system(|system| assist::find(system, body))?;
+        let name = self.name_of(std::slice::from_ref(&id));
+        let delete =
+            |system: &mut System, _: &mut Random| assist::remove(system, &id, keep_children);
+        self.edit(What::Delete, name, delete, cx)
+            .ok_or("No star system is open.")?
     }
 
     /// The body as it is now, with its problems. Without a body, the system.
