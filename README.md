@@ -5,10 +5,9 @@ out stars, planets, moons, asteroid belts and their orbits by hand, and get a sy
 
 An orrery is a mechanical model of a solar system.
 
-> **Early development.** The file format and the orbit maths work and are tested. In the editor you can open a system,
-> change it on a map or by typing values, and save it. The editing and saving are new: tried by hand, but their automatic
-> tests have not been run. Pictures marked "design mock-up" show the approved design, a clickable web page made before
-> the real tool.
+> **Early development.** You can lay out a system on a map or by typing values, check it, let time run, save it, and place
+> it in a level. The file format and the orbit maths are tested. Everything newer was tried by hand, though not every
+> detail of it, and its automatic tests have not been run.
 
 ![Orrery in the Pulsar editor: presets and the list of bodies on the left, the map in the middle, settings on the right, time and problems below](docs/images/map-top.png)
 *The Halcyon sample, spread out so that everything can be read. The green band is the habitable zone.*
@@ -40,14 +39,14 @@ It does not simulate gravity between bodies (orbits are fixed paths), sculpt pla
 |---|---|
 | The `.starsystem` file: reading, writing, keeping settings from newer versions | Works |
 | Orbits, checked against a 50-digit calculation: within 1 metre at the Earth's distance from the Sun | Works |
-| Belts, rings and clusters from a seed; units such as `1.5 AU`; game scales and travel time | Works, in code only |
+| Belts, rings and clusters from a seed; units such as `1.5 AU`; game scales and travel time | Works |
 | The map: zoom, pan, tilt, true scale or spread out, fly to a body | Works |
 | Editing on the map: presets, orbit handles, snapping, undo, fill, pairs, new parents | New: tried by hand, its tests have not been run |
 | Saving, a recovery copy after a crash, a warning when another program changed the file | New: tried by hand, its tests have not been run |
 | Inspector, list of bodies, your own presets, panels you can arrange | New: tried by hand, its tests have not been run |
 | Warnings with one-click fixes, random systems that keep what you locked | New: tried by hand, its tests have not been run |
 | Zones on the map, a time bar, measuring two bodies, tools for AI assistants | New: tried by hand, its tests have not been run |
-| A star system in a level: spheres, starlight, linked levels and classes, questions from Rust and Blueprints | New: tried by hand, its tests have not been run. Bodies stay where they are at time zero |
+| A star system in a level: spheres, starlight, linked levels and classes, questions from Rust and Blueprints | New: tried by hand, its tests have not been run. Bodies do not move yet: they stay where they are on day 0 |
 
 ## Install
 
@@ -93,6 +92,8 @@ hand.
 
 4. Build and start the editor: `just run-linked --project-path <your project>`
 
+Pulsar changes quickly. This version was last built with engine commit `6d595dd61`.
+
 The plugin is on by default. To turn it off for one project, add this to that project's `Pulsar.toml`:
 
 ```toml
@@ -102,9 +103,9 @@ The plugin is on by default. To turn it off for one project, add this to that pr
 
 ## How to use it
 
-### Now
+### First steps
 
-1. Copy a file from `samples/` into your project.
+1. Copy a file from `samples/` into your project (see [Samples](#samples)).
 2. Open it. The tab shows the map, and above it anything unusual about the file. A file that cannot be read is left as
    it is, and the tab says why.
 3. Double-click a planet to fly to it and its moons. Press Home to see the whole system again.
@@ -180,9 +181,10 @@ The bar below the map shows the system on any day.
 
 - Play runs time on (Space), the arrow runs it back, and the list beside it sets the speed, from real time to 100 years a
   second.
-- Drag the slider, or type a day: `400`, `3 years`, or a date such as `2950-06-01`.
+- Drag the slider (10 years either way), or type any day up to 10,000 years away: `400`, `3 years`, or a date such as
+  `2950-06-01`.
 - A yellow frame round the day means that you are not looking at day 0, where bodies start. A body you drag then ends up
-  where you drop it *on that day*. Taking hold of a body stops time.
+  where you drop it *on that day*. Time stands still while you hold a body, and stops once you move it.
 - *Back to epoch* goes back to day 0. Time never changes the file and is not a step to undo.
 
 ### Measuring
@@ -202,7 +204,7 @@ step to undo. With several systems open, `file_path` says which one is meant.
 ### In a level
 
 1. Choose *Star System* in the level editor's Create menu, and pick a `.starsystem` file in its properties. Every star,
-   planet and moon appears at its real place, at its real size times the system's *size scale*.
+   planet and moon appears at its real place on day 0, at its real size times the system's *size scale*.
 2. **Origin body** puts the body the player is at in the middle of the world, where things are most exact.
 3. **Star light** lights every body from its star. It casts no shadows.
 4. A body whose *Level or object* names a `.level` file or a class gets that instead of its sphere.
@@ -226,6 +228,8 @@ if let Some(system) = StarSystem::on(cx.world, star_system_object) {
 Blueprints have the same under *Star System*: Has Body, Body Position, Body Velocity, Body Parent, Body Number, Body
 Object and Center On Body.
 
+### Keys and mouse
+
 The button at the right of the toolbar lists every command with its key. You can change the keys in the editor's
 settings. The panels can be dragged and resized; *Reset layout* puts them back.
 
@@ -240,13 +244,17 @@ settings. The panels can be dragged and resized; *Reset layout* puts them back.
 | Shift-click or Ctrl-click | Select several |
 | Right-click | The menu |
 | Double-click, or F for the selected body | Fly to it |
+| Space | Play or stop time |
+| M | Measure between two bodies |
+| G | Generate random planets and moons |
 | Home | Show the whole system |
 | 1 / 2 | True scale / Spread out |
 | T | Top or tilted view |
-| Escape | Cancel a drag, or close a card |
+| Escape | Cancel a drag, close a card, or give up a day you are typing |
 | Ctrl+D | Duplicate to the next free orbit |
 | Ctrl+C / Ctrl+X / Ctrl+V | Copy / cut / paste |
 | Delete | Delete, with everything round it |
+| Shift+Delete | Delete, but keep what goes round it |
 | Ctrl+Z / Ctrl+Y | Undo / redo |
 | Ctrl+S | Save |
 | Ctrl+F | Find a body |
@@ -261,7 +269,7 @@ The camera jumps instead of flying when *Reduce Motion* is on in the editor's se
 The plugin also adds a **Star System** entry for creating a new file with one star in it. That entry has not been tried by
 hand yet.
 
-The samples:
+### Samples
 
 | File | What it shows |
 |---|---|
@@ -273,6 +281,11 @@ The samples:
 
 ## Known limits
 
+- In a level, bodies stay where they are on day 0. The time bar moves them on the map only, and Rust code and Blueprints
+  can ask where a body is at any other time.
+- Belts, rings and clusters are drawn on the map, but not in a level yet.
+- A level can be linked to one body only, because the engine cannot show the same level twice
+  ([reported](https://github.com/Far-Beyond-Pulsar/Pulsar-Native/issues/2657)).
 - If you close a tab that was already open when the editor started and choose *Discard changes*, Orrery offers the
   discarded work again the next time you open that file. Choose *Throw it away*. The engine keeps such tabs alive after
   they are closed, so Orrery is not told
@@ -286,6 +299,7 @@ The samples:
 | `orrery_plugin` | `.` | The root: the one place that registers the file type and its editor |
 | `orrery_core` | `core/` | The file, orbits, units, belts and game scales. No engine, no UI |
 | `orrery_design` | `design/` | The map's maths, the presets and the rules of editing. No engine, no UI |
+| `orrery_component` | `component/` | Star systems in levels, and the questions game code can ask. The part a game links |
 | `orrery_editor` | `editor/` | The tab that opens a system, and the map drawn on the graphics card |
 
 `.starsystem` is JSON. Only what the designer decided is saved; gravity, density and orbit time are worked out. Bodies
@@ -295,7 +309,8 @@ Run from the engine folder:
 
 ```
 cargo test -p orrery_core                          the file and the maths
-cargo test -p orrery_design                        the map's maths and editing
+cargo test -p orrery_design                        the map's maths, editing, checks and generating
+cargo test -p orrery_component                     star systems in levels
 cargo check -p orrery_plugin --tests               the plugin against the engine
 sh plugins/vendor/orrery/samples/make.sh           write the samples again
 ```
