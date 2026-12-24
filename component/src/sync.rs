@@ -141,12 +141,14 @@ fn is_shown(world: &World, placed: &Placed, system: &Arc<System>) -> bool {
 fn placed(world: &World) -> Vec<Placed> {
     enabled_components::<StarSystemComponent>(world)
         .filter(|(_, owner, chosen)| {
-            chosen.enabled && !chosen.system.is_empty() && !is_inside_itself(world, *owner, chosen)
+            chosen.enabled
+                && !chosen.system_asset.is_empty()
+                && !is_inside_itself(world, *owner, chosen)
         })
         .map(|(component, owner, chosen)| Placed {
             component,
             owner,
-            file: chosen.system.to_string(),
+            file: chosen.system_asset.to_string(),
             choices: Choices {
                 origin: chosen.origin_body.clone(),
                 star_light: chosen.star_light,
@@ -166,7 +168,7 @@ fn is_inside_itself(world: &World, owner: Entity, chosen: &StarSystemComponent) 
         world
             .get::<BodyObject>(object)
             .and_then(|made| world.get::<StarSystemComponent>(made.system))
-            .is_some_and(|around| *around.system == *chosen.system)
+            .is_some_and(|around| *around.system_asset == *chosen.system_asset)
     })
 }
 

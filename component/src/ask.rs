@@ -27,9 +27,9 @@ impl StarSystem {
     pub fn on(world: &World, object: Entity) -> Option<Self> {
         let (component, chosen) = enabled_components_of::<StarSystemComponent>(world, object)
             .into_iter()
-            .find(|(_, chosen)| !chosen.system.is_empty())?;
+            .find(|(_, chosen)| !chosen.system_asset.is_empty())?;
         Some(Self {
-            system: library::now(&chosen.system)?,
+            system: library::now(&chosen.system_asset)?,
             origin_body: chosen.origin_body.clone(),
             owner: object,
             component,

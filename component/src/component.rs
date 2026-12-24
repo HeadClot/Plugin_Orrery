@@ -24,8 +24,11 @@ pub struct StarSystemComponent {
     pub enabled: bool,
     /// The solar system to show, made in the Star System editor. Saving that
     /// file updates every level that shows it.
+    // The name has to end in `_asset`: that is how packaging knows that the
+    // value is a file the game needs.
     #[property(category = "Star System")]
-    pub system: StarSystemPath,
+    #[serde(alias = "system")]
+    pub system_asset: StarSystemPath,
     /// The name or id of the body that sits at this object, with everything
     /// else placed around it. Choose the one the player is at: things near the
     /// middle of the world are the most exact. Empty: the middle of the system.
@@ -46,7 +49,7 @@ impl Default for StarSystemComponent {
     fn default() -> Self {
         Self {
             enabled: true,
-            system: StarSystemPath::default(),
+            system_asset: StarSystemPath::default(),
             origin_body: String::new(),
             star_light: true,
             light_strength: 2.0,

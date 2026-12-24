@@ -46,7 +46,7 @@ It does not simulate gravity between bodies (orbits are fixed paths), sculpt pla
 | Saving, a recovery copy after a crash, a warning when another program changed the file | New: tried by hand, its tests have not been run |
 | Inspector, list of bodies, your own presets, panels you can arrange | New: tried by hand, its tests have not been run |
 | Warnings with one-click fixes, random systems | Planned |
-| A star system in a level: spheres, starlight, linked levels and classes, questions from Rust and Blueprints | New: tried by hand, but not yet from Rust game code; its tests have not been run. Bodies stay where they are at time zero |
+| A star system in a level: spheres, starlight, linked levels and classes, questions from Rust and Blueprints | New: tried by hand, its tests have not been run. Bodies stay where they are at time zero |
 
 ## Install
 
@@ -143,6 +143,8 @@ The plugin is on by default. To turn it off for one project, add this to that pr
 4. A body whose *Level or object* names a `.level` file or a class gets that instead of its sphere.
    For now, link a level to one body only: the engine cannot show the same level twice. A class can be used on many.
 5. Saving the system updates the levels that show it.
+6. A packaged game gets the `.starsystem` file and the classes by itself. A level that a body links to has to be listed
+   in the project's `Pulsar/project.json`, under `levels`.
 
 Game code asks through the object the star system is on. In Rust, `days` after time zero:
 
