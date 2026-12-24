@@ -1,5 +1,5 @@
 // Everything the map draws is one instance of this: a line, a letter, a ball, a
-// star, a glow, a ring or a diamond. Edges are smooth, so nothing needs more
+// star, a glow, a ring, a diamond, a square or an oval. Edges are smooth, so nothing needs more
 // than one sample a pixel. `apply_contrast_and_gamma_correction` is the UI's
 // own, added to the end of this file, so letters look like those elsewhere.
 
@@ -20,6 +20,8 @@ const STAR: u32 = 3u;
 const GLOW: u32 = 4u;
 const RING: u32 = 5u;
 const DIAMOND: u32 = 6u;
+const SQUARE: u32 = 7u;
+const OVAL: u32 = 8u;
 
 // How far a star's glow reaches, in star radii.
 const GLOW_REACH: f32 = 3.4;
@@ -28,7 +30,7 @@ const NIGHT: vec3<f32> = vec3<f32>(0.039, 0.051, 0.078);
 
 struct Instance {
     // Line: both ends. Letter: left, top, width, height. The rest: the middle,
-    // then the radius.
+    // then the radius, and for an oval its height over its width.
     @location(0) place: vec4<f32>,
     @location(1) color: vec4<f32>,
     // Kind; line and ring: width. Letter: where it is in `letters`. Ball: the
@@ -153,6 +155,14 @@ fn fs_main(in: Varying) -> @location(0) vec4<f32> {
     if kind == RING {
         let off = abs(length(local) - radius) - in.extra.y * 0.5;
         return vec4<f32>(in.color.rgb, in.color.a * cover(off));
+    }
+    if kind == SQUARE {
+        let off = max(abs(local.x), abs(local.y)) - radius;
+        return vec4<f32>(in.color.rgb, in.color.a * cover(off));
+    }
+    if kind == OVAL {
+        let round = vec2<f32>(local.x, local.y / max(in.place.w, 0.01));
+        return vec4<f32>(in.color.rgb, in.color.a * cover(length(round) - radius));
     }
     let off = (abs(local.x) + abs(local.y) - radius) * 0.7071;
     return vec4<f32>(in.color.rgb, in.color.a * cover(off));

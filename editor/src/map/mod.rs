@@ -4,22 +4,27 @@
 //! - `renderer` and `shader.wgsl`: the one draw.
 //! - `shapes`: a picture as what the shader reads.
 //! - `letters`: the UI's letters in a texture.
+//! - `edit`: changing the system while it is shown.
 //!
 //! The map is only drawn again when something it shows has changed.
 
+mod edit;
 mod letters;
 mod renderer;
 mod shapes;
 
+use edit::Glide;
 use glam::DVec2;
 use gpui::{canvas, div, prelude::*, Bounds, Pixels, Point, Window};
 use letters::Letters;
-use orrery_core::{BodyId, System};
+use orrery_core::{Body, BodyId, System};
+use orrery_design::grab::{Handle, HandleSpot};
 use orrery_design::picture::Spot;
 use orrery_design::{pick, picture, Camera, Chart, Highlight, Hit, Motion, View};
 use renderer::Renderer;
 use shapes::Instance;
 use std::cell::RefCell;
+use std::collections::BTreeSet;
 use std::rc::Rc;
 use std::time::Instant;
 
@@ -33,8 +38,45 @@ struct Drawn {
     camera: Camera,
     size: DVec2,
     scale: f32,
-    selected: Option<BodyId>,
-    hovered: Option<BodyId>,
+    /// Counts the changes to the system and to where its bodies are.
+    revision: u64,
+    marks: Marks,
+}
+
+/// What is drawn brighter or on top.
+#[derive(Clone, Default, PartialEq)]
+pub struct Marks {
+    pub selected: BTreeSet<BodyId>,
+    /// What the pointer is on.
+    pub hovered: Option<Hit>,
+    /// The handle that is held.
+    pub held: Option<Handle>,
+    /// Bodies that are not there yet.
+    pub ghosts: Vec<Body>,
+    /// The body that would become the parent, and whether it may.
+    pub zone: Option<(BodyId, bool)>,
+}
+
+impl Marks {
+    /// The selected body, when there is exactly one.
+    pub fn only_selected(&self) -> Option<&BodyId> {
+        self.selected.first().filter(|_| self.selected.len() == 1)
+    }
+
+    fn highlight(&self) -> Highlight<'_> {
+        let (hovered, over) = match &self.hovered {
+            Some(Hit::Handle(_, handle)) => (None, Some(*handle)),
+            Some(hit) => (Some(hit.id()), None),
+            None => (None, None),
+        };
+        Highlight {
+            selected: &self.selected,
+            hovered,
+            handle: self.held.or(over),
+            ghosts: &self.ghosts,
+            zone: self.zone.as_ref().map(|(id, may)| (id, *may)),
+        }
+    }
 }
 
 pub struct Map {
@@ -42,12 +84,15 @@ pub struct Map {
     chart: Chart,
     /// Nothing until the map's size is known, and for an empty system.
     motion: Option<Motion>,
-    pub selected: Option<BodyId>,
-    pub hovered: Option<BodyId>,
+    pub marks: Marks,
+    revision: u64,
+    /// The way from the old distances to the new ones after an edit.
+    glide: Option<Glide>,
     /// Off: the camera jumps instead of flying.
     pub smooth: bool,
     /// Where the bodies were last drawn.
     spots: Vec<Spot>,
+    handles: Vec<HandleSpot>,
     bounds: Bounds<Pixels>,
     renderer: Option<Renderer>,
     letters: Letters,
@@ -62,10 +107,12 @@ impl Map {
             chart: Chart::new(&system, 0.0),
             system,
             motion: None,
-            selected: None,
-            hovered: None,
+            marks: Marks::default(),
+            revision: 0,
+            glide: None,
             smooth: true,
             spots: Vec::new(),
+            handles: Vec::new(),
             bounds: Bounds::default(),
             renderer: None,
             letters: Letters::default(),
@@ -73,6 +120,15 @@ impl Map {
             drawn: None,
             last_frame: None,
         }
+    }
+
+    pub fn chart(&self) -> &Chart {
+        &self.chart
+    }
+
+    /// Whether a place in the window is on the map.
+    pub fn holds(&self, at: Point<Pixels>) -> bool {
+        self.bounds.contains(&at)
     }
 
     pub fn system(&self) -> &System {
@@ -104,11 +160,16 @@ impl Map {
         }
     }
 
+    /// The frame on the screen, for turning pixels into places.
+    pub fn view(&self) -> Option<View<'_>> {
+        let camera = self.motion.as_ref()?.camera();
+        Some(View::new(&self.system, &self.chart, camera, self.size()))
+    }
+
     /// What is under a pixel of the map.
     pub fn pick(&self, at: DVec2) -> Option<Hit> {
-        let camera = self.motion.as_ref()?.camera();
-        let view = View::new(&self.system, &self.chart, camera, self.size());
-        pick(&view, &self.spots, at)
+        let drawn = (self.spots.as_slice(), self.handles.as_slice());
+        pick(&self.view()?, drawn, &self.marks.selected, at)
     }
 
     /// The surface to show, made anew when the graphics card was lost.
@@ -135,14 +196,19 @@ impl Map {
         let Some(motion) = &mut self.motion else {
             return self.draw_empty(window);
         };
-        let flying = motion.advance(step.min(LONGEST_STEP));
+        let step = step.min(LONGEST_STEP);
+        let flying = motion.advance(step);
+        let flying = self.glide_on(step) || flying;
+        let Some(motion) = &self.motion else {
+            return true;
+        };
         self.last_frame = flying.then_some(now);
         let next = Drawn {
             camera: motion.camera().clone(),
             size: size_of(bounds),
             scale: window.scale_factor(),
-            selected: self.selected.clone(),
-            hovered: self.hovered.clone(),
+            revision: self.revision,
+            marks: self.marks.clone(),
         };
         if self.drawn.as_ref() == Some(&next) {
             return !flying;
@@ -167,13 +233,9 @@ impl Map {
         profiling::profile_scope!("Orrery::Map");
         self.letters.prepare(window);
         let view = View::new(&self.system, &self.chart, &next.camera, next.size);
-        let highlight = Highlight {
-            selected: next.selected.as_ref(),
-            hovered: next.hovered.as_ref(),
-        };
         let letters = &mut self.letters;
         let mut width = |text: &str| f64::from(letters.width(window, text));
-        let picture = picture(&view, highlight, &mut width);
+        let picture = picture(&view, next.marks.highlight(), &mut width);
         // A full letter texture starts over with only what this frame needs.
         for _ in 0..2 {
             self.shapes.clear();
@@ -189,12 +251,15 @@ impl Map {
             self.letters.forget();
         }
         self.spots = picture.spots;
+        self.handles = picture.handles;
         self.submit(next.size, next.scale)
     }
 
     /// An empty sky, for a system without bodies.
     fn draw_empty(&mut self, window: &Window) -> bool {
         self.shapes.clear();
+        self.spots.clear();
+        self.handles.clear();
         self.submit(self.size(), window.scale_factor())
     }
 

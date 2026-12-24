@@ -1,20 +1,24 @@
-//! The tab that shows one solar system: a row of buttons above the map.
+//! The tab that shows one solar system: buttons above, presets beside the map.
 
+use crate::cards::Card;
+use crate::editing::{new_random, Message};
 use crate::map::{self, Map};
-use crate::pointer::{Command, Drag};
+use crate::menus::OpenMenu;
+use crate::palette::palette;
+use crate::pointer::{Held, Tip};
+use crate::speak::Step;
 use editor_task_queue::{TaskDescription, TaskDuration};
 use glam::DVec2;
 use gpui::*;
-use orrery_core::{BodyId, FileNote, Loaded, System};
-use orrery_design::chart::Reach;
-use orrery_design::words;
+use orrery_core::{BodyId, FileNote, Loaded, Random, System};
+use orrery_design::edits::parent::Keep;
+use plugin_editor_api::{DocumentId, Redo, SharedHistory, Undo, UndoService};
 use rust_i18n::t;
 use std::cell::RefCell;
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
-use ui::button::{Button, ButtonVariants as _};
 use ui::dock::{Panel, PanelEvent};
-use ui::{h_flex, v_flex, ActiveTheme as _, IconName, Selectable as _, Sizable as _, UiAppearance};
+use ui::{h_flex, v_flex, ActiveTheme as _, IconName, UiAppearance};
 use ui_common::in_task::InTask as _;
 
 /// What a tab shows.
@@ -34,10 +38,21 @@ enum Content {
 pub struct StarSystemEditor {
     path: PathBuf,
     content: Content,
-    /// The mouse button that is held down on the map, and what it does.
-    pub(crate) drag: Option<Drag>,
-    /// Where the pointer is on the map, while it is over a body or an orbit.
-    pub(crate) pointer: Option<Point<Pixels>>,
+    /// The steps that can be undone. The editor's Edit menu sees them too.
+    pub(crate) history: SharedHistory<Step>,
+    pub(crate) random: Random,
+    /// What a mouse button that is down does.
+    pub(crate) held: Option<Held>,
+    /// Where the pointer last was during a drag.
+    pub(crate) last_place: Point<Pixels>,
+    pub(crate) tip: Option<Tip>,
+    pub(crate) card: Option<Card>,
+    pub(crate) menu: Option<(OpenMenu, Subscription)>,
+    pub(crate) message: Option<Message>,
+    /// Whether dragged values snap. A held key turns it off for a moment.
+    pub(crate) snap: bool,
+    /// The last answer to what a body keeps with a new parent.
+    pub(crate) keep: Keep,
     /// Reads the file. Dropping it with the tab forgets the result.
     _reading: Task<()>,
     pub(crate) focus: FocusHandle,
@@ -65,7 +80,9 @@ fn note_text(system: &System, note: &FileNote) -> String {
 }
 
 impl StarSystemEditor {
-    pub fn new(path: PathBuf, cx: &mut Context<Self>) -> Self {
+    pub fn new(path: PathBuf, undo: &UndoService, cx: &mut Context<Self>) -> Self {
+        let history = SharedHistory::<Step>::default();
+        undo.adopt(&DocumentId::for_path(&path), &history);
         let file = path.clone();
         let reading = cx.in_task(
             TaskDescription::new("Read star system", "orrery", TaskDuration::Short),
@@ -83,8 +100,16 @@ impl StarSystemEditor {
         );
         Self {
             content: Content::Opening,
-            drag: None,
-            pointer: None,
+            history,
+            random: new_random(),
+            held: None,
+            last_place: Point::default(),
+            tip: None,
+            card: None,
+            menu: None,
+            message: None,
+            snap: true,
+            keep: Keep::default(),
             _reading: reading,
             path,
             focus: cx.focus_handle(),
@@ -112,68 +137,6 @@ impl StarSystemEditor {
             )
     }
 
-    /// The buttons that choose how the map is seen.
-    fn toolbar(&self, map: &RefCell<Map>, cx: &mut Context<Self>) -> impl IntoElement {
-        let map = map.borrow();
-        let goal = map.goal();
-        let spread = goal.is_none_or(|camera| camera.spread > 0.5);
-        let tilted = goal.is_some_and(|camera| camera.tilt > 0.05);
-        let button = |id: &'static str, label: String, tip: String, on: bool, does: Command| {
-            Button::new(id)
-                .label(label)
-                .tooltip(tip)
-                .small()
-                .ghost()
-                .selected(on)
-                .on_click(cx.listener(move |this, _, _, cx| this.run(does, cx)))
-        };
-        let gap = || div().w_px().h_4().mx_1().bg(cx.theme().border);
-        h_flex()
-            .flex_none()
-            .px_2()
-            .py_1()
-            .gap_1()
-            .border_b_1()
-            .border_color(cx.theme().border)
-            .child(button(
-                "orrery-true-scale",
-                t!("Orrery.View.TrueScale").to_string(),
-                t!("Orrery.View.TrueScaleTip").to_string(),
-                !spread,
-                Command::Spread(false),
-            ))
-            .child(button(
-                "orrery-spread-out",
-                t!("Orrery.View.SpreadOut").to_string(),
-                t!("Orrery.View.SpreadOutTip").to_string(),
-                spread,
-                Command::Spread(true),
-            ))
-            .child(gap())
-            .child(button(
-                "orrery-top",
-                t!("Orrery.View.Top").to_string(),
-                t!("Orrery.View.TopTip").to_string(),
-                !tilted,
-                Command::Tilt(false),
-            ))
-            .child(button(
-                "orrery-tilted",
-                t!("Orrery.View.Tilted").to_string(),
-                t!("Orrery.View.TiltedTip").to_string(),
-                tilted,
-                Command::Tilt(true),
-            ))
-            .child(gap())
-            .child(button(
-                "orrery-fit-all",
-                t!("Orrery.View.FitAll").to_string(),
-                t!("Orrery.View.FitAllTip").to_string(),
-                false,
-                Command::FitAll,
-            ))
-    }
-
     /// The map with what is written on top of it.
     fn map_area(
         &self,
@@ -192,43 +155,34 @@ impl StarSystemEditor {
             };
             (note.to_string(), map.system().bodies.len())
         };
-        let hint = if count == 0 {
-            t!("Orrery.Map.Empty")
-        } else {
-            t!("Orrery.Map.Hint")
+        let hint = match (&self.message, count) {
+            (Some(message), _) => message.text.clone(),
+            (None, 0) => t!("Orrery.Map.Empty").to_string(),
+            (None, 1) => t!("Orrery.Map.FirstHint").to_string(),
+            (None, _) => t!("Orrery.Map.Hint").to_string(),
         };
         let words = || div().absolute().left_3().text_xs().text_color(faint);
         self.with_pointer(div().id("orrery-map"), cx)
             .relative()
             .flex_1()
-            .min_h_0()
+            .min_w_0()
+            .h_full()
             .overflow_hidden()
             .child(map::element(map, window))
             .child(words().top_2().child(scale_note))
-            .child(words().bottom_2().child(hint.to_string()))
+            .child(words().bottom_2().child(hint))
+            .children(self.card(cx))
             .children(self.tip(&map.borrow()))
     }
 
-    /// What the pointer is on: its name, how far out it is and how long it takes.
+    /// The text beside the pointer.
     fn tip(&self, map: &Map) -> Option<impl IntoElement> {
-        const ROOM: DVec2 = DVec2::new(180.0, 74.0);
-        let at = map.local(self.pointer?);
-        let body = map.system().body(map.hovered.as_ref()?)?;
-        let mut lines = vec![body.name.clone()];
-        let reach = Reach::of(body);
-        if body.field.is_some() {
-            let (from, to) = (
-                words::distance(reach.inner_km),
-                words::distance(reach.outer_km),
-            );
-            lines.push(t!("Orrery.Map.Reach", from = from, to = to).to_string());
-        } else if body.parent.is_some() {
-            lines.push(words::distance(reach.average_km));
-            lines.extend(words::days(map.system().orbit_time_days(body)));
-        }
+        let tip = self.tip.as_ref()?;
+        let count = tip.lines.len() + usize::from(tip.snapped.is_some());
+        let room = DVec2::new(290.0, 14.0 + 17.0 * count as f64);
         // Beside the pointer, and never past the edge of the map.
-        let at = (at + DVec2::splat(18.0))
-            .min(map.size() - ROOM)
+        let at = (map.local(tip.at) + DVec2::splat(18.0))
+            .min(map.size() - room)
             .max(DVec2::ZERO);
         Some(
             v_flex()
@@ -243,7 +197,11 @@ impl StarSystemEditor {
                 .border_color(rgb(0x3f3f46))
                 .bg(rgba(0x18181bf2))
                 .text_color(rgb(0xd4d8e0))
-                .children(lines.into_iter().map(|line| div().child(line))),
+                .children(tip.lines.iter().map(|line| div().child(line.clone())))
+                .children(tip.snapped.iter().map(|why| {
+                    let line = div().text_color(rgb(0x60a5fa));
+                    line.child(why.clone())
+                })),
         )
     }
 }
@@ -286,9 +244,11 @@ impl Render for StarSystemEditor {
         let tab = v_flex()
             .size_full()
             .track_focus(&self.focus)
-            .on_key_down(cx.listener(|this, event: &KeyDownEvent, _, cx| {
-                this.key_down(event, cx);
+            .on_key_down(cx.listener(|this, event: &KeyDownEvent, window, cx| {
+                this.key_down(event, window, cx);
             }))
+            .on_action(cx.listener(|this, _: &Undo, _, cx| this.undo(true, cx)))
+            .on_action(cx.listener(|this, _: &Redo, _, cx| this.undo(false, cx)))
             .bg(cx.theme().background);
         match &self.content {
             Content::Opening => {
@@ -305,9 +265,19 @@ impl Render for StarSystemEditor {
                     let line = div().px_3().py_1().text_xs().text_color(warning);
                     line.child(note.clone())
                 });
-                tab.child(self.toolbar(map, cx))
+                let map = self.map_area(map, window, cx);
+                self.with_drags(tab, cx)
+                    .child(self.toolbar(cx))
                     .children(notes)
-                    .child(self.map_area(map, window, cx))
+                    .child(
+                        h_flex()
+                            .flex_1()
+                            .min_h_0()
+                            .items_stretch()
+                            .child(palette(cx))
+                            .child(map),
+                    )
+                    .children(self.shown_menu())
             }
         }
     }

@@ -21,6 +21,8 @@ const STAR: f32 = 3.0;
 const GLOW: f32 = 4.0;
 const RING: f32 = 5.0;
 const DIAMOND: f32 = 6.0;
+const SQUARE: f32 = 7.0;
+const OVAL: f32 = 8.0;
 
 /// Drawn round names, so that they can be read on top of lines.
 const OUTLINE: [f32; 4] = [0.02, 0.027, 0.047, 0.8];
@@ -61,6 +63,17 @@ pub fn instance(shape: &Shape, scale: f32) -> Instance {
         Shape::Diamond { at, radius, color } => {
             (round(at, radius), color, [DIAMOND, 0.0, 0.0, 0.0])
         }
+        Shape::Square { at, radius, color } => (round(at, radius), color, [SQUARE, 0.0, 0.0, 0.0]),
+        Shape::Oval {
+            at,
+            radius,
+            squash,
+            color,
+        } => (
+            [px(at.x), px(at.y), px(radius), squash as f32],
+            color,
+            [OVAL, 0.0, 0.0, 0.0],
+        ),
     };
     Instance {
         place,

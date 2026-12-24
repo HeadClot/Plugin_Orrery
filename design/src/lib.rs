@@ -1,5 +1,5 @@
-//! The rules of editing a solar system, with no engine and no UI. So far the
-//! map; edits, presets, checks and the generator come later.
+//! The rules of editing a solar system, with no engine and no UI. The map,
+//! edits and presets; checks and the generator come later.
 //!
 //! What is drawn and what is clicked come from the same numbers:
 //!
@@ -9,6 +9,11 @@
 //! - [`cut`]: smooth lines cut into straight pieces, only as fine as needed.
 //! - [`picture`]: everything the map shows, as plain shapes and names.
 //! - [`pick`]: what is under the pointer.
+//! - [`shape`]: the plain shapes and names of that picture.
+//! - [`overlay`]: what is drawn on top while editing: handles, previews, zones.
+//! - [`grab`]: handles, snapping, dragging and dropping.
+//! - [`edits`]: every change to a system, and undoing it.
+//! - [`presets`]: ready-made bodies.
 //! - [`words`]: distances and times as people read them.
 //!
 //! Map axes: X is where angles start, Y is a quarter turn further along seen
@@ -17,8 +22,13 @@
 pub mod camera;
 pub mod chart;
 pub mod cut;
+pub mod edits;
+pub mod grab;
+pub mod overlay;
 pub mod pick;
 pub mod picture;
+pub mod presets;
+pub mod shape;
 pub mod view;
 pub mod words;
 

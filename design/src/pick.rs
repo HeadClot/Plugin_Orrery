@@ -1,15 +1,22 @@
 //! What is under the pointer.
 
 use crate::chart::{field_directions, orbit_directions, Reach};
+use crate::grab::{Handle, HandleSpot};
 use crate::picture::Spot;
 use crate::View;
 use glam::DVec2;
 use orrery_core::{Body, BodyId, OrbitMode};
+use std::collections::BTreeSet;
 
 /// How near the pointer must be to an orbit line, in pixels.
 const LINE_PX: f64 = 7.0;
 /// Smaller orbits cannot be picked by their line: it is too close to the body.
 const SMALLEST_LINE_PX: f64 = 14.0;
+
+/// How near the pointer must be to a handle: a square of more than 24 pixels.
+const HANDLE_PX: f64 = 13.0;
+/// This near to a selected body's middle, it wins from everything over it.
+const SELECTED_PX: f64 = 8.0;
 
 /// What the pointer is on.
 #[derive(Clone, Debug, PartialEq)]
@@ -17,19 +24,36 @@ pub enum Hit {
     Body(BodyId),
     Orbit(BodyId),
     Field(BodyId),
+    /// A handle of this body.
+    Handle(BodyId, Handle),
 }
 
 impl Hit {
     pub fn id(&self) -> &BodyId {
         match self {
-            Self::Body(id) | Self::Orbit(id) | Self::Field(id) => id,
+            Self::Body(id) | Self::Orbit(id) | Self::Field(id) | Self::Handle(id, _) => id,
         }
     }
 }
 
-/// What is under a pixel: a body first, then the nearest orbit line, then a
-/// field. `spots` are those of the picture on the screen.
-pub fn pick(view: &View, spots: &[Spot], at: DVec2) -> Option<Hit> {
+/// What is under a pixel: a handle first, then a body, then the nearest orbit
+/// line, then a field. Where a selected one overlaps others, it wins. `spots` and
+/// `handles` are those of the picture on the screen.
+pub fn pick(
+    view: &View,
+    (spots, handles): (&[Spot], &[HandleSpot]),
+    selected: &BTreeSet<BodyId>,
+    at: DVec2,
+) -> Option<Hit> {
+    let held = |spot: &&Spot| selected.contains(&spot.id) && spot.at.distance(at) <= SELECTED_PX;
+    if let Some(spot) = spots.iter().find(held) {
+        return Some(Hit::Body(spot.id.clone()));
+    }
+    let near = handles.iter().map(|spot| (spot.at.distance(at), spot));
+    let near = near.filter(|(off, _)| *off <= HANDLE_PX);
+    if let Some((_, spot)) = near.min_by(|a, b| a.0.total_cmp(&b.0)) {
+        return Some(Hit::Handle(spot.id.clone(), spot.handle));
+    }
     let under = |spot: &&Spot| spot.at.distance(at) <= spot.radius;
     // What was drawn last is on top.
     if let Some(spot) = spots.iter().rev().find(under) {
@@ -50,7 +74,12 @@ pub fn pick(view: &View, spots: &[Spot], at: DVec2) -> Option<Hit> {
             }
         } else if let Some(off) = off_orbit(view, body, at) {
             if off < nearest {
-                nearest = off;
+                // The line of a selected body wins from any other.
+                nearest = if selected.contains(&body.id) {
+                    0.0
+                } else {
+                    off
+                };
                 hit = Some(Hit::Orbit(body.id.clone()));
             }
         }

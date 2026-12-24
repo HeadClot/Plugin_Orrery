@@ -3,16 +3,17 @@
 
 use crate::chart::{field_directions, orbit_directions, Reach};
 use crate::cut::cut;
+use crate::grab::{Handle, HandleSpot};
+pub use crate::shape::{Color, Name, Shape, Spot};
+use crate::shape::{Dashes, Stroke};
 use crate::{words, View};
 use glam::{DVec2, DVec3};
 use orrery_core::constants::AU_KM;
-use orrery_core::{Body, BodyId, Kind, OrbitMode};
+use orrery_core::{Body, BodyId, Kind, Orbit, OrbitMode};
+use std::collections::BTreeSet;
 use std::f64::consts::TAU;
 
-/// Red, green, blue and how solid, from 0 to 1, as screens show them.
-pub type Color = [f32; 4];
-
-const SELECTED: Color = [0.376, 0.647, 0.98, 1.0];
+pub(crate) const SELECTED: Color = [0.376, 0.647, 0.98, 1.0];
 const HOVERED: Color = [1.0, 1.0, 1.0, 0.67];
 const RING: Color = [1.0, 1.0, 1.0, 0.06];
 const RING_NAME: Color = [0.486, 0.522, 0.58, 1.0];
@@ -32,81 +33,31 @@ const BIGGEST_DISC_PX: f64 = 1e6;
 /// The height names are placed by.
 pub const NAME_HEIGHT: f64 = 14.0;
 
-#[derive(Clone, Copy, Debug, PartialEq)]
-pub enum Shape {
-    Line {
-        from: DVec2,
-        to: DVec2,
-        width: f64,
-        color: Color,
-    },
-    /// A ball lit from the direction `light` points to. Zero lights all of it.
-    Ball {
-        at: DVec2,
-        radius: f64,
-        color: Color,
-        light: DVec2,
-    },
-    /// A star: white in the middle, with a glow round it.
-    Star {
-        at: DVec2,
-        radius: f64,
-        color: Color,
-    },
-    /// Soft light without an edge.
-    Glow {
-        at: DVec2,
-        radius: f64,
-        color: Color,
-    },
-    /// The line of a circle that lies flat on the screen.
-    Ring {
-        at: DVec2,
-        radius: f64,
-        width: f64,
-        color: Color,
-    },
-    Diamond {
-        at: DVec2,
-        radius: f64,
-        color: Color,
-    },
-}
-
-/// Text with its left edge and middle height at `at`.
-#[derive(Clone, Debug, PartialEq)]
-pub struct Name {
-    pub at: DVec2,
-    pub text: String,
-    pub color: Color,
-}
-
-/// A place that can be clicked.
-#[derive(Clone, Debug, PartialEq)]
-pub struct Spot {
-    pub id: BodyId,
-    pub at: DVec2,
-    pub radius: f64,
-}
-
 /// One frame of the map, back to front.
 #[derive(Clone, Debug, Default)]
 pub struct Picture {
     pub shapes: Vec<Shape>,
     pub names: Vec<Name>,
     pub spots: Vec<Spot>,
+    pub handles: Vec<HandleSpot>,
 }
 
-/// The bodies drawn brighter.
-#[derive(Clone, Copy, Debug, Default)]
+/// What is drawn brighter or on top, besides the system itself.
+#[derive(Clone, Copy, Debug)]
 pub struct Highlight<'a> {
-    pub selected: Option<&'a BodyId>,
+    pub selected: &'a BTreeSet<BodyId>,
     pub hovered: Option<&'a BodyId>,
+    /// The handle the pointer is on, or holds.
+    pub handle: Option<Handle>,
+    /// Bodies that are not there yet, such as a preset on its way in.
+    pub ghosts: &'a [Body],
+    /// The body that would become the parent, and whether it may.
+    pub zone: Option<(&'a BodyId, bool)>,
 }
 
 impl Highlight<'_> {
     fn is_selected(&self, body: &Body) -> bool {
-        self.selected == Some(&body.id)
+        self.selected.contains(&body.id)
     }
 
     fn is_hovered(&self, body: &Body) -> bool {
@@ -130,6 +81,12 @@ pub fn picture(
             picture.add_orbit(view, body, highlight);
         }
     }
+    if let Some((id, allowed)) = highlight.zone {
+        picture.add_zone(view, id, allowed);
+    }
+    for ghost in highlight.ghosts {
+        picture.add_ghost(view, ghost);
+    }
     // Big ones first, so that small ones stay visible.
     let mut bodies: Vec<&Body> = shown().filter(|body| body.field.is_none()).collect();
     bodies.sort_by_key(|body| rank(&body.kind));
@@ -141,6 +98,7 @@ pub fn picture(
             named.push((rank, body, at, radius));
         }
     }
+    picture.add_handles(view, highlight);
     named.sort_by_key(|(rank, ..)| *rank);
     let mut taken = Vec::new();
     for (rank, body, at, radius) in named {
@@ -178,7 +136,7 @@ fn rank(kind: &Kind) -> u8 {
 }
 
 /// How big a body is drawn when its true size would be smaller.
-fn marker_px(body: &Body) -> f64 {
+pub(crate) fn marker_px(body: &Body) -> f64 {
     match body.kind {
         Kind::Star => 11.0,
         Kind::Moon | Kind::Barycentre => 4.0,
@@ -208,7 +166,7 @@ pub fn body_color(body: &Body) -> [f32; 3] {
         })
 }
 
-fn solid([r, g, b]: [f32; 3], alpha: f32) -> Color {
+pub(crate) fn solid([r, g, b]: [f32; 3], alpha: f32) -> Color {
     [r, g, b, alpha]
 }
 
@@ -231,37 +189,39 @@ fn orbit_stops(roundness: f64) -> Vec<f64> {
 
 impl Picture {
     /// A smooth closed line of map places.
-    fn add_line(
-        &mut self,
-        view: &View,
-        stops: &[f64],
-        at: impl Fn(f64) -> DVec3,
-        width: f64,
-        color: Color,
-    ) {
+    fn add_line(&mut self, view: &View, stops: &[f64], at: impl Fn(f64) -> DVec3, stroke: Stroke) {
+        let Stroke { width, color, .. } = stroke;
         let shapes = &mut self.shapes;
+        let mut emit = |from, to| {
+            shapes.push(Shape::Line {
+                from,
+                to,
+                width,
+                color,
+            });
+        };
+        let mut dashes = Dashes::default();
         cut(
             stops,
             view.size,
             &|t| view.screen(at(t)),
             &mut |from, to| {
-                shapes.push(Shape::Line {
-                    from,
-                    to,
-                    width,
-                    color,
-                });
+                if stroke.dashed {
+                    dashes.add(from, to, &mut emit);
+                } else {
+                    emit(from, to);
+                }
             },
         );
     }
 
-    fn add_circle(
+    pub(crate) fn add_circle(
         &mut self,
         view: &View,
         around: Option<&BodyId>,
         km: f64,
         (across, along): (DVec3, DVec3),
-        (width, color): (f64, Color),
+        stroke: Stroke,
     ) {
         let middle = view.place(around);
         let shown = view.chart.shown_km(around, km, view.camera.spread);
@@ -269,7 +229,7 @@ impl Picture {
             let (sin, cos) = angle.sin_cos();
             middle + (across * cos + along * sin) * shown
         };
-        self.add_line(view, &orbit_stops(0.0), at, width, color);
+        self.add_line(view, &orbit_stops(0.0), at, stroke);
     }
 
     /// Circles at round distances from the middle, chosen for the zoom.
@@ -294,7 +254,8 @@ impl Picture {
                     continue;
                 }
                 last = pixels;
-                self.add_circle(view, Some(root), km, (DVec3::X, DVec3::Y), (1.0, RING));
+                let ring = Stroke::solid(1.0, RING);
+                self.add_circle(view, Some(root), km, (DVec3::X, DVec3::Y), ring);
                 let shown = view.chart.shown_km(Some(root), km, view.camera.spread);
                 let at = view.screen(view.place(Some(root)) + turned * shown);
                 if view.is_on_map(at, 0.0) {
@@ -325,6 +286,21 @@ impl Picture {
         } else {
             solid(body_color(body), 0.44)
         };
+        let thick = if selected { 2.0 } else { 1.1 };
+        self.add_orbit_line(view, parent, orbit, Stroke::solid(thick, color));
+        if selected && orbit.tilt_deg > 0.05 {
+            self.add_crossing(view, parent, orbit);
+        }
+    }
+
+    /// The path of a body round `parent`.
+    pub(crate) fn add_orbit_line(
+        &mut self,
+        view: &View,
+        parent: &BodyId,
+        orbit: &Orbit,
+        stroke: Stroke,
+    ) {
         let middle = view.place(Some(parent));
         let (towards, along) = orbit_directions(orbit);
         let (length, roundness) = (orbit.average_distance_km, orbit.roundness);
@@ -334,8 +310,7 @@ impl Picture {
             let place = towards * (length * (cos - roundness)) + along * (width * sin);
             middle + view.chart.squeezed(Some(parent), place, view.camera.spread)
         };
-        let thick = if selected { 2.0 } else { 1.1 };
-        self.add_line(view, &orbit_stops(roundness), at, thick, color);
+        self.add_line(view, &orbit_stops(roundness), at, stroke);
     }
 
     fn add_field(&mut self, view: &View, body: &Body, highlight: Highlight) {
@@ -366,9 +341,9 @@ impl Picture {
             });
         }
         let line = if highlight.is_selected(body) {
-            (1.5, SELECTED)
+            Stroke::solid(1.5, SELECTED)
         } else if highlight.is_hovered(body) {
-            (1.5, solid([1.0; 3], 0.33))
+            Stroke::solid(1.5, solid([1.0; 3], 0.33))
         } else {
             return;
         };
@@ -463,7 +438,14 @@ mod tests {
     fn draw(system: &System, chart: &Chart, motion: &Motion) -> Picture {
         let view = View::new(system, chart, motion.camera(), SIZE);
         let mut width = |text: &str| text.len() as f64 * 7.0;
-        picture(&view, Highlight::default(), &mut width)
+        let highlight = Highlight {
+            selected: &BTreeSet::new(),
+            hovered: None,
+            handle: None,
+            ghosts: &[],
+            zone: None,
+        };
+        picture(&view, highlight, &mut width)
     }
 
     #[test]

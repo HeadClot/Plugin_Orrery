@@ -20,6 +20,131 @@ Orrery.View.FitAllTip: "Show the whole system. Key: Home"
 
 Orrery.Map.NotToScale: "Spread out: distances are squeezed, not to scale"
 Orrery.Map.ToScale: True scale
-Orrery.Map.Empty: This system has no bodies yet.
-Orrery.Map.Hint: "Wheel: zoom.  Drag: pan.  Right-drag: tilt.  Double-click: fly to."
+Orrery.Map.Empty: "This system has no bodies yet. Drag a star from Presets onto the map."
+Orrery.Map.Hint: "Drag a body, its orbit or a handle to change it.  Drag empty space: pan.  Wheel: zoom.  Right-drag: tilt.  Right-click: more."
 Orrery.Map.Reach: "%{from} to %{to}"
+Orrery.Map.FirstHint: "Drag a planet from Presets and drop it anywhere around the star."
+Orrery.Map.Locked: Locked
+
+Orrery.File.NotSaved: "Changes cannot be saved yet: this version only lets you try the editing"
+
+Orrery.Tool.UndoTip: "Undo. Keys: Ctrl+Z"
+Orrery.Tool.RedoTip: "Redo. Keys: Ctrl+Y"
+Orrery.Tool.Snap: Snap
+Orrery.Tool.SnapTip: "Snap to round numbers, neighbours and simple orbit time ratios. Hold Alt while dragging to turn it off"
+Orrery.Tool.Fill: Fill
+Orrery.Tool.FillTip: "Add several bodies at once round the selected body"
+
+Orrery.Preset.Heading: Presets
+Orrery.Preset.Drag: drag onto the map
+Orrery.Preset.Tip: "%{about}. Drag onto the map, or double-click to add it round the selected body"
+Orrery.Preset.Hint: "Drop near a planet to make it a moon. Shift: round the star instead. Alt: no snapping. Esc: cancel."
+Orrery.Preset.Around: "%{name}, round %{parent}"
+Orrery.Preset.Middle: "%{name}, in the middle of the system"
+Orrery.Preset.Planets: Planets
+Orrery.Preset.Moons: Moons
+Orrery.Preset.Fields: Belts and rings
+Orrery.Preset.Small: Small bodies and markers
+Orrery.Preset.Stars: Stars
+
+Orrery.Handle.Closest: Closest point
+Orrery.Handle.Farthest: Farthest point
+Orrery.Handle.Direction: Orbit direction
+Orrery.Handle.Tilt: Tilt
+Orrery.Handle.Inner: Inner edge
+Orrery.Handle.Outer: Outer edge
+
+Orrery.Say.Closest: "Closest %{km}"
+Orrery.Say.Farthest: "Farthest %{km}"
+Orrery.Say.Average: "Average distance %{km}"
+Orrery.Say.Roundness: "Roundness %{value}"
+Orrery.Say.OrbitTime: "Orbit time %{time}"
+Orrery.Say.NoOrbitTime: "Orbit time: none, because its parent has no mass"
+Orrery.Say.Travel: "Travel from %{from}: %{time}"
+Orrery.Say.Phase: "Phase %{degrees}°"
+Orrery.Say.Tilt: "Tilt %{degrees}°"
+Orrery.Say.TiltBackwards: "Tilt %{degrees}° (goes round backwards)"
+Orrery.Say.Direction: "Orbit direction %{degrees}°"
+Orrery.Say.Inner: "Inner edge %{km}"
+Orrery.Say.Outer: "Outer edge %{km}"
+Orrery.Say.Locked: "%{name} is locked. Right-click it to unlock it."
+Orrery.Say.TooFar: "%{name} is too far out for %{parent} to hold it. Drag it closer in."
+Orrery.Say.CannotCopy: "The middle of the system and one half of a pair cannot be copied. Select the balance point to copy a pair."
+Orrery.Say.CannotPaste: "There is no copied body to paste."
+Orrery.Say.CannotDelete: "The body everything goes round cannot be deleted."
+Orrery.Say.Hidden: "Hidden. Right-click an empty place to show hidden bodies again."
+
+Orrery.Snap.Snapped: "Snapped: %{why}"
+Orrery.Snap.Round: round number
+Orrery.Snap.Circle: circle
+Orrery.Snap.Distance: "as far as %{name}"
+Orrery.Snap.Ratio: "%{ours}:%{theirs} orbit time with %{name}"
+Orrery.Snap.Every: "every %{degrees}°"
+
+Orrery.Refuse.Itself: "%{name} cannot go round itself"
+Orrery.Refuse.Loop: "%{other} already goes round %{name}"
+Orrery.Refuse.HalfOfPair: "%{name} is half of a pair. Move the balance point instead"
+Orrery.Refuse.Middle: "Everything goes round %{name}, so it cannot move"
+Orrery.Refuse.HoldsNothing: "Nothing can go round %{other}"
+
+Orrery.Menu.FlyTo: Fly to (F)
+Orrery.Menu.Duplicate: Duplicate (Ctrl+D)
+Orrery.Menu.Copy: Copy (Ctrl+C)
+Orrery.Menu.Paste: Paste (Ctrl+V)
+Orrery.Menu.Fill: Fill around it...
+Orrery.Menu.FillMiddle: Fill around the middle...
+Orrery.Menu.Pair: Make pair...
+Orrery.Menu.Parent: Give it a new parent...
+Orrery.Menu.Lock: Lock
+Orrery.Menu.Unlock: Unlock
+Orrery.Menu.Hide: Hide
+Orrery.Menu.ShowHidden: Show hidden bodies
+Orrery.Menu.Delete: Delete (Del)
+Orrery.Menu.DeleteAll: Delete with everything round it (Del)
+Orrery.Menu.DeleteKeep: Delete, keep what goes round it
+
+Orrery.Card.Cancel: Cancel
+Orrery.Card.NotPositive: This must be more than 0.
+
+Orrery.Fill.Heading: "Fill around %{name}"
+Orrery.Fill.Count: "How many: %{count}"
+Orrery.Fill.What: What
+Orrery.Fill.Mix: Mixed
+Orrery.Fill.Spacing: Spacing
+Orrery.Fill.Growing: Growing gaps
+Orrery.Fill.Even: Even gaps
+Orrery.Fill.OrbitTimes: "2:1 orbit times"
+Orrery.Fill.From: From
+Orrery.Fill.To: To
+Orrery.Fill.TooFar: "The outermost is too far out for %{name} to hold it."
+Orrery.Fill.Add: "Add %{count}"
+Orrery.Fill.Nothing: "Nothing here can hold other bodies."
+
+Orrery.Pair.Heading: "Make %{name} part of a pair"
+Orrery.Pair.About: "Both go round a shared balance point. Whatever is far enough out goes round both."
+Orrery.Pair.Partner: Partner
+Orrery.Pair.Gap: Gap
+Orrery.Pair.Make: Make pair
+
+Orrery.Parent.Heading: "A new parent for %{name}"
+Orrery.Parent.HeadingSeveral: "A new parent for %{count} bodies"
+Orrery.Parent.About: "Click the body it should go round. Esc: cancel."
+Orrery.Parent.KeepPlace: Keep its place
+Orrery.Parent.KeepPlaceTip: "It stays where it is now, on a round orbit"
+Orrery.Parent.KeepNumbers: Keep its numbers
+Orrery.Parent.KeepNumbersTip: "Same distance and shape, measured from the new parent"
+
+Orrery.Undo.Several: several bodies
+Orrery.Undo.Add: "Add %{name}"
+Orrery.Undo.Move: "Move %{name}"
+Orrery.Undo.Reshape: "Reshape orbit of %{name}"
+Orrery.Undo.Tilt: "Tilt %{name}"
+Orrery.Undo.Turn: "Turn orbit of %{name}"
+Orrery.Undo.Duplicate: "Duplicate %{name}"
+Orrery.Undo.Paste: "Paste %{name}"
+Orrery.Undo.Delete: "Delete %{name}"
+Orrery.Undo.Reparent: "New parent for %{name}"
+Orrery.Undo.Fill: "Fill around %{name}"
+Orrery.Undo.Pair: "Make pair with %{name}"
+Orrery.Undo.Lock: "Lock or unlock %{name}"
+Orrery.Undo.Hide: "Hide or show %{name}"

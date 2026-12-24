@@ -96,16 +96,42 @@ pub fn hold_distance_km(system: &System, body: &Body) -> Option<f64> {
     Some(Reach::of(body).inner_km * (own / (3.0 * both)).cbrt())
 }
 
+/// The curves of all parents. The map moves from one set to another smoothly
+/// after an edit, instead of jumping.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct Curves(BTreeMap<BodyId, Option<Curve>>);
+
+impl Curves {
+    /// Part of the way, from 0 to 1, from these to `to`.
+    pub fn towards(&self, to: &Self, part: f64) -> Self {
+        let mix = |from: f64, to: f64| (from.ln() + (to.ln() - from.ln()) * part).exp();
+        let mixed = to.0.iter().map(|(id, end)| {
+            let start = self.0.get(id).copied().flatten();
+            let curve = match (start, *end) {
+                (Some(start), Some(end)) => Some(Curve {
+                    start_km: mix(start.start_km, end.start_km),
+                    size_km: mix(start.size_km, end.size_km),
+                }),
+                _ => *end,
+            };
+            (id.clone(), curve)
+        });
+        Self(mixed.collect())
+    }
+}
+
 /// Every place at one moment, in map axes, and the curves that squeeze them.
 /// Make a new one when the system or the time changes.
 #[derive(Clone, Debug)]
 pub struct Chart {
+    /// The moment, in days after time zero.
+    days: f64,
     /// The body everything goes round.
     root: Option<BodyId>,
     /// Where each body is beside its parent, unsqueezed.
     beside: BTreeMap<BodyId, DVec3>,
     children: BTreeMap<BodyId, Vec<BodyId>>,
-    curves: BTreeMap<BodyId, Option<Curve>>,
+    curves: Curves,
     /// Some rocks of each field, beside the field's middle.
     rocks: BTreeMap<BodyId, Vec<DVec3>>,
 }
@@ -131,10 +157,11 @@ impl Chart {
             })
             .collect();
         let mut chart = Self {
+            days,
             root: root(system),
             beside,
             children,
-            curves: BTreeMap::new(),
+            curves: Curves::default(),
             rocks: BTreeMap::new(),
         };
         for body in system.bodies.values() {
@@ -145,6 +172,32 @@ impl Chart {
             }
         }
         chart
+    }
+
+    /// The moment it was made for.
+    pub fn days(&self) -> f64 {
+        self.days
+    }
+
+    /// Takes the new places of bodies that were moved, but not of a new parent.
+    /// The curves stay, so the map holds still under the pointer during a drag.
+    pub fn follow<'a>(&mut self, system: &System, moved: impl IntoIterator<Item = &'a BodyId>) {
+        for body in moved.into_iter().filter_map(|id| system.body(id)) {
+            let place = system.state_beside_parent(body, self.days).position_km;
+            self.beside.insert(body.id.clone(), map_axes(place));
+            if let Some(field) = &body.field {
+                let rocks = rocks(system, body, field, self.days);
+                self.rocks.insert(body.id.clone(), rocks);
+            }
+        }
+    }
+
+    pub fn curves(&self) -> &Curves {
+        &self.curves
+    }
+
+    pub fn set_curves(&mut self, curves: Curves) {
+        self.curves = curves;
     }
 
     pub fn root(&self) -> Option<&BodyId> {
@@ -171,6 +224,39 @@ impl Chart {
             Some(curve) if spread > 0.0 => km + (curve.squeeze(km) - km) * spread,
             _ => km,
         }
+    }
+
+    /// How much longer distances from `parent` are drawn with `curves` than now,
+    /// on average over `at_km`. 1 when nothing there is squeezed.
+    pub fn stretch(&self, curves: &Curves, parent: &BodyId, at_km: &[f64], spread: f64) -> f64 {
+        let next = Self {
+            curves: Curves(
+                curves
+                    .0
+                    .get_key_value(parent)
+                    .map_or_else(BTreeMap::new, |(id, curve)| {
+                        BTreeMap::from([(id.clone(), *curve)])
+                    }),
+            ),
+            days: self.days,
+            root: None,
+            beside: BTreeMap::new(),
+            children: BTreeMap::new(),
+            rocks: BTreeMap::new(),
+        };
+        let parent = Some(parent);
+        let logs = at_km.iter().map(|&km| {
+            let (now, then) = (
+                self.shown_km(parent, km, spread),
+                next.shown_km(parent, km, spread),
+            );
+            (then / now).ln()
+        });
+        let logs: Vec<f64> = logs.filter(|log| log.is_finite()).collect();
+        if logs.is_empty() {
+            return 1.0;
+        }
+        (logs.iter().sum::<f64>() / logs.len() as f64).exp()
     }
 
     /// The other way: the real distance that is drawn `map_km` from `parent`.
@@ -216,12 +302,12 @@ impl Chart {
     }
 
     fn curve(&self, parent: Option<&BodyId>) -> Option<Curve> {
-        *self.curves.get(parent?)?
+        *self.curves.0.get(parent?)?
     }
 
     /// Works out the curve of `body`, and first its parent's: it must fit there.
     fn add_curve(&mut self, system: &System, body: &Body, depth: usize) {
-        if self.curves.contains_key(&body.id) || depth > DEEPEST {
+        if self.curves.0.contains_key(&body.id) || depth > DEEPEST {
             return;
         }
         let parent = body.parent.as_ref().and_then(|parent| system.body(parent));
@@ -259,7 +345,7 @@ impl Chart {
         };
         let usable = |km: f64| km.is_finite() && km > 0.0;
         let curve = Some(curve).filter(|c| usable(c.start_km) && usable(c.size_km));
-        self.curves.insert(body.id.clone(), curve);
+        self.curves.0.insert(body.id.clone(), curve);
     }
 
     fn reaches(&self, system: &System, parent: &BodyId) -> Vec<Reach> {

@@ -67,11 +67,12 @@ impl BuiltinEditorProvider for StarSystemEditorProvider {
     fn create_editor(
         &self,
         file_path: PathBuf,
-        _editor_context: &EditorContext,
+        editor_context: &EditorContext,
         _window: &mut Window,
         cx: &mut App,
     ) -> Result<Arc<dyn PanelView>, PluginError> {
-        let panel = cx.new(|cx| StarSystemEditor::new(file_path, cx));
+        let panel =
+            cx.new(|cx| StarSystemEditor::new(file_path, &editor_context.services.undo, cx));
         Ok(Arc::new(panel))
     }
 }

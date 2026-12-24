@@ -3,6 +3,7 @@
 use crate::chart::{Chart, Reach};
 use crate::View;
 use glam::{DVec2, DVec3};
+use orrery_core::constants::AU_KM;
 use orrery_core::{Body, BodyId, Kind, System};
 
 /// Pixels for a kilometre: the whole of the largest system, and a small rock.
@@ -82,6 +83,9 @@ pub struct Motion {
     /// Off: every flight arrives at once.
     pub smooth: bool,
 }
+
+/// How far out the map reaches round a star like the Sun that has nothing yet.
+const LONE_STAR_AU: f64 = 2.0;
 
 impl Motion {
     /// The whole system, spread out, from above. `None` for an empty system.
@@ -167,10 +171,59 @@ impl Motion {
         });
     }
 
+    /// Follows another body from now on, without moving the picture.
+    pub fn follow(&mut self, system: &System, chart: &Chart, id: &BodyId) {
+        self.stop();
+        let moved = chart.seen_from(system, &self.camera.focus, id, self.camera.spread);
+        self.camera.offset_km += moved;
+        self.camera.focus = id.clone();
+    }
+
+    /// Keeps the picture as it is when distances on the map change. `by` tells how
+    /// much longer they become at a spread.
+    pub fn stretch(&mut self, by: impl Fn(f64) -> f64) {
+        let flight = self.flight.as_mut();
+        let ends = flight.map(|flight| [&mut flight.from, &mut flight.to]);
+        for camera in std::iter::once(&mut self.camera).chain(ends.into_iter().flatten()) {
+            let longer = by(camera.spread);
+            camera.scale = limit_scale(camera.scale / longer);
+            camera.offset_km *= longer;
+        }
+    }
+
+    /// Flies to a body and shows everything up to `km` from it.
+    pub fn show_out_to(
+        &mut self,
+        system: &System,
+        chart: &Chart,
+        id: &BodyId,
+        km: f64,
+        size: DVec2,
+    ) {
+        let goal = self.goal().clone();
+        self.follow(system, chart, id);
+        let far = chart.shown_km(Some(id), km, goal.spread).max(1.0);
+        self.fly(Camera {
+            focus: id.clone(),
+            offset_km: DVec3::ZERO,
+            scale: limit_scale(0.44 * size.min_element().max(1.0) / far),
+            ..goal
+        });
+    }
+
     /// Flies back until the whole system is in view.
     pub fn show_all(&mut self, system: &System, chart: &Chart, size: DVec2) {
-        if let Some(root) = chart.root() {
-            self.fly_to(system, chart, root, size);
+        let Some(root) = chart.root() else {
+            return;
+        };
+        let star = system.body(root).and_then(|body| body.star.as_ref());
+        match star.filter(|_| system.children(Some(root)).is_empty()) {
+            // Room for planets, or the first one would land right beside the star.
+            Some(star) => {
+                let warmth = star.brightness_suns.sqrt().clamp(0.1, 30.0);
+                self.show_out_to(system, chart, root, LONE_STAR_AU * AU_KM * warmth, size);
+            }
+            None => self.fly_to(system, chart, root, size),
         }
     }
 
@@ -274,6 +327,17 @@ mod tests {
     fn named(system: &System, name: &str) -> BodyId {
         let mut bodies = system.bodies.values();
         bodies.find(|body| body.name == name).unwrap().id.clone()
+    }
+
+    #[test]
+    fn a_lone_star_has_room_for_planets() {
+        let (mut system, _) = halcyon();
+        let star = named(&system, "Halcyon");
+        system.bodies.retain(|id, _| *id == star);
+        let chart = Chart::new(&system, 0.0);
+        let motion = Motion::new(&system, &chart, SIZE).unwrap();
+        let shown_au = 0.5 * SIZE.y / motion.camera().scale / AU_KM;
+        assert!((0.5..10.0).contains(&shown_au), "{shown_au}");
     }
 
     #[test]

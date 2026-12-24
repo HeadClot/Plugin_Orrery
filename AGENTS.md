@@ -20,3 +20,7 @@
 - `f64` methods are fine for pixels. Anything that ends up in a file or in the game still needs `libm`.
 - Words such as `from` are reserved in the shader and stop the editor when the map opens. The test in
   `editor/src/map/renderer.rs` finds them.
+- What an edit does is in `design/src/edits/`, and what a drag does in `design/src/grab/`. The tab only calls them. Every
+  edit goes through `StarSystemEditor::edit`, which makes it one step to undo.
+- A step of a drag starts from the body as it was when the drag began. Never add steps up.
+- Presets are data: `design/presets/built_in.json`.

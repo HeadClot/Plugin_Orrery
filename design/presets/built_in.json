@@ -1,0 +1,870 @@
+[
+  {
+    "name": "Rocky",
+    "description": "Bare rock, thin air",
+    "group": "planet",
+    "body": {
+      "kind": "planet",
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 1.0,
+        "roundness": 0.0,
+        "tilt_deg": 0.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 0.0
+      },
+      "radius_km": 5200.0,
+      "mass_kg": 2.9e+24,
+      "spin": {
+        "day_hours": 26.0,
+        "axial_tilt_deg": 10.0
+      },
+      "color": "#b08d74",
+      "surface": {
+        "class": "rocky",
+        "pressure_bar": 0.05,
+        "air": "Carbon dioxide",
+        "reflectivity": 0.25,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    }
+  },
+  {
+    "name": "Barren",
+    "description": "No air, only craters",
+    "group": "planet",
+    "body": {
+      "kind": "planet",
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 1.0,
+        "roundness": 0.0,
+        "tilt_deg": 0.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 0.0
+      },
+      "radius_km": 2600.0,
+      "mass_kg": 4e+23,
+      "spin": {
+        "day_hours": 900.0,
+        "axial_tilt_deg": 1.0
+      },
+      "color": "#9a938c",
+      "surface": {
+        "class": "barren",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.12,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    }
+  },
+  {
+    "name": "Desert",
+    "description": "Dry and dusty",
+    "group": "planet",
+    "body": {
+      "kind": "planet",
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 1.0,
+        "roundness": 0.0,
+        "tilt_deg": 0.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 0.0
+      },
+      "radius_km": 4100.0,
+      "mass_kg": 1.1e+24,
+      "spin": {
+        "day_hours": 25.0,
+        "axial_tilt_deg": 20.0
+      },
+      "color": "#d08c52",
+      "surface": {
+        "class": "desert",
+        "pressure_bar": 0.3,
+        "air": "Carbon dioxide",
+        "reflectivity": 0.28,
+        "cloud_cover": 0.05,
+        "ocean_cover": 0.0
+      }
+    }
+  },
+  {
+    "name": "Earthlike",
+    "description": "Seas, air and land",
+    "group": "planet",
+    "body": {
+      "kind": "planet",
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 1.0,
+        "roundness": 0.0,
+        "tilt_deg": 0.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 0.0
+      },
+      "radius_km": 6371.0,
+      "mass_kg": 5.97e+24,
+      "spin": {
+        "day_hours": 24.0,
+        "axial_tilt_deg": 23.0
+      },
+      "color": "#5b9ee0",
+      "surface": {
+        "class": "earthlike",
+        "pressure_bar": 1.0,
+        "air": "Nitrogen, oxygen",
+        "reflectivity": 0.3,
+        "cloud_cover": 0.6,
+        "ocean_cover": 0.7
+      }
+    }
+  },
+  {
+    "name": "Ocean",
+    "description": "Water all over",
+    "group": "planet",
+    "body": {
+      "kind": "planet",
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 1.0,
+        "roundness": 0.0,
+        "tilt_deg": 0.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 0.0
+      },
+      "radius_km": 7600.0,
+      "mass_kg": 8.5e+24,
+      "spin": {
+        "day_hours": 30.0,
+        "axial_tilt_deg": 12.0
+      },
+      "color": "#3f7fd6",
+      "surface": {
+        "class": "ocean",
+        "pressure_bar": 2.0,
+        "air": "Nitrogen, water",
+        "reflectivity": 0.32,
+        "cloud_cover": 0.7,
+        "ocean_cover": 1.0
+      }
+    }
+  },
+  {
+    "name": "Lava",
+    "description": "Molten and close in",
+    "group": "planet",
+    "body": {
+      "kind": "planet",
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 1.0,
+        "roundness": 0.0,
+        "tilt_deg": 0.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 0.0
+      },
+      "radius_km": 5600.0,
+      "mass_kg": 4.2e+24,
+      "spin": {
+        "day_hours": 40.0,
+        "axial_tilt_deg": 2.0
+      },
+      "color": "#e0583a",
+      "surface": {
+        "class": "lava",
+        "pressure_bar": 0.2,
+        "air": "Sulphur dioxide",
+        "reflectivity": 0.15,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    }
+  },
+  {
+    "name": "Ice",
+    "description": "Frozen surface",
+    "group": "planet",
+    "body": {
+      "kind": "planet",
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 1.0,
+        "roundness": 0.0,
+        "tilt_deg": 0.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 0.0
+      },
+      "radius_km": 5000.0,
+      "mass_kg": 2e+24,
+      "spin": {
+        "day_hours": 32.0,
+        "axial_tilt_deg": 15.0
+      },
+      "color": "#bfe0ee",
+      "surface": {
+        "class": "ice",
+        "pressure_bar": 0.1,
+        "air": "Nitrogen",
+        "reflectivity": 0.65,
+        "cloud_cover": 0.1,
+        "ocean_cover": 0.0
+      }
+    }
+  },
+  {
+    "name": "Gas giant",
+    "description": "Vast and banded",
+    "group": "planet",
+    "body": {
+      "kind": "planet",
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 1.0,
+        "roundness": 0.0,
+        "tilt_deg": 0.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 0.0
+      },
+      "radius_km": 68000.0,
+      "mass_kg": 1.6e+27,
+      "spin": {
+        "day_hours": 10.0,
+        "axial_tilt_deg": 3.0
+      },
+      "color": "#d9b88a",
+      "surface": {
+        "class": "gas_giant",
+        "pressure_bar": 1000.0,
+        "air": "Hydrogen, helium",
+        "reflectivity": 0.5,
+        "cloud_cover": 1.0,
+        "ocean_cover": 0.0
+      }
+    }
+  },
+  {
+    "name": "Ice giant",
+    "description": "Cold, blue and deep",
+    "group": "planet",
+    "body": {
+      "kind": "planet",
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 1.0,
+        "roundness": 0.0,
+        "tilt_deg": 0.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 0.0
+      },
+      "radius_km": 25000.0,
+      "mass_kg": 9.5e+25,
+      "spin": {
+        "day_hours": 17.0,
+        "axial_tilt_deg": 28.0
+      },
+      "color": "#79c7d9",
+      "surface": {
+        "class": "ice_giant",
+        "pressure_bar": 1000.0,
+        "air": "Hydrogen, helium, methane",
+        "reflectivity": 0.45,
+        "cloud_cover": 1.0,
+        "ocean_cover": 0.0
+      }
+    }
+  },
+  {
+    "name": "Dwarf",
+    "description": "Tiny planet",
+    "group": "planet",
+    "body": {
+      "kind": "planet",
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 1.0,
+        "roundness": 0.0,
+        "tilt_deg": 0.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 0.0
+      },
+      "radius_km": 1100.0,
+      "mass_kg": 1.2e+22,
+      "spin": {
+        "day_hours": 12.0,
+        "axial_tilt_deg": 8.0
+      },
+      "color": "#a79c93",
+      "surface": {
+        "class": "dwarf",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.2,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    }
+  },
+  {
+    "name": "Rocky moon",
+    "description": "Like our Moon",
+    "group": "moon",
+    "body": {
+      "kind": "moon",
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 1.0,
+        "roundness": 0.0,
+        "tilt_deg": 0.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 0.0
+      },
+      "radius_km": 1700.0,
+      "mass_kg": 7e+22,
+      "spin": {
+        "day_hours": 24.0,
+        "axial_tilt_deg": 0.0,
+        "tidally_locked": true
+      },
+      "color": "#b4b2ae",
+      "surface": {
+        "class": "rocky",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.12,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    }
+  },
+  {
+    "name": "Icy moon",
+    "description": "Bright ice shell",
+    "group": "moon",
+    "body": {
+      "kind": "moon",
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 1.0,
+        "roundness": 0.0,
+        "tilt_deg": 0.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 0.0
+      },
+      "radius_km": 1500.0,
+      "mass_kg": 4.5e+22,
+      "spin": {
+        "day_hours": 24.0,
+        "axial_tilt_deg": 0.0,
+        "tidally_locked": true
+      },
+      "color": "#d3e6ee",
+      "surface": {
+        "class": "ice",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.65,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    }
+  },
+  {
+    "name": "Volcanic moon",
+    "description": "Sulphur and fire",
+    "group": "moon",
+    "body": {
+      "kind": "moon",
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 1.0,
+        "roundness": 0.0,
+        "tilt_deg": 0.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 0.0
+      },
+      "radius_km": 1800.0,
+      "mass_kg": 8.9e+22,
+      "spin": {
+        "day_hours": 24.0,
+        "axial_tilt_deg": 0.0,
+        "tidally_locked": true
+      },
+      "color": "#e3c65a",
+      "surface": {
+        "class": "lava",
+        "pressure_bar": 1e-05,
+        "air": "Sulphur dioxide",
+        "reflectivity": 0.6,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    }
+  },
+  {
+    "name": "Captured moon",
+    "description": "Small lump, odd orbit",
+    "group": "moon",
+    "body": {
+      "kind": "moon",
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 1.0,
+        "roundness": 0.25,
+        "tilt_deg": 150.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 0.0
+      },
+      "radius_km": 30.0,
+      "mass_kg": 3e+17,
+      "spin": {
+        "day_hours": 9.0,
+        "axial_tilt_deg": 0.0
+      },
+      "color": "#93877c",
+      "rock": {
+        "stretch": 1.6,
+        "wobble_deg": 4.0
+      }
+    }
+  },
+  {
+    "name": "Asteroid belt",
+    "description": "Thousands of rocks",
+    "group": "field",
+    "body": {
+      "kind": "field",
+      "color": "#a8957f",
+      "field": {
+        "shape": "belt",
+        "inner_km": 0.825,
+        "outer_km": 1.175,
+        "thickness_km": 0.0235,
+        "tilt_deg": 0.0,
+        "tilt_direction_deg": 0.0,
+        "amount": 200000,
+        "smallest_rock_m": 20.0,
+        "largest_rock_m": 50000.0,
+        "materials": {
+          "metal": 0.2,
+          "rock": 0.8
+        },
+        "seed": 1
+      }
+    }
+  },
+  {
+    "name": "Planet ring",
+    "description": "Flat disc of dust and ice",
+    "group": "field",
+    "body": {
+      "kind": "field",
+      "color": "#d8c9ab",
+      "field": {
+        "shape": "ring",
+        "inner_km": 0.75,
+        "outer_km": 1.25,
+        "thickness_km": 0.1,
+        "tilt_deg": 0.0,
+        "tilt_direction_deg": 0.0,
+        "amount": 5000000,
+        "smallest_rock_m": 0.1,
+        "largest_rock_m": 20.0,
+        "materials": {
+          "ice": 0.9,
+          "rock": 0.1
+        },
+        "seed": 1
+      }
+    }
+  },
+  {
+    "name": "Asteroid",
+    "description": "Single large rock",
+    "group": "small",
+    "body": {
+      "kind": "asteroid",
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 1.0,
+        "roundness": 0.0,
+        "tilt_deg": 0.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 0.0
+      },
+      "radius_km": 120.0,
+      "mass_kg": 1.6e+19,
+      "spin": {
+        "day_hours": 7.0,
+        "axial_tilt_deg": 0.0
+      },
+      "color": "#8d8379",
+      "rock": {
+        "stretch": 1.4,
+        "wobble_deg": 3.0
+      }
+    }
+  },
+  {
+    "name": "Comet",
+    "description": "Long, stretched orbit",
+    "group": "small",
+    "body": {
+      "kind": "comet",
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 1.0,
+        "roundness": 0.85,
+        "tilt_deg": 20.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 0.0
+      },
+      "radius_km": 6.0,
+      "mass_kg": 500000000000000.0,
+      "spin": {
+        "day_hours": 14.0,
+        "axial_tilt_deg": 0.0
+      },
+      "color": "#cfe9f5",
+      "rock": {
+        "stretch": 1.8,
+        "wobble_deg": 8.0,
+        "tail": true
+      }
+    }
+  },
+  {
+    "name": "Station marker",
+    "description": "A place, not a rock",
+    "group": "small",
+    "body": {
+      "kind": "marker",
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 1.0,
+        "roundness": 0.0,
+        "tilt_deg": 0.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 0.0
+      },
+      "color": "#c4b5fd",
+      "marker": {
+        "icon": "station",
+        "capture_radius_km": 1000.0
+      }
+    }
+  },
+  {
+    "name": "Beacon",
+    "description": "A signal to steer by",
+    "group": "small",
+    "body": {
+      "kind": "marker",
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 1.0,
+        "roundness": 0.0,
+        "tilt_deg": 0.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 0.0
+      },
+      "color": "#c4b5fd",
+      "marker": {
+        "icon": "beacon",
+        "capture_radius_km": 1000.0
+      }
+    }
+  },
+  {
+    "name": "Jump point",
+    "description": "Where ships arrive and leave",
+    "group": "small",
+    "body": {
+      "kind": "marker",
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 1.0,
+        "roundness": 0.0,
+        "tilt_deg": 0.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 0.0
+      },
+      "color": "#c4b5fd",
+      "marker": {
+        "icon": "jump_point",
+        "capture_radius_km": 1000.0
+      }
+    }
+  },
+  {
+    "name": "Yellow star",
+    "description": "Like our Sun",
+    "group": "star",
+    "body": {
+      "kind": "star",
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 1.0,
+        "roundness": 0.0,
+        "tilt_deg": 0.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 0.0
+      },
+      "radius_km": 695700.0,
+      "mass_kg": 1.989e+30,
+      "spin": {
+        "day_hours": 610.0,
+        "axial_tilt_deg": 0.0
+      },
+      "color": "#ffd27a",
+      "star": {
+        "temperature_k": 5772.0,
+        "brightness_suns": 1.0
+      }
+    }
+  },
+  {
+    "name": "Orange dwarf",
+    "description": "Calm and long-lived",
+    "group": "star",
+    "body": {
+      "kind": "star",
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 1.0,
+        "roundness": 0.0,
+        "tilt_deg": 0.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 0.0
+      },
+      "radius_km": 521775.0,
+      "mass_kg": 1.3923e+30,
+      "spin": {
+        "day_hours": 800.0,
+        "axial_tilt_deg": 0.0
+      },
+      "color": "#ffab5e",
+      "star": {
+        "temperature_k": 4500.0,
+        "brightness_suns": 0.2
+      }
+    }
+  },
+  {
+    "name": "Red dwarf",
+    "description": "Small, dim, very common",
+    "group": "star",
+    "body": {
+      "kind": "star",
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 1.0,
+        "roundness": 0.0,
+        "tilt_deg": 0.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 0.0
+      },
+      "radius_km": 208710.0,
+      "mass_kg": 4.9725e+29,
+      "spin": {
+        "day_hours": 60.0,
+        "axial_tilt_deg": 0.0
+      },
+      "color": "#ff7a52",
+      "star": {
+        "temperature_k": 3300.0,
+        "brightness_suns": 0.01
+      }
+    }
+  },
+  {
+    "name": "White star",
+    "description": "Hot and quick to burn out",
+    "group": "star",
+    "body": {
+      "kind": "star",
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 1.0,
+        "roundness": 0.0,
+        "tilt_deg": 0.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 0.0
+      },
+      "radius_km": 1252260.0,
+      "mass_kg": 4.1769e+30,
+      "spin": {
+        "day_hours": 20.0,
+        "axial_tilt_deg": 0.0
+      },
+      "color": "#dfe8ff",
+      "star": {
+        "temperature_k": 9500.0,
+        "brightness_suns": 20.0
+      }
+    }
+  },
+  {
+    "name": "Blue giant",
+    "description": "Huge, hot and bright",
+    "group": "star",
+    "body": {
+      "kind": "star",
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 1.0,
+        "roundness": 0.0,
+        "tilt_deg": 0.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 0.0
+      },
+      "radius_km": 4869900.0,
+      "mass_kg": 2.9835e+31,
+      "spin": {
+        "day_hours": 60.0,
+        "axial_tilt_deg": 0.0
+      },
+      "color": "#9cc4ff",
+      "star": {
+        "temperature_k": 25000.0,
+        "brightness_suns": 20000.0
+      }
+    }
+  },
+  {
+    "name": "Red giant",
+    "description": "Old and swollen",
+    "group": "star",
+    "body": {
+      "kind": "star",
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 1.0,
+        "roundness": 0.0,
+        "tilt_deg": 0.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 0.0
+      },
+      "radius_km": 41742000.0,
+      "mass_kg": 2.3868e+30,
+      "spin": {
+        "day_hours": 20000.0,
+        "axial_tilt_deg": 0.0
+      },
+      "color": "#ff8a5c",
+      "star": {
+        "temperature_k": 3800.0,
+        "brightness_suns": 700.0
+      }
+    }
+  },
+  {
+    "name": "White dwarf",
+    "description": "Planet-sized ember",
+    "group": "star",
+    "body": {
+      "kind": "star",
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 1.0,
+        "roundness": 0.0,
+        "tilt_deg": 0.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 0.0
+      },
+      "radius_km": 7000.0,
+      "mass_kg": 1.1934e+30,
+      "spin": {
+        "day_hours": 2.0,
+        "axial_tilt_deg": 0.0
+      },
+      "color": "#e6eeff",
+      "star": {
+        "temperature_k": 12000.0,
+        "brightness_suns": 0.001
+      }
+    }
+  },
+  {
+    "name": "Neutron star",
+    "description": "City-sized and very heavy",
+    "group": "star",
+    "body": {
+      "kind": "star",
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 1.0,
+        "roundness": 0.0,
+        "tilt_deg": 0.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 0.0
+      },
+      "radius_km": 12.0,
+      "mass_kg": 2.7846e+30,
+      "spin": {
+        "day_hours": 0.0005,
+        "axial_tilt_deg": 0.0
+      },
+      "color": "#cfe0ff",
+      "star": {
+        "temperature_k": 600000.0,
+        "brightness_suns": 0.1
+      }
+    }
+  },
+  {
+    "name": "Black hole",
+    "description": "Pulls, and gives no light",
+    "group": "star",
+    "body": {
+      "kind": "star",
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 1.0,
+        "roundness": 0.0,
+        "tilt_deg": 0.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 0.0
+      },
+      "radius_km": 30.0,
+      "mass_kg": 1.989e+31,
+      "spin": {
+        "day_hours": 0.001,
+        "axial_tilt_deg": 0.0
+      },
+      "color": "#3b3550",
+      "star": {
+        "temperature_k": 1.0,
+        "brightness_suns": 0.0
+      }
+    }
+  }
+]
