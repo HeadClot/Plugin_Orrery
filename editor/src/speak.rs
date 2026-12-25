@@ -35,6 +35,7 @@ impl UndoEntry for Step {
             What::Generate => t!("Orrery.Undo.Generate", name = name),
             What::Assist => t!("Orrery.Undo.Assist", name = name),
             What::LockValue => t!("Orrery.Undo.LockValue", name = name),
+            What::Centre => t!("Orrery.Undo.Centre", name = name),
             What::Value(key) => t!("Orrery.Undo.Value", value = field(key), name = name),
             What::Start => t!("Orrery.Undo.Start", name = name),
             What::Simple(key) => t!("Orrery.Undo.Value", value = simple(key), name = name),

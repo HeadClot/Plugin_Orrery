@@ -688,6 +688,9 @@
         "reflectivity": 0.3,
         "cloud_cover": 0.0,
         "ocean_cover": 0.0
+      },
+      "look": {
+        "mesh_asset": "assets/not_there.mesh"
       }
     }
   ]

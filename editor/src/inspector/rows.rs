@@ -1,6 +1,6 @@
 //! How the inspector is drawn.
 
-use super::{choice_name, group_name};
+use super::{choice_name, group_name, own};
 use crate::file::notices::warning;
 use crate::pointer::Command;
 use crate::{speak, StarSystemEditor};
@@ -42,7 +42,7 @@ impl StarSystemEditor {
             .child(self.head(&rows, cx));
         let simple = self.simple_page(window, cx);
         let has_simple = simple.is_some();
-        list = list.children(simple);
+        list = list.children(simple).children(self.own_page(&rows, cx));
         if has_simple {
             list = list.child(self.advanced_line(cx));
         }
@@ -50,7 +50,8 @@ impl StarSystemEditor {
             return list;
         }
         let mut last = Group::Identity;
-        for row in rows.iter().filter(|row| row.field.group != Group::Identity) {
+        let numbers = |row: &&Row| !matches!(row.field.group, Group::Identity | Group::Own);
+        for row in rows.iter().filter(numbers) {
             let group = row.field.group;
             if group != last {
                 last = group;
@@ -144,7 +145,7 @@ impl StarSystemEditor {
     }
 
     /// The heading of a group. A click folds it.
-    fn group(&self, group: Group, cx: &mut Context<Self>) -> impl IntoElement {
+    pub(super) fn group(&self, group: Group, cx: &mut Context<Self>) -> impl IntoElement {
         let folded = self.inspector.folded.contains(&group);
         let icon = if folded {
             IconName::ChevronRight
@@ -170,7 +171,7 @@ impl StarSystemEditor {
             }))
     }
 
-    fn row(&self, row: &Row, cx: &mut Context<Self>) -> Div {
+    pub(super) fn row(&self, row: &Row, cx: &mut Context<Self>) -> Div {
         let field = row.field;
         let faint = cx.theme().muted_foreground;
         let mut line = h_flex()
@@ -283,6 +284,7 @@ impl StarSystemEditor {
                     .into_any_element()
             }
             Control::Choice(choices) => choice(row, choices, cx).into_any_element(),
+            Control::Asset(kind) => own::picker(row, *kind, cx).into_any_element(),
         }
     }
 

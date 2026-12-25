@@ -8,6 +8,7 @@ use orrery_design::starts::Start;
 use plugin_editor_api::*;
 use plugin_manager::{BuiltinEditorProvider, EditorContext};
 use rust_i18n::t;
+use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use ui::dock::PanelView;
@@ -40,6 +41,32 @@ pub(crate) fn new_system(name: &str) -> System {
     system
 }
 
+/// Packs a system as it is, and says which models and materials it needs, so that
+/// a packaged game has them too.
+fn cook(context: &CookContext<'_>) -> Result<CookOutput, String> {
+    let copy = file_types::copy_file_for_cook(context)?;
+    let text = copy.files.first().map(|file| file.bytes.as_slice());
+    let text = std::str::from_utf8(text.unwrap_or_default()).map_err(|error| error.to_string())?;
+    let needed: BTreeSet<String> = match orrery_core::from_text(text) {
+        Ok(loaded) => {
+            let looks = loaded
+                .system
+                .bodies
+                .values()
+                .filter_map(|b| b.look.as_ref());
+            looks
+                .flat_map(|look| look.files().map(str::to_owned))
+                .collect()
+        }
+        Err(error) => {
+            // The game says the same, and shows nothing for it.
+            tracing::warn!("a solar system is packed that cannot be read: {error}");
+            BTreeSet::new()
+        }
+    };
+    Ok(CookOutput::new(copy.files, needed.into_iter().collect()))
+}
+
 impl BuiltinEditorProvider for StarSystemEditorProvider {
     fn provider_id(&self) -> &str {
         PROVIDER_ID
@@ -55,7 +82,7 @@ impl BuiltinEditorProvider for StarSystemEditorProvider {
             structure: FileStructure::Standalone,
             default_content: serde_json::to_value(new_system(NEW)).unwrap_or_default(),
             creation_directory: None,
-            cook: plugin_editor_api::file_types::copy_file_for_cook,
+            cook,
             categories: vec!["World".to_owned()],
         }]
     }

@@ -19,7 +19,7 @@ use pulsar_scenedb::{Entity, Subsystem, World};
 
 use crate::component::StarSystemPath;
 use crate::wanted::{bodies, find, Choices, Wanted, TIME_ZERO};
-use crate::{library, parts, StarSystemComponent};
+use crate::{library, models, parts, StarSystemComponent};
 
 /// How many objects above a solar system are looked at, so that parents that go
 /// round in a circle cannot stop the editor.
@@ -36,6 +36,8 @@ pub struct BodyObject {
 struct Shown {
     system: Arc<System>,
     choices: Choices,
+    /// What was known of the models: see [`models::revision`].
+    models: u64,
     /// How many objects without a parent the level had at the last look for
     /// strays. See [`remove_strays`].
     tops: usize,
@@ -138,10 +140,16 @@ pub fn sync(world: &mut World) {
             continue;
         };
         if !is_shown(world, &star_system, &system) {
+            // Asked first: what arrives from here on makes it look again.
+            let models = models::revision();
+            if !models::are_ready(&system) {
+                continue;
+            }
             show(world, &star_system, &system);
             let shown = Shown {
                 system,
                 choices: star_system.choices.clone(),
+                models,
                 tops: 0,
             };
             world.insert(star_system.component, shown);
@@ -187,9 +195,11 @@ pub fn needs_steps(world: &World) -> bool {
 }
 
 fn is_shown(world: &World, placed: &Placed, system: &Arc<System>) -> bool {
-    world
-        .get::<Shown>(placed.component)
-        .is_some_and(|shown| Arc::ptr_eq(&shown.system, system) && shown.choices == placed.choices)
+    world.get::<Shown>(placed.component).is_some_and(|shown| {
+        Arc::ptr_eq(&shown.system, system)
+            && shown.choices == placed.choices
+            && shown.models == models::revision()
+    })
 }
 
 fn placed(world: &World) -> Vec<Placed> {
@@ -301,7 +311,7 @@ fn show(world: &mut World, placed: &Placed, system: &System) {
             placed.file
         );
     }
-    let wanted = bodies(system, &placed.choices);
+    let wanted = bodies(system, &placed.choices, &models::peek);
     remove_unmarked(world, placed.owner);
     let mut there = objects_of(world, placed.component);
     let stay: BTreeSet<&BodyId> = wanted.iter().map(|body| &body.id).collect();
@@ -342,7 +352,7 @@ fn update(world: &mut World, placed: &Placed, object: Entity, body: Wanted) {
         return;
     }
     world.insert(object, Name(body.name.clone()));
-    world.insert(object, Transform::new(at(body.place)));
+    world.insert(object, Transform::new(at(&body)));
     let system = placed.component;
     world.insert(object, BodyObject { system, body });
 }
@@ -351,7 +361,7 @@ fn add(world: &mut World, placed: &Placed, body: Wanted) {
     let id = id_start(world, placed.owner) + body.id.as_str();
     let mut spawn = SpawnObject::new(body.name.clone()).with_id(id.clone());
     spawn.parent = Some(placed.owner);
-    spawn.transform = at(body.place);
+    spawn.transform = at(&body);
     let object = match world.spawn_object(spawn) {
         Ok(object) => object,
         Err(error) => {
@@ -365,9 +375,10 @@ fn add(world: &mut World, placed: &Placed, body: Wanted) {
     world.insert(object, BodyObject { system, body });
 }
 
-fn at(place: [f64; 3]) -> TransformValue {
+fn at(body: &Wanted) -> TransformValue {
     TransformValue {
-        position: place,
+        position: body.place,
+        rotation: body.turn_deg,
         ..TransformValue::default()
     }
 }

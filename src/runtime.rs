@@ -6,7 +6,7 @@ use engine_backend::scene::game_hooks::{
 use engine_backend::scene::{ClassSpec, ComponentsBuilder};
 use engine_fs::watchers::AssetChangeKind;
 use orrery_component::sync::{needs_steps, tick, StarSystems};
-use orrery_component::{library, scripts, StarSystemComponent};
+use orrery_component::{library, models, scripts, StarSystemComponent};
 use pulsar_world_registry::{
     ScenePayloadRegistration, SceneSubsystemRegistration, ScriptFunctionsRegistration,
 };
@@ -58,12 +58,20 @@ pub(crate) fn build(p: &mut pulsar_plugins::PluginBuilder) {
         on_changed: |_, path| usize::from(library::is_system_file(path) && library::changed(path)),
     });
 
+    // The size of a model may be another one now.
+    p.add(AssetChangedRegistration {
+        origin: p.origin(),
+        name: "orrery.models.reload",
+        on_changed: |_, path| usize::from(models::changed(path)),
+    });
+
     // A renamed file is found again.
     p.add(AssetLinksChangedRegistration {
         origin: p.origin(),
         name: "orrery.systems.relink",
         relink: |_| {
             library::places_changed();
+            models::places_changed();
             0
         },
     });

@@ -253,18 +253,6 @@ pub(super) static FIELDS: &[Field] = &[
     )
     .only(|body| body.parent.is_some() && body.orbit.is_some()),
     field(
-        "content",
-        Group::Game,
-        Control::Line,
-        |_, body| Some(Value::Text(body.content.clone().unwrap_or_default())),
-        |_, body, value| {
-            let link = into_text(value).trim().to_owned();
-            body.content = Some(link).filter(|link| !link.is_empty());
-            Ok(())
-        },
-    )
-    .only(has_substance),
-    field(
         "tags",
         Group::Game,
         Control::Line,

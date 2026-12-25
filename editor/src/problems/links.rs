@@ -1,4 +1,4 @@
-//! Whether the levels and classes that bodies are linked to are in the project.
+//! Whether the levels, classes, models and materials of bodies are in the project.
 //! They are found the way the game finds them.
 
 use super::links_of;
@@ -76,7 +76,9 @@ fn missing(project: &Path, links: BTreeSet<String>) -> BTreeSet<String> {
         {
             return true;
         }
-        if path.to_ascii_lowercase().ends_with(".level") {
+        let is_file = [".level", ".mesh", ".material", ".mat"];
+        let lower = path.to_ascii_lowercase();
+        if is_file.iter().any(|ending| lower.ends_with(ending)) {
             return false;
         }
         // A class can also be linked by its name alone. Looking for all of them

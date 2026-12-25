@@ -33,6 +33,13 @@ pub(super) fn check(family: &Family, missing: &BTreeSet<String>, found: &mut Vec
             let finding = Finding::new(Check::Content, body).what(link.trim());
             found.push(finding.fixed_by(Fix::Unlink));
         }
+        // Linked content stands in for a look, so that one is not used then.
+        let look = body.look.as_ref().filter(|_| !body.has_content());
+        if let Some(file) = look.and_then(|look| look.files().find(|file| missing.contains(*file)))
+        {
+            let finding = Finding::new(Check::Look, body).what(file);
+            found.push(finding.fixed_by(Fix::Undress));
+        }
     }
     for parent in system.bodies.keys() {
         same_names(family.children(parent), found);

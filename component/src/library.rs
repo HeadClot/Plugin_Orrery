@@ -127,7 +127,7 @@ fn key(asset: &str) -> Key {
 }
 
 /// One way to write a path, however it came.
-fn plain(path: &Path) -> String {
+pub(crate) fn plain(path: &Path) -> String {
     let text = path.to_string_lossy().replace('\\', "/");
     let text = text.strip_prefix("//?/").unwrap_or(&text);
     if cfg!(windows) {
@@ -365,6 +365,8 @@ fn read(key: &Key) -> Option<Arc<System>> {
                 file.id = own.or(given);
                 file.search = Search::No;
             }
+            // Their sizes are needed as soon as the system is there.
+            crate::models::read_all(&loaded.system);
             Some(Arc::new(loaded.system))
         }
         Err(error) => {

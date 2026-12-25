@@ -1,15 +1,16 @@
 //! What is at a body: its sphere, its light and its linked content.
 //!
 //! Meshes, lights and sub-levels are named by class and made from JSON. If the
-//! plugin of one is switched off, that part is missing. Only the mesh of a belt is
-//! filled in here: see [`crate::belts`].
+//! plugin of one is switched off, that part is missing. Only the spheres and the
+//! rocks get their shape here: see [`crate::ball`] and [`crate::belts`].
 
 use std::path::PathBuf;
 
-use engine_backend::scene::classes::{instance_entities, project_class_registry};
+use engine_backend::scene::classes::instance_entities;
+use glam::{DQuat, DVec3, EulerRot};
 use meshes_component::StaticMeshComponent;
 use pulsar_class::world::instantiate_class;
-use pulsar_class::{ClassDefinition, ClassInstance};
+use pulsar_class::{ClassDefinition, ClassInstance, ClassRegistry};
 use pulsar_scene_model::attachments::NewInstance;
 use pulsar_scene_model::level_instances::mark_member;
 use pulsar_scene_model::world_ext::{SceneError, SceneWorldExt, SpawnObject};
@@ -18,12 +19,10 @@ use pulsar_scenedb::{Entity, World};
 use pulsar_world_registry::instances::{attach_component, ComponentPayload};
 use serde_json::{json, Value};
 
-use crate::belts;
-use crate::wanted::{Ball, Belt, Content, Light, Look};
+use crate::models::{Model, Part};
+use crate::wanted::{Ball, Belt, Content, Light, Look, Worn};
+use crate::{ball, belts};
 
-const SPHERE: &str = "meshes/primitives/SM_Sphere.fbx";
-/// The engine's sphere at scale 1.
-const SPHERE_RADIUS_M: f32 = 100.0;
 /// How brightly a star's own surface glows.
 const STAR_GLOW: f32 = 8.0;
 /// A star lights a ring only along its flat side, so some light has to be its own.
@@ -43,7 +42,7 @@ pub fn fill(world: &mut World, owner: Entity, object: Entity, id: &str, look: &L
     }
     match &look.content {
         Some(Content::Level(level)) => {
-            let data = json!({ "enabled": true, "level": level });
+            let data = json!({ "enabled": true, "level": level_path(level) });
             attach(world, object, "SubLevelDisplayComponent", data);
         }
         Some(Content::Class(class)) => add_class(world, owner, object, id, class),
@@ -51,67 +50,151 @@ pub fn fill(world: &mut World, owner: Entity, object: Entity, id: &str, look: &L
     }
 }
 
-/// An object of its own: the body stays at scale 1, or its content would grow
-/// as large as the planet.
+/// The sphere or model. An object of its own: the body stays at scale 1, or its
+/// content would grow as large as the planet.
 fn add_ball(world: &mut World, owner: Entity, object: Entity, id: &str, ball: &Ball) {
-    let mut sphere = SpawnObject::new("Sphere").with_id(format!("{id}/sphere"));
-    sphere.parent = Some(object);
-    sphere.transform = TransformValue {
-        scale: [ball.radius_m / SPHERE_RADIUS_M; 3],
-        ..TransformValue::default()
+    let sphere = |data: Value| {
+        filled(id, data, ball::fill).map(|mesh| (mesh, ball.radius_m, [0.0; 3], "Sphere"))
     };
-    match world.spawn_object(sphere) {
-        Ok(sphere) => {
-            mark_member(world, owner, sphere);
+    let made = match &ball.worn {
+        Worn::Plain => {
             let glow = if ball.glows { STAR_GLOW } else { 0.0 };
-            attach(
-                world,
-                sphere,
-                "StaticMeshComponent",
-                mesh_data(ball.color, glow),
-            );
+            sphere(mesh_data(ball.color, glow))
         }
-        Err(error) => tracing::warn!("the sphere of '{id}' could not be made: {error}"),
-    }
+        Worn::Material(material) => sphere(worn_data(ball.color, material)),
+        Worn::Model {
+            asset,
+            model,
+            move_m,
+            materials,
+        } => {
+            let mesh = ComponentPayload::Json(model_data(asset, model, materials));
+            let scale = ball.radius_m / model.half_m;
+            Some((mesh, scale, *move_m, "Model"))
+        }
+    };
+    let Some((mesh, scale, move_m, name)) = made else {
+        return;
+    };
+    let [x, y, z] = ball.turn_deg.map(|part| f64::from(part).to_radians());
+    // The model is moved first, then made larger and turned.
+    let turn = DQuat::from_euler(EulerRot::YXZ, y, x, z);
+    let place = TransformValue {
+        position: (turn * (DVec3::from(move_m) * f64::from(scale))).to_array(),
+        rotation: ball.turn_deg,
+        scale: [scale; 3],
+    };
+    add_mesh(
+        world,
+        owner,
+        object,
+        format!("{id}/sphere"),
+        name,
+        place,
+        mesh,
+    );
 }
 
 /// An object of its own, as large as the belt.
 fn add_belt(world: &mut World, owner: Entity, object: Entity, id: &str, belt: &Belt) {
     let data = mesh_data(belt.color, BELT_GLOW);
-    let mesh = match serde_json::from_value::<StaticMeshComponent>(data) {
-        Ok(mut mesh) => {
-            belts::fill(&mut mesh, belt);
-            mesh
-        }
-        Err(error) => {
-            tracing::warn!("the rocks of '{id}' could not be made: {error}");
-            return;
-        }
+    let Some(mesh) = filled(id, data, |mesh| belts::fill(mesh, belt)) else {
+        return;
     };
-    let mut rocks = SpawnObject::new("Rocks").with_id(format!("{id}/rocks"));
-    rocks.parent = Some(object);
-    rocks.transform = TransformValue {
+    let place = TransformValue {
         scale: [belt.edges_m[1] as f32; 3],
         ..TransformValue::default()
     };
-    match world.spawn_object(rocks) {
-        Ok(rocks) => {
-            mark_member(world, owner, rocks);
+    add_mesh(
+        world,
+        owner,
+        object,
+        format!("{id}/rocks"),
+        "Rocks",
+        place,
+        mesh,
+    );
+}
+
+/// A mesh from its settings, with a shape that is made here.
+fn filled(
+    id: &str,
+    data: Value,
+    fill: impl FnOnce(&mut StaticMeshComponent),
+) -> Option<ComponentPayload> {
+    match serde_json::from_value::<StaticMeshComponent>(data) {
+        Ok(mut mesh) => {
+            fill(&mut mesh);
+            Some(ComponentPayload::Value(Box::new(mesh)))
+        }
+        Err(error) => {
+            tracing::warn!("the shape of '{id}' could not be made: {error}");
+            None
+        }
+    }
+}
+
+/// Places an object with `mesh` under the body `parent`.
+fn add_mesh(
+    world: &mut World,
+    owner: Entity,
+    parent: Entity,
+    id: String,
+    name: &str,
+    place: TransformValue,
+    mesh: ComponentPayload,
+) {
+    let mut spawn = SpawnObject::new(name).with_id(id.clone());
+    spawn.parent = Some(parent);
+    spawn.transform = place;
+    match world.spawn_object(spawn) {
+        Ok(object) => {
+            mark_member(world, owner, object);
             let spec = NewInstance::new("StaticMeshComponent");
-            let mesh = ComponentPayload::Value(Box::new(mesh));
-            if let Err(error) = attach_component(world, rocks, spec, mesh) {
-                tracing::warn!("a belt of a solar system stays unseen: {error}");
+            if let Err(error) = attach_component(world, object, spec, mesh) {
+                tracing::warn!("'{id}' of a solar system stays unseen: {error}");
             }
         }
-        Err(error) => tracing::warn!("the rocks of '{id}' could not be placed: {error}"),
+        Err(error) => tracing::warn!("'{id}' could not be placed: {error}"),
     }
+}
+
+/// The sphere with a material of the project. The body's own colour shows until
+/// the material is there, and if it is missing.
+fn worn_data(color: [f32; 3], material: &str) -> Value {
+    let mut data = mesh_data(color, 0.0);
+    let slot = &mut data["material_slots"]["slots"][0];
+    let surface = slot["surface_override"].take();
+    slot["imported_surface"] = surface;
+    slot["material_asset"] = json!(material);
+    data
+}
+
+/// A model of the project. Its parts are told apart as the engine does it, and
+/// those that are not named here keep the material they came with.
+fn model_data(asset: &str, model: &Model, materials: &[(Part, String)]) -> Value {
+    let slots = materials.iter().map(|(part, material)| {
+        json!({
+            "source_material": part.source,
+            "name": part.name,
+            "material_asset": material,
+        })
+    });
+    json!({
+        "mesh_asset": asset,
+        "movability": "Movable",
+        "virtual_geometry": model.is_virtual,
+        "impostor": model.is_impostor,
+        "material_slots": { "slots": slots.collect::<Vec<_>>() },
+    })
 }
 
 /// A mesh with one plain colour that also shines by itself.
 fn mesh_data(color: [f32; 3], glow: f32) -> Value {
     let [r, g, b] = color.map(linear);
     json!({
-        "mesh_asset": SPHERE,
+        // No file: the shape is made here.
+        "mesh_asset": "",
         "movability": "Movable",
         "material_slots": { "slots": [{
             "source_material": null,
@@ -188,10 +271,27 @@ fn place_class(
     Ok(instantiate_class(world, class, instance, spawn)?.root)
 }
 
+/// The folder of a packaged game's classes and levels. The project path is then
+/// another folder, with only the unpacked models and pictures.
+fn packaged_content() -> Option<PathBuf> {
+    let content = pulsar_content::current()?;
+    content.is_packaged().then(|| content.root().to_path_buf())
+}
+
+/// A linked level as the engine finds it. It looks for a short path below the
+/// project path, where a packaged game has no levels, so there it gets a full one.
+fn level_path(level: &str) -> String {
+    packaged_content().map_or_else(
+        || level.to_owned(),
+        |root| root.join(level).to_string_lossy().into_owned(),
+    )
+}
+
 /// A class by the path of its folder, or by its name.
 fn class_called(class: &str) -> Option<ClassDefinition> {
-    let registry = project_class_registry();
-    let root = engine_state::get_project_path().map_or_else(PathBuf::new, PathBuf::from);
+    let root =
+        packaged_content().or_else(|| engine_state::get_project_path().map(PathBuf::from))?;
+    let registry = ClassRegistry::scan(&root);
     let name = class.trim_end_matches(['/', '\\']);
     let name = name.rsplit(['/', '\\']).next().unwrap_or(name);
     let entry = registry

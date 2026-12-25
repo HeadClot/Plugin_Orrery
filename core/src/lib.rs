@@ -34,7 +34,7 @@ mod random;
 
 pub use id::BodyId;
 pub use io::{from_text, to_text, FileError, FileNote, Loaded};
-pub use model::{Body, Kind, Orbit, OrbitMode, System};
+pub use model::{Body, Kind, Orbit, OrbitMode, OwnLook, System};
 pub use random::Random;
 
 /// The file extension of a solar system.

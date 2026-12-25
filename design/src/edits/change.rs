@@ -28,6 +28,8 @@ pub enum What {
     Assist,
     /// Locked a value against Generate, or unlocked it.
     LockValue,
+    /// Put a model's middle at the body's.
+    Centre,
     /// Swapped everything for a starting point.
     Start,
     /// Chose on the simple page. The key is that of the choice.

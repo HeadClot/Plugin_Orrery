@@ -60,6 +60,7 @@ It does not simulate gravity between bodies (orbits are fixed paths), sculpt pla
 | Zones on the map, a time bar, measuring two bodies, tools for AI assistants | New: tried by hand, its tests pass |
 | A solar system in a level: spheres, rings, starlight, linked levels and classes, questions from Rust and Blueprints | New: tried by hand, its tests pass |
 | Starting points to pick from, and simple choices (look, size, climate, moons) above the exact numbers | New: tried by hand, its tests pass |
+| Own models and materials for planets and moons, and rounder balls | New: tried in the editor and in a packaged game, its tests pass |
 | Map edits show in the level at once; *Easy to see* sizes while editing; planets that move in Play | New: tried by hand, its tests pass |
 
 ## Install
@@ -257,8 +258,14 @@ and each change is one step to undo.
 
 2. **Origin body** puts the body the player is at in the middle of the world, where things are most exact.
 3. **Star light** lights every body from its star. It casts no shadows.
-4. A body whose *Level or object* names a `.level` file or a class gets that instead of its sphere.
-   For now, link a level to one body only: the engine cannot show the same level twice. A class can be used on many.
+4. **Your own look.** Select a body on the map and open *My own look* in the inspector:
+   - *Material* dresses the ball in a material of your project.
+   - *Model* shows a model in place of the ball, with the model's own materials. Its longest side becomes the width of the
+     body. *Turn* and *Move* set it straight, and *Centre* puts its middle in the middle of the body.
+   - *Level or object* loads a `.level` file or a class there, at its own size. It goes before a model and material.
+
+   If something chosen here is missing, the problem list says so. For a model or material the plain ball is shown.
+   Link a level to one body only for now: the engine cannot show the same level twice. A class can be used on many.
 5. The map and the level are separate tabs. Changes are made on the map:
    - **From the level to the map:** select the system, or anything of a planet or moon, and press the planet button in the
      header of the Hierarchy. The map opens with that body picked. With nothing selected it opens the level's only system.

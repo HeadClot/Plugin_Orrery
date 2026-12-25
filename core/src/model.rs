@@ -121,6 +121,10 @@ fn is_off(value: &bool) -> bool {
     !value
 }
 
+fn is_zero(value: &[f64; 3]) -> bool {
+    *value == [0.0; 3]
+}
+
 /// One solar system: the whole file.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct System {
@@ -195,6 +199,10 @@ pub struct Body {
     /// The level or class that appears at this body in the game.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub content: Option<String>,
+    /// A model or material of the project instead of the plain sphere. Not used
+    /// while there is `content`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub look: Option<OwnLook>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub tags: Vec<String>,
     #[serde(default, skip_serializing_if = "String::is_empty")]
@@ -211,6 +219,54 @@ pub struct Body {
     pub intended: BTreeMap<String, Intended>,
     #[serde(flatten)]
     pub other: Map<String, Value>,
+}
+
+/// A look that the project brings along.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct OwnLook {
+    /// The model that stands in place of the sphere, as large as the body.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub mesh_asset: Option<String>,
+    /// The materials it wears. One is worn by the whole model, or by the sphere if
+    /// there is no model. Several go to the parts of the model in their order, and
+    /// an empty one leaves its part as the model has it.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub material_assets: Vec<String>,
+    /// Turns it upright: degrees about X, Y and Z, as objects of a level turn.
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub turn_deg: [f64; 3],
+    /// Moves a model that is not in its own middle, in metres of the model itself.
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub move_m: [f64; 3],
+    #[serde(flatten)]
+    pub other: Map<String, Value>,
+}
+
+impl OwnLook {
+    /// The files it needs: the model and the materials.
+    pub fn files(&self) -> impl Iterator<Item = &str> {
+        let materials = self.material_assets.iter();
+        let all = self.mesh_asset.iter().chain(materials);
+        all.map(|file| file.trim()).filter(|file| !file.is_empty())
+    }
+
+    /// Takes one file out. The materials of the other parts keep their places.
+    pub fn forget(&mut self, file: &str) {
+        self.mesh_asset.take_if(|asset| asset.trim() == file);
+        for material in &mut self.material_assets {
+            if material.trim() == file {
+                material.clear();
+            }
+        }
+        if self.material_assets.iter().all(|one| one.trim().is_empty()) {
+            self.material_assets.clear();
+        }
+    }
+
+    /// Whether it says nothing, so that it does not have to be saved.
+    pub fn is_empty(&self) -> bool {
+        *self == Self::default()
+    }
 }
 
 /// A warning that was accepted.
@@ -385,6 +441,12 @@ impl Orbit {
 }
 
 impl Body {
+    /// Whether a level or class is linked, which then stands in for its look.
+    pub fn has_content(&self) -> bool {
+        let link = self.content.as_deref().unwrap_or_default();
+        !link.trim().is_empty()
+    }
+
     /// A body with nothing but a name and a kind.
     pub fn new(id: BodyId, name: impl Into<String>, kind: Kind) -> Self {
         Self {
@@ -406,6 +468,7 @@ impl Body {
             marker: None,
             cloud: None,
             content: None,
+            look: None,
             tags: Vec::new(),
             notes: String::new(),
             locked: false,

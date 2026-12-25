@@ -135,6 +135,7 @@ pub(super) fn renew(system: &System, old: &Body, new: Body) -> Body {
         pair_with: old.pair_with.clone(),
         order: old.order,
         content: old.content.clone(),
+        look: old.look.clone(),
         tags: old.tags.clone(),
         notes: old.notes.clone(),
         locked: old.locked,

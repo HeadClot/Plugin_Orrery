@@ -21,6 +21,8 @@ pulsar_world_registry = { workspace = true }
 pulsar_script_vm = { workspace = true }
 # Linked classes are placed as the engine places its own.
 pulsar_class = { workspace = true }
+# Where a packaged game keeps its classes.
+pulsar_content = { workspace = true }
 engine_backend = { path = "../../../../crates/core/engine_backend", default-features = false }
 # Belts and rings are meshes made in code. With its default features (drawing, not the
 # editor), as other plugins use it: without them it does not compile on its own.

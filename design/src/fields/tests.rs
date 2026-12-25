@@ -1,6 +1,6 @@
 use super::*;
 use orrery_core::constants::{EARTH_MASS_KG, EARTH_RADIUS_KM};
-use orrery_core::OrbitMode;
+use orrery_core::{Kind, OrbitMode};
 
 fn halcyon() -> System {
     let text = include_str!("../../../samples/halcyon.starsystem");
@@ -197,4 +197,83 @@ fn lists_read_back() {
     assert_eq!(materials["rock"], 0.8);
     assert_eq!(text::materials(&materials), "rock 80%, ice 20%");
     assert!(text::read_materials("rock").is_err());
+}
+
+/// The value a body shows, or `None` when it has no such row.
+fn shown(system: &System, id: &BodyId, key: &str) -> Option<Value> {
+    let rows = rows(system, std::slice::from_ref(id));
+    let row = rows.into_iter().find(|row| row.field.key == key)?;
+    match row.shown {
+        Shown::Is(value) => Some(value),
+        Shown::Mixed | Shown::Nothing => None,
+    }
+}
+
+#[test]
+fn turn_and_move_appear_with_what_they_change() {
+    let mut system = halcyon();
+    let ids = [system
+        .bodies
+        .values()
+        .find(|body| body.kind == Kind::Moon)
+        .unwrap()
+        .id
+        .clone()];
+    assert!(shown(&system, &ids[0], "turn_x").is_none());
+    assert!(shown(&system, &ids[0], "move_x").is_none());
+
+    // Linked content can be turned, but has no model to move.
+    type_in(&mut system, &ids, "content", "Station.class").unwrap();
+    assert!(shown(&system, &ids[0], "turn_x").is_some());
+    assert!(shown(&system, &ids[0], "move_x").is_none());
+
+    type_in(&mut system, &ids, "content", "").unwrap();
+    type_in(&mut system, &ids, "model", "assets/rock.mesh").unwrap();
+    assert!(shown(&system, &ids[0], "move_x").is_some());
+}
+
+#[test]
+fn another_model_starts_straight_and_none_leaves_nothing_behind() {
+    let mut system = halcyon();
+    let ids = [system
+        .bodies
+        .values()
+        .find(|body| body.kind == Kind::Moon)
+        .unwrap()
+        .id
+        .clone()];
+    type_in(&mut system, &ids, "model", "assets/rock.mesh").unwrap();
+    type_in(&mut system, &ids, "turn_y", "90").unwrap();
+    type_in(&mut system, &ids, "move_x", "2 m").unwrap();
+    let look = system.bodies[&ids[0]].look.clone().unwrap();
+    assert_eq!(look.turn_deg, [0.0, 90.0, 0.0]);
+    assert_eq!(look.move_m, [2.0, 0.0, 0.0]);
+
+    type_in(&mut system, &ids, "model", "assets/ice.mesh").unwrap();
+    let look = system.bodies[&ids[0]].look.clone().unwrap();
+    assert_eq!((look.turn_deg, look.move_m), ([0.0; 3], [0.0; 3]));
+
+    type_in(&mut system, &ids, "model", "").unwrap();
+    assert!(system.bodies[&ids[0]].look.is_none());
+}
+
+#[test]
+fn a_model_is_centred_unless_it_was_changed_meanwhile() {
+    let mut system = halcyon();
+    let ids = [system
+        .bodies
+        .values()
+        .find(|body| body.kind == Kind::Moon)
+        .unwrap()
+        .id
+        .clone()];
+    type_in(&mut system, &ids, "model", "assets/rock.mesh").unwrap();
+    centre(&mut system, &ids[0], "assets/other.mesh", [9.0; 3]);
+    assert_eq!(
+        system.bodies[&ids[0]].look.as_ref().unwrap().move_m,
+        [0.0; 3]
+    );
+    centre(&mut system, &ids[0], "assets/rock.mesh", [0.0, 0.75, -1.0]);
+    let moved = system.bodies[&ids[0]].look.as_ref().unwrap().move_m;
+    assert_eq!(moved, [0.0, -0.75, 1.0]);
 }

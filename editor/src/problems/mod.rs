@@ -189,7 +189,11 @@ impl StarSystemEditor {
 
 /// Which links of a system lead somewhere is looked up for these.
 fn links_of(system: &System) -> BTreeSet<String> {
-    let links = system.bodies.values().filter_map(|b| b.content.as_deref());
+    let bodies = system.bodies.values();
+    let links = bodies.clone().filter_map(|b| b.content.as_deref());
+    let files = bodies
+        .filter_map(|b| b.look.as_ref())
+        .flat_map(|look| look.files());
     let links = links.map(str::trim).filter(|link| !link.is_empty());
-    links.map(str::to_owned).collect()
+    links.chain(files).map(str::to_owned).collect()
 }

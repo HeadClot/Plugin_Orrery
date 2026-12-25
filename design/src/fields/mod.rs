@@ -3,7 +3,7 @@
 //! property is one new row here (and its name and tooltip in the editor's
 //! `locales/en.yml`).
 //!
-//! - `orbit`, `body`, `other`: the rows for bodies.
+//! - `orbit`, `body`, `own`, `other`: the rows for bodies.
 //! - `system`: the rows for the system itself.
 //! - [`write`]: typing, dragging and setting a value.
 //! - [`text`]: values that are lists, as text.
@@ -11,9 +11,12 @@
 mod body;
 mod orbit;
 mod other;
+mod own;
 mod system;
 mod text;
 mod write;
+
+pub use own::centre;
 
 use crate::words;
 use orrery_core::constants::{AU_KM, MAX_DISTANCE_KM};
@@ -37,6 +40,8 @@ pub enum Group {
     Body,
     Spin,
     Look,
+    /// The body's own model, material or object.
+    Own,
     Game,
     /// The settings of the whole system.
     System,
@@ -116,6 +121,15 @@ pub struct Number {
     whole: bool,
 }
 
+/// Which files of the project a field takes.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Asset {
+    Model,
+    Material,
+    /// A level or a class.
+    Object,
+}
+
 /// How a value is changed.
 #[derive(Clone, Copy)]
 pub enum Control {
@@ -128,6 +142,8 @@ pub enum Control {
     Choice(&'static [&'static str]),
     Flag,
     Color,
+    /// The path of a file, picked from a list. Several stand on lines of their own.
+    Asset(Asset),
 }
 
 /// Where a value is kept.
@@ -335,7 +351,13 @@ fn into_text(value: Value) -> String {
 
 /// Every field, bodies first, in the order they are shown.
 pub fn all() -> impl Iterator<Item = &'static Field> {
-    let bodies = [other::NAME, orbit::FIELDS, body::FIELDS, other::FIELDS];
+    let bodies = [
+        other::NAME,
+        orbit::FIELDS,
+        body::FIELDS,
+        own::FIELDS,
+        other::FIELDS,
+    ];
     bodies.into_iter().chain([system::FIELDS]).flatten()
 }
 

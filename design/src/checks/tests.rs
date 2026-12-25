@@ -10,7 +10,7 @@ fn broken() -> System {
 }
 
 fn missing() -> BTreeSet<String> {
-    BTreeSet::from(["scene/not_there.level".to_owned()])
+    BTreeSet::from(["scene/not_there.level", "assets/not_there.mesh"].map(str::to_owned))
 }
 
 fn name<'a>(system: &'a System, id: &BodyId) -> &'a str {
@@ -38,6 +38,7 @@ fn every_planted_problem_is_found_once() {
         (Check::Loop, loops),
         (Check::Widow, "Widow"),
         (Check::Content, "Base"),
+        (Check::Look, "One"),
         (Check::Hit, "Diver"),
         (Check::Touch, "Scrape"),
         (Check::Far, "Runaway"),

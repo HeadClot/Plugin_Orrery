@@ -4,6 +4,7 @@
 //!
 //! - `simple`: the page of choices with a name, shown first.
 //! - `rows`: the exact numbers below it, under "Advanced".
+//! - `own`: the body's own model, material or object, picked from lists.
 //! - `drag`: changing a number by its label.
 //!
 //! A text field is only brought up to date while it is not typed in. What was
@@ -11,6 +12,7 @@
 //! bodies that were selected when the typing began.
 
 pub(crate) mod drag;
+mod own;
 mod rows;
 mod simple;
 
@@ -55,6 +57,8 @@ pub(crate) struct Inspector {
     problem_ids: Vec<BodyId>,
     folded: BTreeSet<Group>,
     simple: simple::Simple,
+    /// Reads the middle of a model for "Centre".
+    centring: Option<Task<()>>,
 }
 
 impl StarSystemEditor {
@@ -146,7 +150,7 @@ impl StarSystemEditor {
                     self.fresh_text(row, window, cx);
                 }
                 Control::Color => self.fresh_color(row, window, cx),
-                Control::Choice(_) | Control::Flag => {}
+                Control::Choice(_) | Control::Flag | Control::Asset(_) => {}
             }
         }
     }
@@ -315,6 +319,7 @@ fn group_name(group: Group) -> String {
         Group::Body => t!("Orrery.Group.Body"),
         Group::Spin => t!("Orrery.Group.Spin"),
         Group::Look => t!("Orrery.Group.Look"),
+        Group::Own => t!("Orrery.Group.Own"),
         Group::Game => t!("Orrery.Group.Game"),
         Group::System => t!("Orrery.Group.System"),
     }

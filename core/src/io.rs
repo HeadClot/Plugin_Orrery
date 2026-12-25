@@ -102,6 +102,10 @@ fn first_bad_number(system: &System) -> Option<String> {
 fn numbers_of(body: &crate::Body) -> Vec<f64> {
     let mut all = vec![body.order];
     all.extend(body.radius_km);
+    if let Some(look) = &body.look {
+        all.extend(look.turn_deg);
+        all.extend(look.move_m);
+    }
     all.extend(body.mass_kg);
     if let Some(orbit) = &body.orbit {
         all.extend([

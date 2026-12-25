@@ -1,14 +1,17 @@
 //! What every body of a system should be in the level. Only numbers here: the
 //! objects are made in [`crate::sync`].
 
+use std::sync::Arc;
+
 use glam::DVec3;
 use orrery_core::color;
 use orrery_core::constants::AU_KM;
-use orrery_core::model::{Field, FieldShape};
+use orrery_core::model::{Field, FieldShape, OwnLook};
 use orrery_core::{Body, BodyId, Kind, System};
 
 use crate::belts;
 use crate::easy::{self, Easy};
+use crate::models::{Model, Part};
 
 /// Where bodies are while a level is edited, and when a game starts.
 pub const TIME_ZERO: f64 = 0.0;
@@ -35,6 +38,9 @@ pub struct Wanted {
     pub name: String,
     /// Metres from the body in the middle.
     pub place: [f64; 3],
+    /// How linked content is turned. Not in the look, so that turning a running
+    /// level does not start it anew.
+    pub turn_deg: [f32; 3],
     pub look: Look,
 }
 
@@ -53,7 +59,30 @@ pub struct Ball {
     pub color: [f32; 3],
     /// Stars shine by themselves.
     pub glows: bool,
+    /// How the model or the material on the sphere is turned.
+    pub turn_deg: [f32; 3],
+    pub worn: Worn,
 }
+
+/// What a body looks like instead of a plain sphere.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub enum Worn {
+    #[default]
+    Plain,
+    /// The sphere with this material.
+    Material(String),
+    Model {
+        asset: String,
+        model: Arc<Model>,
+        /// Metres of the model itself.
+        move_m: [f64; 3],
+        /// The parts that do not keep the material they came with.
+        materials: Vec<(Part, String)>,
+    },
+}
+
+/// Finds what is known of the model of a look. `None` when it is missing.
+pub type FindModel<'a> = &'a dyn Fn(&OwnLook) -> Option<Arc<Model>>;
 
 /// A belt, ring or cluster.
 #[derive(Clone, Debug, PartialEq)]
@@ -125,8 +154,9 @@ pub fn origin<'a>(system: &'a System, chosen: &str) -> Option<&'a Body> {
     }
 }
 
-/// Every body, parents before their children.
-pub fn bodies(system: &System, choices: &Choices) -> Vec<Wanted> {
+/// Every body, parents before their children. One whose model is missing stays a
+/// plain sphere.
+pub fn bodies(system: &System, choices: &Choices, model: FindModel<'_>) -> Vec<Wanted> {
     let Some(origin) = origin(system, &choices.origin) else {
         return Vec::new();
     };
@@ -146,14 +176,19 @@ pub fn bodies(system: &System, choices: &Choices) -> Vec<Wanted> {
         .filter_map(|body| {
             let content = body.content.as_deref().and_then(Content::read);
             let ball = if content.is_none() {
-                ball(system, body, choices.easy)
+                ball(system, body, choices.easy, model)
             } else {
                 None
+            };
+            let turn_deg = match &body.look {
+                Some(look) if content.is_some() => look.turn_deg.map(|part| part as f32),
+                _ => [0.0; 3],
             };
             Some(Wanted {
                 id: body.id.clone(),
                 name: body.name.clone(),
                 place: place(body, choices.days)?.to_array(),
+                turn_deg,
                 look: Look {
                     ball,
                     belt: belt(system, body, easy.as_ref()),
@@ -179,13 +214,19 @@ fn in_tree_order(system: &System) -> Vec<&Body> {
     ordered
 }
 
-fn ball(system: &System, body: &Body, easy: bool) -> Option<Ball> {
+fn ball(system: &System, body: &Body, easy: bool, model: FindModel<'_>) -> Option<Ball> {
     let solid = matches!(
         body.kind,
         Kind::Star | Kind::Planet | Kind::Moon | Kind::Asteroid | Kind::Comet
     );
     let real_m = system.game_radius_km(body).filter(|_| solid)? * 1000.0;
     let radius_m = if easy { easy::radius_m(body) } else { real_m };
+    let look = body.look.as_ref();
+    let worn = look.map_or(Worn::Plain, |look| worn(look, model));
+    let turn_deg = match look {
+        Some(look) if worn != Worn::Plain => look.turn_deg.map(|part| part as f32),
+        _ => [0.0; 3],
+    };
     (real_m > 0.0).then(|| Ball {
         radius_m: radius_m as f32,
         color: match &body.star {
@@ -193,7 +234,39 @@ fn ball(system: &System, body: &Body, easy: bool) -> Option<Ball> {
             None => color::body_color(body),
         },
         glows: body.star.is_some(),
+        turn_deg,
+        worn,
     })
+}
+
+fn worn(look: &OwnLook, model: FindModel<'_>) -> Worn {
+    let materials: Vec<&str> = look.material_assets.iter().map(|one| one.trim()).collect();
+    let asset = look.mesh_asset.as_deref().unwrap_or_default().trim();
+    if asset.is_empty() {
+        let first = materials.iter().find(|one| !one.is_empty());
+        return first.map_or(Worn::Plain, |one| Worn::Material((*one).to_owned()));
+    }
+    let Some(model) = model(look) else {
+        return Worn::Plain;
+    };
+    // One material is for the whole model, several are for one part each.
+    let of_part = |index: usize| match materials.as_slice() {
+        [one] => Some(*one),
+        several => several.get(index).copied(),
+    };
+    let parts = model.parts.iter().enumerate();
+    let materials = parts
+        .filter_map(|(index, part)| {
+            let material = of_part(index).filter(|one| !one.is_empty())?;
+            Some((part.clone(), material.to_owned()))
+        })
+        .collect();
+    Worn::Model {
+        asset: asset.to_owned(),
+        move_m: look.move_m,
+        materials,
+        model,
+    }
 }
 
 /// What to show of a belt, ring or cluster. `None` for a belt as large as in the

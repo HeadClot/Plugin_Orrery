@@ -373,6 +373,7 @@ Orrery.Problem.lost: "%{name} goes round a body that is not in the file, so it h
 Orrery.Problem.loop: "%{name} goes round itself, through %{other}, so none of them has a place in the game. One of them must go round something else."
 Orrery.Problem.widow: "%{name} is half of a pair, but its other half is gone, so nothing balances it. Let it go on alone."
 Orrery.Problem.content: "%{name} should load \"%{what}\", which is not in this project, so nothing appears there. Correct the path, or take the link away."
+Orrery.Problem.look: "%{name} should look like \"%{what}\", which is not in this project, so it is shown plain. Choose another one, or do without it."
 Orrery.Problem.hit: "%{name} comes as near as %{now} to the middle of %{other}. At the sizes of the game they touch there. It must stay at least %{km} away."
 Orrery.Problem.touch: "%{name} and %{other} touch each other at the sizes of the game. They stay clear when %{name} is at %{km} or farther out."
 Orrery.Problem.far: "%{name} gets as far as %{now} from %{other}, which can hold it only out to about %{km}. Beyond that, something heavier pulls it away. Keep its farthest point nearer than that."
@@ -391,6 +392,7 @@ Orrery.Short.lost: "%{name} has no parent"
 Orrery.Short.loop: "%{name} goes round itself"
 Orrery.Short.widow: "%{name} has lost its other half"
 Orrery.Short.content: "%{name}: its level or object is missing"
+Orrery.Short.look: "%{name}: its model or material is missing"
 Orrery.Short.hit: "%{name} passes through %{other}"
 Orrery.Short.touch: "%{name} touches %{other}"
 
@@ -398,6 +400,7 @@ Orrery.Fix.Value: Correct it
 Orrery.Fix.Parent: Give it a parent
 Orrery.Fix.EndPair: Go on alone
 Orrery.Fix.Unlink: Take link away
+Orrery.Fix.Undress: Do without it
 Orrery.Fix.In: Bring it in
 Orrery.Fix.Out: Move it out
 Orrery.Fix.Apart: Separate them
@@ -407,6 +410,7 @@ Orrery.FixTip.Value: Replace it with a usual value
 Orrery.FixTip.Parent: Let it go round the middle of the system
 Orrery.FixTip.EndPair: "It takes the place of the pair"
 Orrery.FixTip.Unlink: Load nothing there
+Orrery.FixTip.Undress: Leave the missing model or material out
 Orrery.FixTip.In: Move it to a good place nearer in
 Orrery.FixTip.Out: Move it to a good place farther out
 Orrery.FixTip.Apart: Move one of them to a good place
@@ -446,6 +450,7 @@ Orrery.Undo.Intend: "Mark problem of %{name}"
 Orrery.Undo.Generate: "Generate %{name}"
 Orrery.Undo.Assist: "Assistant: change %{name}"
 Orrery.Undo.LockValue: "Lock or unlock a value of %{name}"
+Orrery.Undo.Centre: "Centre the model of %{name}"
 Orrery.Undo.Value: "Change %{value} of %{name}"
 Orrery.Undo.Start: "Start from %{name}"
 Orrery.Undo.Load: "Load %{name} again"
@@ -469,6 +474,14 @@ Orrery.Group.Orbit: Orbit
 Orrery.Group.Body: Body
 Orrery.Group.Spin: Spin
 Orrery.Group.Look: Look
+Orrery.Group.Own: My own look
+
+# A model, material or object of the project instead of the look above.
+Orrery.Own.Size: "The model is made as large as the body."
+Orrery.Own.Clear: Take it away
+Orrery.Own.Centre: Centre
+Orrery.Own.CentreTip: "Put the middle of the model in the middle of the body"
+
 Orrery.Group.Game: Game and notes
 Orrery.Group.System: System
 
@@ -546,7 +559,15 @@ Orrery.Field.stretch: "Stretch"
 Orrery.Field.wobble: "Wobble"
 Orrery.Field.tail: "Tail"
 Orrery.Field.movement: "Movement"
+Orrery.Field.model: "Model"
+Orrery.Field.material: "Material"
 Orrery.Field.content: "Level or object"
+Orrery.Field.turn_x: "Turn X"
+Orrery.Field.turn_y: "Turn Y"
+Orrery.Field.turn_z: "Turn Z"
+Orrery.Field.move_x: "Move X"
+Orrery.Field.move_y: "Move Y"
+Orrery.Field.move_z: "Move Z"
 Orrery.Field.tags: "Tags"
 Orrery.Field.notes: "Notes"
 Orrery.Field.locked: "Locked"
@@ -608,7 +629,15 @@ Orrery.About.stretch: "How long it is compared with its width: 1 is a ball and 2
 Orrery.About.wobble: "How much it wobbles while it turns, in degrees. 0 is steady."
 Orrery.About.tail: "Has a tail near a star, as a comet does."
 Orrery.About.movement: "Whether it goes round, stays at the same place on its orbit, or stands at a fixed place."
-Orrery.About.content: "What the game loads there: the path of a level or object in this project."
+Orrery.About.model: "A model of this project to show in place of the plain ball."
+Orrery.About.material: "A material of this project for the whole body. With no model, the ball wears it."
+Orrery.About.content: "A level or object of this project that the game loads there. It goes before a model and material."
+Orrery.About.turn_x: "Turns it round its X axis, for one that lies on its side."
+Orrery.About.turn_y: "Turns it round its Y axis, for one that faces the wrong way."
+Orrery.About.turn_z: "Turns it round its Z axis, for one that lies on its side."
+Orrery.About.move_x: "Moves the model along its X axis, in metres of the model itself."
+Orrery.About.move_y: "Moves the model along its Y axis, in metres of the model itself."
+Orrery.About.move_z: "Moves the model along its Z axis, in metres of the model itself."
 Orrery.About.tags: "Words to find it by, with commas between them. The game can read them too."
 Orrery.About.notes: "Anything to remember. Only the editor shows it."
 Orrery.About.locked: "Keeps it from being changed by accident."

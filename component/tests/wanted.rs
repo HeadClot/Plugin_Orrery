@@ -1,7 +1,11 @@
 //! What a solar system becomes in a level.
 
-use orrery_component::wanted::{bodies, find, Choices, Content, Wanted};
+use std::sync::Arc;
+
+use orrery_component::models::{Model, Part};
+use orrery_component::wanted::{bodies, find, Choices, Content, Wanted, Worn};
 use orrery_core::constants::AU_KM;
+use orrery_core::model::OwnLook;
 use orrery_core::{Body, BodyId, Kind, Orbit, System};
 
 fn id(text: &str) -> BodyId {
@@ -16,6 +20,10 @@ fn choices(origin: &str) -> Choices {
         easy: false,
         days: 0.0,
     }
+}
+
+fn no_model(_: &OwnLook) -> Option<Arc<Model>> {
+    None
 }
 
 /// A star with a planet, and a moon round the planet.
@@ -51,18 +59,18 @@ fn far(body: &Wanted) -> f64 {
 #[test]
 fn the_chosen_body_is_in_the_middle_and_the_rest_around_it() {
     let system = system();
-    let from_star = bodies(&system, &choices(""));
+    let from_star = bodies(&system, &choices(""), &no_model);
     assert_eq!(far(named(&from_star, "sun")), 0.0);
     assert!((far(named(&from_star, "home")) - AU_KM * 1000.0).abs() < 1.0);
 
-    let from_home = bodies(&system, &choices("Home"));
+    let from_home = bodies(&system, &choices("Home"), &no_model);
     assert_eq!(far(named(&from_home, "home")), 0.0);
     assert!((far(named(&from_home, "luna")) - 384_400_000.0).abs() < 1e-3);
 }
 
 #[test]
 fn parents_come_before_their_children() {
-    let order: Vec<_> = bodies(&system(), &choices(""))
+    let order: Vec<_> = bodies(&system(), &choices(""), &no_model)
         .iter()
         .map(|body| body.id.as_str().to_owned())
         .collect();
@@ -71,13 +79,13 @@ fn parents_come_before_their_children() {
 
 #[test]
 fn an_origin_that_is_gone_falls_back_to_the_middle() {
-    let all = bodies(&system(), &choices("nowhere"));
+    let all = bodies(&system(), &choices("nowhere"), &no_model);
     assert_eq!(far(named(&all, "sun")), 0.0);
 }
 
 #[test]
 fn the_light_has_the_chosen_strength_at_the_middle() {
-    let all = bodies(&system(), &choices("home"));
+    let all = bodies(&system(), &choices("home"), &no_model);
     let sun = named(&all, "sun");
     let light = sun.look.light.as_ref().expect("a star gives light");
     let strength = f64::from(light.candelas) / (far(sun) * far(sun));
@@ -94,7 +102,7 @@ fn linked_content_replaces_the_sphere() {
     };
     link(&mut system, "home", "scene/home.level");
     link(&mut system, "luna", "Base.class");
-    let all = bodies(&system, &choices(""));
+    let all = bodies(&system, &choices(""), &no_model);
     let home = &named(&all, "home").look;
     assert_eq!(
         home.content,
@@ -126,7 +134,7 @@ fn easy_to_see_keeps_everything_apart() {
         let system = orrery_core::from_text(sample).unwrap().system;
         let mut choices = choices("");
         choices.easy = true;
-        let shown = bodies(&system, &choices);
+        let shown = bodies(&system, &choices, &no_model);
         let balls: Vec<_> = shown
             .iter()
             .filter_map(|body| Some((body, f64::from(body.look.ball.as_ref()?.radius_m))))
@@ -153,10 +161,10 @@ fn easy_to_see_keeps_everything_apart() {
 #[test]
 fn time_moves_bodies_and_changes_nothing_else() {
     let system = system();
-    let start = bodies(&system, &choices(""));
+    let start = bodies(&system, &choices(""), &no_model);
     let mut later = choices("");
     later.days = 91.0;
-    let later = bodies(&system, &later);
+    let later = bodies(&system, &later, &no_model);
     assert_ne!(named(&start, "home").place, named(&later, "home").place);
     for (before, after) in start.iter().zip(&later) {
         assert_eq!(
@@ -165,4 +173,74 @@ fn time_moves_bodies_and_changes_nothing_else() {
             before.name
         );
     }
+}
+
+fn with_look(look: OwnLook) -> System {
+    let mut system = system();
+    let home = system.bodies.get_mut(&id("home")).expect("it is there");
+    home.look = Some(look);
+    system
+}
+
+/// A model of 40 m with two parts.
+fn two_parts(_: &OwnLook) -> Option<Arc<Model>> {
+    let part = |name: &str| Part {
+        source: None,
+        name: name.to_owned(),
+    };
+    Some(Arc::new(Model {
+        half_m: 20.0,
+        parts: vec![part("rock"), part("ice")],
+        ..Model::default()
+    }))
+}
+
+#[test]
+fn a_look_replaces_the_plain_sphere() {
+    let material = with_look(OwnLook {
+        material_assets: vec!["Lava.material".into()],
+        turn_deg: [0.0, 90.0, 0.0],
+        ..OwnLook::default()
+    });
+    let all = bodies(&material, &choices(""), &no_model);
+    let ball = named(&all, "home").look.ball.clone().expect("a ball");
+    assert_eq!(ball.worn, Worn::Material("Lava.material".into()));
+    assert_eq!(ball.turn_deg, [0.0, 90.0, 0.0]);
+
+    let model = |materials: &[&str]| {
+        with_look(OwnLook {
+            mesh_asset: Some("Rock.mesh".into()),
+            material_assets: materials.iter().map(|one| (*one).to_owned()).collect(),
+            ..OwnLook::default()
+        })
+    };
+    let worn = |system: &System| {
+        let all = bodies(system, &choices(""), &two_parts);
+        let ball = named(&all, "home").look.ball.clone().expect("a ball");
+        let Worn::Model { materials, .. } = ball.worn else {
+            panic!("it is a model");
+        };
+        let names = materials.into_iter();
+        names
+            .map(|(part, name)| (part.name, name))
+            .collect::<Vec<_>>()
+    };
+    let pair = |part: &str, name: &str| (part.to_owned(), name.to_owned());
+    assert_eq!(worn(&model(&[])), []);
+    assert_eq!(worn(&model(&["A"])), [pair("rock", "A"), pair("ice", "A")]);
+    assert_eq!(worn(&model(&["", "B"])), [pair("ice", "B")]);
+}
+
+#[test]
+fn a_missing_model_leaves_a_plain_sphere() {
+    let system = with_look(OwnLook {
+        mesh_asset: Some("Gone.mesh".into()),
+        material_assets: vec!["Lava.material".into()],
+        turn_deg: [10.0, 0.0, 0.0],
+        ..OwnLook::default()
+    });
+    let all = bodies(&system, &choices(""), &no_model);
+    let ball = named(&all, "home").look.ball.clone().expect("a ball");
+    assert_eq!(ball.worn, Worn::Plain);
+    assert_eq!(ball.turn_deg, [0.0; 3]);
 }

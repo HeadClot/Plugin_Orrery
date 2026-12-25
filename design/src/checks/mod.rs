@@ -56,6 +56,8 @@ pub enum Check {
     Widow,
     /// Its level or class is not in the project.
     Content,
+    /// The model or material of its own look is missing.
+    Look,
     /// Passes through its parent, or its other half.
     Hit,
     /// Touches a neighbour.
@@ -89,6 +91,7 @@ impl Check {
             Self::Loop => "loop",
             Self::Widow => "widow",
             Self::Content => "content",
+            Self::Look => "look",
             Self::Hit => "hit",
             Self::Touch => "touch",
             Self::Far => "far",
@@ -110,6 +113,7 @@ impl Check {
             | Self::Loop
             | Self::Widow
             | Self::Content
+            | Self::Look
             | Self::Hit
             | Self::Touch => Level::Error,
             Self::Far
