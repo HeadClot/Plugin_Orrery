@@ -10,6 +10,7 @@
 //! - [`text`]: values that are lists, as text.
 
 mod body;
+mod jump;
 mod orbit;
 mod other;
 mod own;
@@ -363,6 +364,7 @@ pub fn all() -> impl Iterator<Item = &'static Field> {
         body::FIELDS,
         own::FIELDS,
         other::FIELDS,
+        jump::FIELDS,
     ];
     bodies.into_iter().chain([system::FIELDS]).flatten()
 }

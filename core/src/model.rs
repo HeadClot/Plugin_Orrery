@@ -516,12 +516,109 @@ pub struct Jump {
     /// Whether the far end leads back here.
     #[serde(default = "yes")]
     pub two_way: bool,
+    /// How wide the ball of space is that a ship flies into, in metres. Never
+    /// scaled: it is a size a ship meets.
+    #[serde(default = "Jump::mouth", skip_serializing_if = "Jump::is_mouth")]
+    pub mouth_m: f64,
+    /// How long a ship is in the tunnel.
+    #[serde(default = "Jump::tunnel", skip_serializing_if = "Jump::is_tunnel")]
+    pub tunnel_seconds: f64,
+    #[serde(default, skip_serializing_if = "JumpStart::is_fly_in")]
+    pub start: JumpStart,
+    /// The fastest a ship comes out, in metres per second. It keeps the speed it
+    /// came with up to this.
+    #[serde(
+        default = "Jump::exit_speed",
+        skip_serializing_if = "Jump::is_exit_speed"
+    )]
+    pub exit_speed_m_s: f64,
+    /// Which way a ship comes out, turned from facing the middle of the system:
+    /// round to the side, in degrees.
+    #[serde(default, skip_serializing_if = "is_no_turn")]
+    pub exit_turn_deg: f64,
+    /// The same, up (above 0) or down.
+    #[serde(default, skip_serializing_if = "is_no_turn")]
+    pub exit_tilt_deg: f64,
+    /// The game has to reveal it before it can be used.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub hidden_at_first: bool,
     #[serde(flatten)]
     pub other: Map<String, Value>,
 }
 
+/// How a jump starts.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum JumpStart {
+    /// By flying into the mouth.
+    #[default]
+    FlyIn,
+    /// The game starts it: for permits and toll gates.
+    Ask,
+}
+
+impl JumpStart {
+    fn is_fly_in(&self) -> bool {
+        *self == Self::FlyIn
+    }
+}
+
+impl Jump {
+    pub const MOUTH_M: f64 = 200.0;
+    pub const TUNNEL_SECONDS: f64 = 12.0;
+    pub const EXIT_SPEED_M_S: f64 = 500.0;
+
+    fn mouth() -> f64 {
+        Self::MOUTH_M
+    }
+
+    fn tunnel() -> f64 {
+        Self::TUNNEL_SECONDS
+    }
+
+    fn exit_speed() -> f64 {
+        Self::EXIT_SPEED_M_S
+    }
+
+    fn is_mouth(value: &f64) -> bool {
+        *value == Self::MOUTH_M
+    }
+
+    fn is_tunnel(value: &f64) -> bool {
+        *value == Self::TUNNEL_SECONDS
+    }
+
+    fn is_exit_speed(value: &f64) -> bool {
+        *value == Self::EXIT_SPEED_M_S
+    }
+}
+
+/// A two-way link that leads nowhere yet, with the usual settings.
+impl Default for Jump {
+    fn default() -> Self {
+        Self {
+            to_system_id: String::new(),
+            to_system_asset: String::new(),
+            to_body: BodyId::new(""),
+            two_way: true,
+            mouth_m: Self::MOUTH_M,
+            tunnel_seconds: Self::TUNNEL_SECONDS,
+            start: JumpStart::FlyIn,
+            exit_speed_m_s: Self::EXIT_SPEED_M_S,
+            exit_turn_deg: 0.0,
+            exit_tilt_deg: 0.0,
+            hidden_at_first: false,
+            other: Map::new(),
+        }
+    }
+}
+
 fn yes() -> bool {
     true
+}
+
+fn is_no_turn(value: &f64) -> bool {
+    *value == 0.0
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]

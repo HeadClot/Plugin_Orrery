@@ -6,8 +6,9 @@ out stars, planets, moons, asteroid belts and their orbits by hand, and get a sy
 An orrery is a mechanical model of a solar system.
 
 > **Early development.** You can lay out a system on a map or by typing values, check it, let time run, save it, and place
-> it in a level. All automatic tests pass. They cover the file, the maths, the checks and the rules of
-> editing well, but hardly the panels: those were tried by hand, though not every detail.
+> it in a level, and jump between systems. Automatic tests cover the file, the maths, the checks and the rules of editing
+> well, but hardly the panels: those were tried by hand, though not every detail. The newest parts have tests that have
+> not been run yet; the table below says which.
 
 ![Orrery in the Pulsar editor: presets and the list of bodies on the left, the map in the middle, settings on the right, time and problems below](docs/images/map-top.png)
 *The Halcyon sample, spread out so that everything can be read. The green band is the habitable zone.*
@@ -64,6 +65,7 @@ It does not simulate gravity between bodies (orbits are fixed paths), sculpt pla
 | Stations, satellites, gates and other man-made things | New: tried in the editor and in a packaged game, its tests were not all rerun |
 | Bases on the ground, planets that turn, own values | New: tried in Play and in a packaged game, their new rows in the inspector not clicked, tests not all rerun |
 | Filling an orbit with copies of a structure | New: not clicked through, its tests were not all rerun |
+| Jump points: linking two systems, and flying through in a game with a plain tunnel | New: JUMP_STATE |
 | Map edits show in the level at once; *Easy to see* sizes while editing; planets that move in Play | New: tried by hand, its tests pass |
 
 ## Install
@@ -259,7 +261,7 @@ farthest they get within 30 days to 10,000 years from day 0. Click a day in the 
 
 ### Your own presets
 
-*Compiles; its tests have not been run.*
+*Tried in the editor; its tests were not all rerun.*
 
 ![Making a ring station called Depot with New custom body: a name, what it starts as, then Create and place](docs/images/new-custom-body.gif)
 *A new kind of station, made and placed in one go.*
@@ -354,8 +356,26 @@ if let Some(system) = StarSystem::on(cx.world, star_system_object) {
 }
 ```
 
-Blueprints have the same under *Solar System*: Has Body, Body Position, Body Velocity, Body Parent, Body Number, Body
-Object and Center On Body.
+Blueprints have the same under *Solar System*: Has Body, Current Day, Body Position, Body Velocity, Body Front, Body Type
+Name, Body Parent, Body Number, Body Object and Center On Body, and the nodes for [own values](#own-values) and
+[jump points](#jump-points-between-systems).
+
+### Jump points between systems
+
+Select a jump point (or a structure, such as a jump gate) and use **Leads to** in the inspector. Choose another system of the project and one of its points, or **Make one there** to add a point far from that system's star. With **Two-way** on, both ends lead to each other. **Go to the other end** opens the other system with that point selected, and the problem list reports an end that is missing or does not lead back. Linked systems are packed with the game.
+
+#### Flying through
+
+In a game, a ship that comes within a point's arrival distance wakes it. Fly into its mouth and you go through a tunnel and come out at the other end, facing away from the point, with the speed you came with (up to a limit). The inspector sets each point's mouth width, time in the tunnel, fastest way out, which way out, whether it waits for the game to ask, and whether it is hidden at first.
+
+- **Who flies:** the object the player possesses, or the one the game names with *Set Traveller*, or else the level's camera object. The game's free camera cannot be taken through.
+- **Far out:** physics stops moving things that are thousands of kilometres from the middle of the world. Use *Center On Body* on the point before the last approach.
+- **Ships with their own flight code:** a physics body is given its speed. Code that keeps a speed of its own takes it from *On Jump Arrived*.
+- **What stays behind:** every body of the old system is made anew, so linked classes start again. Keep what must be remembered in the game instance.
+- **Events:** *On Jump Point Woke*, *Jump Point Opened*, *Jump Started*, *Jump Arrived*, *Jump Refused* and *Jump Failed*.
+- **Nodes:** *Jump Point Count*, *Jump Point*, *Jump Point State*, *Jump Point Distance*, *Jump Destination*, *Lock Jump Point*, *Reveal Jump Point*, *Jump*, *Cancel Jump* and *Set Traveller*. Saved games keep what is locked and revealed.
+
+The tunnel is plain for now. AI assistants cannot link points yet.
 
 ### Keys and mouse
 
@@ -402,16 +422,12 @@ Copy one from `samples/` into your project and double-click it.
 | File | What it shows |
 |---|---|
 | `halcyon` | A made-up system with moons, a belt, a ring and a comet |
+| `outpost` | One planet and its moon with every kind of structure |
 | `real_sun` | The Sun, its eight planets and the Moon |
 | `twin_suns` | Two stars round a shared balance point |
 | `broken` | One of each mistake the warnings look for. Try the fixes on it |
 | `crowded` | 200 bodies and 5 belts, for measuring speed |
-
-### Jump points between systems
-
-Select a jump point (or a structure, such as a jump gate) and use **Leads to** in the inspector. Choose another system of the project and one of its points, or **Make one there** to add a point far from that system's star. With **Two-way** on, both ends lead to each other. **Go to the other end** opens the other system with that point selected, and the problem list reports an end that is missing or does not lead back. Linked systems are packed with the game.
-
-The link is stored only: ships cannot fly through yet.
+| `sol`, `alpha_centauri` | Our solar system and our nearest neighbour, with a jump between them. Put both in `assets/systems` |
 
 ## Known limits
 
@@ -426,15 +442,18 @@ The link is stored only: ships cannot fly through yet.
   they are closed, so Orrery is not told. Open levels can show the discarded work until the editor starts again
   ([reported](https://github.com/Far-Beyond-Pulsar/Pulsar-Native/issues/2653)).
 - A default key that you *remove* in the settings can come back until the settings are applied again.
+- A jump cannot take the game's free camera through, only a possessed object, a named one or the level's camera object.
+- A ship thousands of kilometres from the middle of the world cannot fly to a jump point until *Center On Body* puts the
+  point in the middle.
 
 ## For developers
 
 | Crate | Folder | What |
 |---|---|---|
 | `orrery_plugin` | `.` | The root: the one place that registers the file type and its editor |
-| `orrery_core` | `core/` | The file, orbits, units, belts and game scales. No engine, no UI |
+| `orrery_core` | `core/` | The file, orbits, units, belts, game scales and the rules of a jump. No engine, no UI |
 | `orrery_design` | `design/` | The map's maths, the presets and the rules of editing. No engine, no UI |
-| `orrery_component` | `component/` | Solar systems in levels, and the questions game code can ask. The part a game links |
+| `orrery_component` | `component/` | Solar systems in levels, jumps and their tunnel, and the questions game code can ask. The part a game links |
 | `orrery_editor` | `editor/` | The tab that opens a system, and the map drawn on the graphics card |
 
 `.starsystem` is JSON. Only what the designer decided is saved; gravity, density and orbit time are worked out. Bodies

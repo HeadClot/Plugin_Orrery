@@ -9,6 +9,14 @@ description = "Solar systems in a level (pulsar.orrery): the solar system compon
 [features]
 # The file picker of the inspector.
 editor = ["dep:gpui-ce", "dep:ui_common"]
+# What Orrery draws itself. A dedicated server builds without it.
+gpu = [
+    "dep:wgpu",
+    "dep:bytemuck",
+    "dep:helio-core",
+    "dep:helio-feature-api",
+    "dep:helio-frame-api",
+]
 
 [dependencies]
 orrery_core = { workspace = true }
@@ -38,6 +46,12 @@ glam = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }
 tracing = { workspace = true }
+# The tunnel's pass.
+wgpu = { workspace = true, optional = true }
+bytemuck = { workspace = true, features = ["derive"], optional = true }
+helio-core = { workspace = true, optional = true }
+helio-feature-api = { workspace = true, optional = true }
+helio-frame-api = { workspace = true, optional = true }
 gpui-ce = { workspace = true, optional = true }
 ui_common = { workspace = true, optional = true }
 

@@ -17,11 +17,16 @@ rust_i18n::i18n!("locales", fallback = "en");
 
 #[cfg(feature = "editor")]
 mod editor;
+mod events;
+#[cfg(feature = "gpu")]
+mod rendering;
 mod runtime;
 
 /// Everything the plugin registers.
 pub fn build(p: &mut pulsar_plugins::PluginBuilder) {
     runtime::build(p);
+    #[cfg(feature = "gpu")]
+    rendering::build(p);
     #[cfg(feature = "editor")]
     editor::build(p);
 }

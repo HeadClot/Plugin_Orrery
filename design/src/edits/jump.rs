@@ -75,7 +75,7 @@ mod tests {
             to_system_asset: format!("assets/systems/{system}.starsystem"),
             to_body: body.clone(),
             two_way: true,
-            other: Default::default(),
+            ..Default::default()
         }
     }
 

@@ -83,6 +83,12 @@ pub struct StarSystemComponent {
     /// about 2.
     #[property(min = 0.0, max = 100.0, step = 0.1, category = "Light")]
     pub light_strength: f32,
+    /// The jump points the game locked, so that saved games keep them. Not shown.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub locked_jumps: Vec<String>,
+    /// The hidden jump points the game revealed. Not shown.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub revealed_jumps: Vec<String>,
 }
 
 impl Default for StarSystemComponent {
@@ -101,6 +107,8 @@ impl Default for StarSystemComponent {
             turn_hours_per_second: 0.01,
             star_light: true,
             light_strength: 2.0,
+            locked_jumps: Vec::new(),
+            revealed_jumps: Vec::new(),
         }
     }
 }

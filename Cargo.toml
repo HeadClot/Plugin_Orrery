@@ -7,11 +7,15 @@ publish = false
 description = "Orrery (pulsar.orrery): the plugin's root crate, the one place it registers what a game needs (always) and the editor (with `editor`)"
 
 [features]
+default = ["gpu"]
+# What draws the jump tunnel. A dedicated server builds the plugin without it.
+gpu = ["orrery_component/gpu", "engine_backend/render", "dep:helio"]
 # The plugin as a library of its own, loaded by the editor from plugins/editor:
 # cargo build -p <this package> --release --features dll
 dll = ["editor", "dep:plugin_editor_api", "plugin_editor_api/editor", "plugin_editor_api/shared-dylibs"]
 # The editor's side: the .starsystem editor, the file picker and the Create menu.
 editor = [
+    "gpu",
     "dep:ui_common",
     "dep:orrery_editor",
     "dep:plugin_manager",
@@ -32,7 +36,14 @@ orrery_component = { workspace = true }
 engine_backend = { path = "../../../crates/core/engine_backend", default-features = false }
 engine_fs = { workspace = true }
 pulsar_world_registry = { workspace = true }
+# The events scripts hear from jump points.
+pulsar_events = { workspace = true }
+inventory = { workspace = true }
 ui_types_common = { workspace = true }
+tracing = { workspace = true }
+pulsar_scenedb = { workspace = true }
+# The renderer config a render feature is registered with.
+helio = { workspace = true, optional = true }
 # The editor.
 orrery_editor = { workspace = true, optional = true }
 plugin_manager = { workspace = true, optional = true }

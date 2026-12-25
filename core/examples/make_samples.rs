@@ -575,7 +575,7 @@ fn leads_to(body: &str) -> Jump {
         to_system_asset: "assets/not_there.starsystem".to_owned(),
         to_body: BodyId::new(body),
         two_way: true,
-        other: Default::default(),
+        ..Default::default()
     }
 }
 
@@ -705,6 +705,127 @@ fn crowded() -> System {
     m.system
 }
 
+/// The three stars of Alpha Centauri, with the two planets known to go round
+/// Proxima. Sizes and orbits are the published ones, rounded; where each body is
+/// along its orbit is not.
+fn alpha_centauri() -> System {
+    let mut m = Maker::new("Alpha Centauri", 7);
+    let balance = small(Kind::Barycentre, 1.0, 1.0, "#94a3b8");
+    let middle = m.add(
+        "Alpha Centauri AB",
+        &balance,
+        None,
+        orbit(0.0, 0.0, 0.0, 0.0),
+    );
+    m.change(&middle, |body| {
+        (body.radius_km, body.mass_kg) = (None, None);
+    });
+    let (heavy, light) = (1.079, 0.909);
+    let gap = 23.3 * AU_KM;
+    let a = star(1.218, heavy, "#ffd99a", (5790.0, 1.52));
+    let b = star(0.859, light, "#ffc37a", (5260.0, 0.50));
+    // Each goes round the balance point as far out as the other is heavy.
+    let one = m.add(
+        "Alpha Centauri A",
+        &a,
+        Some(&middle),
+        orbit(gap * light / (heavy + light), 0.519, 0.0, 0.0),
+    );
+    let mut across = orbit(gap * heavy / (heavy + light), 0.519, 0.0, 0.0);
+    across.orbit_direction_deg = 180.0;
+    let two = m.add("Alpha Centauri B", &b, Some(&middle), across);
+    for (id, mate) in [(&one, &two), (&two, &one)] {
+        m.change(id, |body| body.pair_with = Some(mate.clone()));
+    }
+    let red = star(0.154, 0.122, "#ff6a45", (2990.0, 0.0016));
+    let proxima = m.add(
+        "Proxima Centauri",
+        &red,
+        Some(&middle),
+        orbit(8_700.0 * AU_KM, 0.5, 0.0, 140.0),
+    );
+    let inner = world(
+        Kind::Planet,
+        SurfaceClass::Rocky,
+        0.69 * EARTH_RADIUS_KM,
+        0.26 * EARTH_MASS_KG,
+        "#a9927c",
+    );
+    m.add(
+        "Proxima d",
+        &inner,
+        Some(&proxima),
+        orbit(0.0289 * AU_KM, 0.0, 0.0, 40.0),
+    );
+    let outer = world(
+        Kind::Planet,
+        SurfaceClass::Rocky,
+        1.03 * EARTH_RADIUS_KM,
+        1.07 * EARTH_MASS_KG,
+        "#c08a6a",
+    );
+    m.add(
+        "Proxima b",
+        &outer,
+        Some(&proxima),
+        orbit(0.0486 * AU_KM, 0.0, 0.0, 250.0),
+    );
+    m.system
+}
+
+/// Our solar system and Alpha Centauri with a two-way jump between them. Put
+/// both files in `assets/systems`: that is where each looks for the other.
+fn linked() -> [System; 2] {
+    let point = |system: &mut System, seed: u64, parent: &str, out_au: f64| {
+        let parent = system
+            .bodies
+            .values()
+            .find(|body| body.name == parent)
+            .map(|body| body.id.clone())
+            .expect("the body the point goes round");
+        let mut m = Maker {
+            order: system.bodies.len() as f64,
+            random: Random::new(seed),
+            system: system.clone(),
+        };
+        let id = m.build("Jump point", "gate", &parent, out_au * AU_KM, 20.0);
+        m.change(&id, |body| {
+            body.kind = Kind::Marker;
+            body.look = None;
+            body.marker = Some(Marker {
+                icon: "jump_point".to_owned(),
+                capture_radius_km: 1000.0,
+                other: Default::default(),
+            });
+        });
+        *system = m.system;
+        id
+    };
+    let mut sol = real_sun();
+    let mut centauri = alpha_centauri();
+    let from_sol = point(&mut sol, 8, "Sun", 45.0);
+    let from_centauri = point(&mut centauri, 9, "Alpha Centauri AB", 80.0);
+    let link = |system: &mut System, id: &BodyId, name: &str, file: &str, far: &BodyId| {
+        if let Some(body) = system.bodies.get_mut(id) {
+            body.name = format!("{name} point");
+            body.jump = Some(Jump {
+                to_system_asset: format!("assets/systems/{file}.starsystem"),
+                to_body: far.clone(),
+                ..Default::default()
+            });
+        }
+    };
+    link(
+        &mut sol,
+        &from_sol,
+        "Alpha Centauri",
+        "alpha_centauri",
+        &from_centauri,
+    );
+    link(&mut centauri, &from_centauri, "Sol", "sol", &from_sol);
+    [sol, centauri]
+}
+
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let name = std::env::args().nth(1).unwrap_or_default();
     let system = match name.as_str() {
@@ -714,8 +835,13 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         "broken" => broken(),
         "crowded" => crowded(),
         "outpost" => outpost(),
+        "sol" => linked()[0].clone(),
+        "alpha_centauri" => linked()[1].clone(),
         _ => {
-            return Err("name one: halcyon, real_sun, twin_suns, broken, crowded or outpost".into())
+            return Err(
+                "name one: halcyon, real_sun, twin_suns, broken, crowded, outpost, sol or alpha_centauri"
+                    .into(),
+            )
         }
     };
     print!("{}", to_text(&system)?);

@@ -157,7 +157,7 @@ fn link_far_end(
             to_system_asset: near.asset.clone(),
             to_body: near.body.clone(),
             two_way: true,
-            other: Default::default(),
+            ..Default::default()
         };
         set(&mut far, &id, Some(back));
     }
@@ -170,7 +170,7 @@ fn link_far_end(
         to_system_asset: asset.to_owned(),
         to_body: id,
         two_way,
-        other: Default::default(),
+        ..Default::default()
     })
 }
 
@@ -285,7 +285,7 @@ impl StarSystemEditor {
                 to_system_asset: near.asset.clone(),
                 to_body,
                 two_way,
-                other: Default::default(),
+                ..Default::default()
             };
             set(system, &near.body, Some(jump(to.clone(), two_way)));
             if two_way {

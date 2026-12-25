@@ -40,6 +40,22 @@ impl StarSystem {
         })
     }
 
+    /// The solar system of one component, without looking for it on an object.
+    pub(crate) fn of(world: &World, owner: Entity, component: Entity) -> Option<Self> {
+        let chosen = world.get::<StarSystemComponent>(component)?;
+        Some(Self {
+            turn: sync::turning(world, component, chosen),
+            system: library::now(&chosen.system_asset)?,
+            origin_body: chosen.origin_body.clone(),
+            owner,
+            component,
+        })
+    }
+
+    pub(crate) fn component(&self) -> Entity {
+        self.component
+    }
+
     /// Everything in the file.
     pub fn system(&self) -> &System {
         &self.system

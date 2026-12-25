@@ -11,6 +11,7 @@ use pulsar_scenedb::Entity;
 use pulsar_script_vm::{Host, NativeBuilder, NativeFn, Obj};
 
 use crate::ask::StarSystem;
+use crate::jump;
 
 /// What the names of the functions start with.
 pub const NAMESPACE: &str = "orrery";
@@ -30,6 +31,17 @@ pub fn all() -> Vec<NativeFn> {
         own_flag(),
         object(),
         center_on(),
+        jump_point_count(),
+        jump_point(),
+        jump_state(),
+        jump_destination(),
+        jump_destination_point(),
+        jump_distance(),
+        lock_jump(),
+        reveal_jump(),
+        jump_now(),
+        cancel_jump(),
+        set_traveller(),
     ]
 }
 
@@ -278,5 +290,171 @@ fn center_on() -> NativeFn {
     .build(|host: &mut Host, system: Entity, body: String| {
         host.world_mut()
             .is_ok_and(|world| StarSystem::center_on(world, system, &body))
+    })
+}
+
+fn jump_point_count() -> NativeFn {
+    node(
+        "orrery::jump_point_count",
+        "Jump Point Count",
+        "How many linked jump points the solar system on `system` has now.",
+    )
+    .params(["system"])
+    .side_effect_free()
+    .build(|host: &mut Host, system: Entity| {
+        StarSystem::on(host.world(), system)
+            .map_or(0, |found| jump::points(found.system()).count() as i64)
+    })
+}
+
+fn jump_point() -> NativeFn {
+    node(
+        "orrery::jump_point",
+        "Jump Point",
+        "The name of a linked jump point: the first has `index` 0. Empty if there \
+         is none with that number.",
+    )
+    .params(["system", "index"])
+    .side_effect_free()
+    .build(|host: &mut Host, system: Entity, index: i64| {
+        let found = StarSystem::on(host.world(), system);
+        found
+            .and_then(|found| {
+                let index = usize::try_from(index).ok()?;
+                let body = jump::points(found.system()).nth(index)?;
+                Some(body.name.clone())
+            })
+            .unwrap_or_default()
+    })
+}
+
+fn jump_state() -> NativeFn {
+    node(
+        "orrery::jump_state",
+        "Jump Point State",
+        "What the jump point `point` is doing: hidden, closed, waiting, opening, \
+         open, in use or arriving. Empty if it is not a linked jump point.",
+    )
+    .params(["system", "point"])
+    .side_effect_free()
+    .build(|host: &mut Host, system: Entity, point: String| {
+        jump::state(host.world(), system, &point)
+            .map_or_else(String::new, |state| state.name().to_owned())
+    })
+}
+
+fn jump_destination() -> NativeFn {
+    node(
+        "orrery::jump_destination",
+        "Jump Destination",
+        "The name of the solar system the jump point `point` leads to.",
+    )
+    .params(["system", "point"])
+    .side_effect_free()
+    .build(|host: &mut Host, system: Entity, point: String| {
+        jump::destination(host.world(), system, &point)
+            .map(|(far, _)| far)
+            .unwrap_or_default()
+    })
+}
+
+fn jump_destination_point() -> NativeFn {
+    node(
+        "orrery::jump_destination_point",
+        "Jump Destination Point",
+        "The name of the point that `point` comes out at. Empty until the other \
+         system has been read, which starts when this is first asked.",
+    )
+    .params(["system", "point"])
+    .side_effect_free()
+    .build(|host: &mut Host, system: Entity, point: String| {
+        jump::destination(host.world(), system, &point)
+            .map(|(_, far)| far)
+            .unwrap_or_default()
+    })
+}
+
+fn jump_distance() -> NativeFn {
+    node(
+        "orrery::jump_distance",
+        "Jump Point Distance",
+        "Metres from the traveller to the jump point `point`. 0 if there is no \
+         such point or no traveller. For where it is, use Body Position.",
+    )
+    .params(["system", "point"])
+    .side_effect_free()
+    .build(|host: &mut Host, system: Entity, point: String| {
+        jump::distance_m(host.world(), system, &point).unwrap_or_default()
+    })
+}
+
+fn lock_jump() -> NativeFn {
+    node(
+        "orrery::lock_jump",
+        "Lock Jump Point",
+        "Locks (`locked` yes) or unlocks the jump point `point`. A locked point \
+         refuses whoever flies in. Saved games keep it.",
+    )
+    .params(["system", "point", "locked"])
+    .build(
+        |host: &mut Host, system: Entity, point: String, locked: bool| {
+            host.world_mut()
+                .is_ok_and(|world| jump::set_locked(world, system, &point, locked))
+        },
+    )
+}
+
+fn reveal_jump() -> NativeFn {
+    node(
+        "orrery::reveal_jump",
+        "Reveal Jump Point",
+        "Makes a jump point that was hidden at first work from now on.",
+    )
+    .params(["system", "point"])
+    .build(|host: &mut Host, system: Entity, point: String| {
+        host.world_mut()
+            .is_ok_and(|world| jump::reveal(world, system, &point))
+    })
+}
+
+fn jump_now() -> NativeFn {
+    node(
+        "orrery::jump",
+        "Jump",
+        "Starts the jump through `point`, for a point that asks first: it has to \
+         be open, with the traveller in its mouth. No if it cannot start.",
+    )
+    .params(["system", "point"])
+    .build(|host: &mut Host, system: Entity, point: String| {
+        host.world_mut()
+            .is_ok_and(|world| jump::start(world, system, &point))
+    })
+}
+
+fn cancel_jump() -> NativeFn {
+    node(
+        "orrery::cancel_jump",
+        "Cancel Jump",
+        "Stops the jump point that is opening. It opens again once the traveller \
+         has been away. No if none was.",
+    )
+    .params(["system"])
+    .build(|host: &mut Host, system: Entity| {
+        host.world_mut()
+            .is_ok_and(|world| jump::cancel(world, system))
+    })
+}
+
+fn set_traveller() -> NativeFn {
+    node(
+        "orrery::set_traveller",
+        "Set Traveller",
+        "Makes `object` the one the jump points watch and take through, in place \
+         of the object the player possesses.",
+    )
+    .params(["system", "object"])
+    .build(|host: &mut Host, system: Entity, object: Entity| {
+        host.world_mut()
+            .is_ok_and(|world| jump::set_traveller(world, system, object))
     })
 }
