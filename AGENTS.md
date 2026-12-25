@@ -41,6 +41,9 @@
   with only one group of tabs can get height 0 and look empty.
 - `on_release` does not run when a tab that the engine restored at startup is closed: the engine's dock keeps it. Do not
   build anything on it that must happen.
+- What the plugin does in the level editor is in `editor/src/level/`: Create, the ways to the map and back, and Focus. Tabs
+  are opened through `editor/src/open.rs`, always from a thread of its own. `create` of a `CreateEntry` runs while the
+  editor draws and the level is locked: only start work there.
 - `component/` is what games link. It never uses `orrery_design` or `orrery_editor`, and names meshes, lights and
   sub-levels by class name, so it needs none of those plugins.
 - What a body becomes in a level is worked out in `component/src/wanted.rs`, without engine objects. `sync.rs` compares

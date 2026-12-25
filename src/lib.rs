@@ -4,7 +4,7 @@
 //! The crates:
 //!
 //! - `orrery_core`: the file, orbits, units and belts. No engine, no UI.
-//! - `orrery_component`: a star system in a level. Games link it.
+//! - `orrery_component`: a solar system in a level. Games link it.
 //! - `orrery_design`: the rules of editing. No engine, no UI.
 //! - `orrery_editor`: the tab that opens a system.
 
@@ -27,7 +27,7 @@ pub fn build(p: &mut pulsar_plugins::PluginBuilder) {
 }
 
 // Hosts and tests reach the plugin's crates through its root. Game code asks
-// about star systems through `orrery_component`.
+// about solar systems through `orrery_component`.
 pub use orrery_component;
 pub use orrery_core;
 #[cfg(feature = "editor")]

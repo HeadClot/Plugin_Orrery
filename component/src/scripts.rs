@@ -30,11 +30,11 @@ pub fn all() -> Vec<NativeFn> {
 fn node(name: &str, title: &str, doc: &str) -> NativeBuilder {
     NativeFn::builder(name)
         .doc(doc)
-        .attr("category", "Star System")
+        .attr("category", "Solar System")
         .attr("display_name", title)
 }
 
-/// Asks `question` about the body `name` of the star system on `object`.
+/// Asks `question` about the body `name` of the solar system on `object`.
 fn about<T>(
     host: &Host,
     object: Entity,
@@ -50,7 +50,7 @@ fn has_body() -> NativeFn {
     node(
         "orrery::has_body",
         "Has Body",
-        "Whether the star system on `system` has a body with the name or id `body`.",
+        "Whether the solar system on `system` has a body with the name or id `body`.",
     )
     .params(["system", "body"])
     .side_effect_free()
@@ -63,7 +63,7 @@ fn position() -> NativeFn {
     node(
         "orrery::position",
         "Body Position",
-        "Where `body` (its name or id) of the star system on `system` is in the \
+        "Where `body` (its name or id) of the solar system on `system` is in the \
          level, in metres, `days` after time zero.",
     )
     .params(["system", "body", "days"])
@@ -134,7 +134,7 @@ fn object() -> NativeFn {
     node(
         "orrery::object",
         "Body Object",
-        "The object of `body` in the level. None until the star system is loaded.",
+        "The object of `body` in the level. None until the solar system is loaded.",
     )
     .params(["system", "body"])
     .side_effect_free()

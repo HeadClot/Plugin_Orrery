@@ -5,6 +5,7 @@ use crate::editing::{new_random, Message};
 use crate::file::FileState;
 use crate::inspector::Inspector;
 use crate::layout::Layout;
+use crate::level::show::Place;
 use crate::library::Library;
 use crate::map::{self, Map};
 use crate::menus::OpenMenu;
@@ -15,7 +16,7 @@ use crate::speak::Step;
 use crate::time::TimeBar;
 use glam::DVec2;
 use gpui::*;
-use orrery_core::{FileNote, Loaded, Random};
+use orrery_core::{BodyId, FileNote, Loaded, Random};
 use orrery_design::edits::parent::Keep;
 use plugin_editor_api::{DocumentId, Redo, SharedHistory, Undo, UndoService};
 use rust_i18n::t;
@@ -57,6 +58,10 @@ pub struct StarSystemEditor {
     /// The steps that can be undone. The editor's Edit menu sees them too.
     pub(crate) history: SharedHistory<Step>,
     pub(crate) random: Random,
+    /// The body to pick once the file is read: somebody asked for it in the level.
+    pub(crate) to_pick: Option<BodyId>,
+    /// Where the system was at the last look: in a level or not.
+    pub(crate) place: Place,
     /// What a mouse button that is down does.
     pub(crate) held: Option<Held>,
     /// Where the pointer last was during a drag.
@@ -142,6 +147,8 @@ impl StarSystemEditor {
             content: Content::Opening,
             history,
             random: new_random(),
+            to_pick: None,
+            place: Place::NoLevel,
             held: None,
             last_place: Point::default(),
             tip: None,
@@ -318,6 +325,7 @@ impl Panel for StarSystemEditor {
 
 impl Render for StarSystemEditor {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        self.look_for_level();
         self.fresh_problems(cx);
         self.fresh_measure(cx);
         let tab = v_flex()

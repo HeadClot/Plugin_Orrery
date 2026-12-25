@@ -147,7 +147,7 @@ impl StarSystemEditor {
         }
         card.asked = Some(next.clone());
         let system = map.system().clone();
-        let task = TaskDescription::new("Measure star system", "orrery", TaskDuration::Short);
+        let task = TaskDescription::new("Measure solar system", "orrery", TaskDuration::Short);
         card.working = Some(cx.in_task(
             task,
             move |_| {

@@ -60,6 +60,11 @@ fn plain(path: &Path) -> String {
     }
 }
 
+/// Whether two paths are the same file, however they are written.
+pub fn is_same_file(one: &Path, other: &Path) -> bool {
+    plain(one) == plain(other)
+}
+
 /// The system in `asset`, if it has been read. Starts reading it when it has
 /// not, or when the file changed. Never waits.
 pub fn peek(asset: &str) -> Option<Arc<System>> {
@@ -165,8 +170,20 @@ fn read(key: &Key) -> Option<Arc<System>> {
     match loaded {
         Ok(loaded) => Some(Arc::new(loaded.system)),
         Err(error) => {
-            tracing::warn!("the star system '{asset}' could not be read: {error}");
+            tracing::warn!("the solar system '{asset}' could not be read: {error}");
             None
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_path_is_the_same_file_however_it_is_written() {
+        let one = Path::new(r"assets\systems/a.starsystem");
+        assert!(is_same_file(one, Path::new("assets/systems/a.starsystem")) || !cfg!(windows));
+        assert!(!is_same_file(one, Path::new("assets/systems/b.starsystem")));
     }
 }

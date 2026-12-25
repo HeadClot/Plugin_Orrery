@@ -1,6 +1,7 @@
 //! The row of buttons above the panels.
 
 use crate::actions::{self, FitAll, Save, SpreadOut, TiltView, TrueScale, CONTEXT};
+use crate::level::show::{place_of, show, Place, Request};
 use crate::pointer::Command;
 use crate::StarSystemEditor;
 use gpui::*;
@@ -48,6 +49,7 @@ impl StarSystemEditor {
             .child(gap(cx))
             .child(self.tool_buttons(cx))
             .child(div().flex_1())
+            .child(self.level_button(cx))
             .child(self.menu_button())
     }
 
@@ -63,6 +65,47 @@ impl StarSystemEditor {
         } else {
             save
         }
+    }
+
+    /// Looks whether a level shows this system. Keeps the last answer while the
+    /// level is busy.
+    pub(crate) fn look_for_level(&mut self) {
+        let place = self.project.as_deref();
+        let place = place.map_or(Some(Place::NoLevel), |project| {
+            place_of(self.path(), project)
+        });
+        self.place = place.unwrap_or(self.place);
+    }
+
+    /// Goes to the level, or puts the system there first.
+    fn level_button(&self, cx: &mut Context<Self>) -> impl IntoElement {
+        let (label, tip) = match self.place {
+            Place::InALevel => (t!("Orrery.Level.Show"), t!("Orrery.Level.ShowTip")),
+            Place::NotYet => (t!("Orrery.Level.Put"), t!("Orrery.Level.PutTip")),
+            Place::NoLevel => (t!("Orrery.Level.Show"), t!("Orrery.Level.NoneOpen")),
+        };
+        Button::new("orrery-show-in-level")
+            .small()
+            .ghost()
+            .icon(IconName::Cube)
+            .label(label.to_string())
+            .tooltip(tip.to_string())
+            .disabled(self.place == Place::NoLevel || self.map().is_none())
+            .on_click(cx.listener(|this, _, _, _| this.show_in_level()))
+    }
+
+    fn show_in_level(&self) {
+        let (Some(map), Some(project)) = (self.map(), self.project.clone()) else {
+            return;
+        };
+        let selected = self.selected();
+        show(Request {
+            file: self.path().to_path_buf(),
+            project,
+            name: map.borrow().system().name.clone(),
+            // Of several, the first: the camera can look at one.
+            body: selected.into_iter().next(),
+        });
     }
 
     /// Every command, for whoever does not know its key.

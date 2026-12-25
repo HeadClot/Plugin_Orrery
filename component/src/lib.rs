@@ -1,6 +1,6 @@
 //! Solar systems in a level.
 //!
-//! - [`component`]: what a designer places: a star system and its file.
+//! - [`component`]: what a designer places: a solar system and its file.
 //! - [`library`]: the files in use, read in the background.
 //! - [`wanted`]: what each body should be in the level. No engine objects.
 //! - [`sync`]: makes the level match that, changing only what is different.

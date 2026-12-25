@@ -1,3 +1,4 @@
 # orrery plugin, level editor - en
 
-Orrery.Create.StarSystem: Star System
+Orrery.Create.StarSystem: Solar System
+Orrery.Open.Selected: "Open in Orrery: change the selected planet or solar system on the map"

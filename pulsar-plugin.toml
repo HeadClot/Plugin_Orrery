@@ -1,6 +1,6 @@
 # The `pulsar.orrery` plugin's descriptor. A project turns it on or off in its
 # Pulsar.toml (`[plugins]`). Turned off, the `.starsystem` file type, its editor
-# and the star systems in levels are absent. Its root crate carries this file
+# and the solar systems in levels are absent. Its root crate carries this file
 # (`pulsar_plugins::installed!`).
 id = "pulsar.orrery"
 name = "Orrery"

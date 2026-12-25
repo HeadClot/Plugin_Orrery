@@ -46,7 +46,7 @@ It does not simulate gravity between bodies (orbits are fixed paths), sculpt pla
 | Inspector, list of bodies, your own presets, panels you can arrange | New: tried by hand, its tests have not been run |
 | Warnings with one-click fixes, random systems that keep what you locked | New: tried by hand, its tests have not been run |
 | Zones on the map, a time bar, measuring two bodies, tools for AI assistants | New: tried by hand, its tests have not been run |
-| A star system in a level: spheres, starlight, linked levels and classes, questions from Rust and Blueprints | New: tried by hand, its tests have not been run. Bodies do not move yet: they stay where they are on day 0 |
+| A solar system in a level: spheres, starlight, linked levels and classes, questions from Rust and Blueprints | New: tried by hand, its tests have not been run. Bodies do not move yet: they stay where they are on day 0 |
 
 ## Install
 
@@ -207,17 +207,24 @@ and each change is one step to undo.
 
 ### In a level
 
-1. Choose *Star System* in the level editor's Create menu, and pick a `.starsystem` file in its properties. Every star,
+1. Choose *Solar System* in the level editor's Create menu, or press *Put in the level* on the map of a system. Every star,
    planet and moon appears at its real place on day 0, at its real size times the system's *size scale*.
 2. **Origin body** puts the body the player is at in the middle of the world, where things are most exact.
 3. **Star light** lights every body from its star. It casts no shadows.
 4. A body whose *Level or object* names a `.level` file or a class gets that instead of its sphere.
    For now, link a level to one body only: the engine cannot show the same level twice. A class can be used on many.
-5. Saving the system updates the levels that show it.
-6. A packaged game gets the `.starsystem` file and the classes by itself. A level that a body links to has to be listed
+5. The map and the level are separate tabs. Changes are made on the map:
+   - **From the level to the map:** select the system, or anything of a planet or moon, and press the planet button in the
+     header of the Hierarchy. The map opens with that body picked. With nothing selected it opens the level's only system.
+     The system's properties have the same as a button, *Open in Orrery*, below its file.
+   - **From the map to the level:** *Show in the level* selects the body and moves the camera to its lit side. It reads *Put
+     in the level* when no open level has the system. A body you just added shows once the system is saved.
+   - *Go > Focus Selected* stops outside a planet, so that all of it is in view.
+6. Saving the system updates the levels that show it.
+7. A packaged game gets the `.starsystem` file and the classes by itself. A level that a body links to has to be listed
    in the project's `Pulsar/project.json`, under `levels`.
 
-Game code asks through the object the star system is on. In Rust, `days` after time zero:
+Game code asks through the object the solar system is on. In Rust, `days` after time zero:
 
 ```rust
 use crate::plugins::StarSystem;
@@ -229,7 +236,7 @@ if let Some(system) = StarSystem::on(cx.world, star_system_object) {
 }
 ```
 
-Blueprints have the same under *Star System*: Has Body, Body Position, Body Velocity, Body Parent, Body Number, Body
+Blueprints have the same under *Solar System*: Has Body, Body Position, Body Velocity, Body Parent, Body Number, Body
 Object and Center On Body.
 
 ### Keys and mouse
@@ -270,8 +277,11 @@ settings. The panels can be dragged and resized; *Reset layout* puts them back.
 
 The camera jumps instead of flying when *Reduce Motion* is on in the editor's settings.
 
-The plugin also adds a **Star System** entry for creating a new file with one star in it. That entry has not been tried by
-hand yet.
+To make a new system, use one of these:
+
+- **Create > Solar System** in the level editor makes a file with one star in `assets/systems/`, puts it in the level and
+  opens its map. Undo takes it out of the level; the file stays.
+- **New > World > Solar System** in the content browser makes only the file. Double-click it to open it.
 
 ### Samples
 
@@ -303,7 +313,7 @@ hand yet.
 | `orrery_plugin` | `.` | The root: the one place that registers the file type and its editor |
 | `orrery_core` | `core/` | The file, orbits, units, belts and game scales. No engine, no UI |
 | `orrery_design` | `design/` | The map's maths, the presets and the rules of editing. No engine, no UI |
-| `orrery_component` | `component/` | Star systems in levels, and the questions game code can ask. The part a game links |
+| `orrery_component` | `component/` | Solar systems in levels, and the questions game code can ask. The part a game links |
 | `orrery_editor` | `editor/` | The tab that opens a system, and the map drawn on the graphics card |
 
 `.starsystem` is JSON. Only what the designer decided is saved; gravity, density and orbit time are worked out. Bodies
@@ -314,7 +324,7 @@ Run from the engine folder:
 ```
 cargo test -p orrery_core                          the file and the maths
 cargo test -p orrery_design                        the map's maths, editing, checks and generating
-cargo test -p orrery_component                     star systems in levels
+cargo test -p orrery_component                     solar systems in levels
 cargo check -p orrery_plugin --tests               the plugin against the engine
 sh plugins/vendor/orrery/samples/make.sh           write the samples again
 ```

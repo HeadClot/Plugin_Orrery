@@ -1,4 +1,4 @@
-//! What game code can ask about a star system in the level. The editor's map
+//! What game code can ask about a solar system in the level. The editor's map
 //! works out places with the same functions of `orrery_core`.
 
 use std::sync::Arc;
@@ -12,7 +12,7 @@ use pulsar_scenedb::{Entity, World};
 
 use crate::{library, sync, wanted, StarSystemComponent};
 
-/// A star system in the level, ready to be asked.
+/// A solar system in the level, ready to be asked.
 pub struct StarSystem {
     system: Arc<System>,
     origin_body: String,
@@ -22,7 +22,7 @@ pub struct StarSystem {
 }
 
 impl StarSystem {
-    /// The star system on `object`. `None` when it has none, or the file cannot
+    /// The solar system on `object`. `None` when it has none, or the file cannot
     /// be read. The first question may read the file on the spot.
     pub fn on(world: &World, object: Entity) -> Option<Self> {
         let (component, chosen) = enabled_components_of::<StarSystemComponent>(world, object)
@@ -58,7 +58,7 @@ impl StarSystem {
             .game_position_m(&body.id, &self.origin()?.id, days)
     }
 
-    /// The same as a place in the level, wherever the star system stands.
+    /// The same as a place in the level, wherever the solar system stands.
     pub fn world_position_m(&self, world: &World, body: &Body, days: f64) -> Option<DVec3> {
         let place = self.position_m(body, days)?;
         Some(world_matrix_of(world, self.owner)?.transform_point3(place))
@@ -110,7 +110,7 @@ impl StarSystem {
         }
     }
 
-    /// Puts `body` of the star system on `object` in the middle, and everything
+    /// Puts `body` of the solar system on `object` in the middle, and everything
     /// else around it. The level follows in the next frame. Returns whether there
     /// is such a body.
     pub fn center_on(world: &mut World, object: Entity, body: &str) -> bool {

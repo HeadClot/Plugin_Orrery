@@ -1,5 +1,6 @@
 //! What the tab can do to the system: each is one step to undo.
 
+use crate::pointer::Command;
 use crate::speak::{self, Step};
 use crate::StarSystemEditor;
 use gpui::*;
@@ -139,6 +140,33 @@ impl StarSystemEditor {
         if let Some(map) = self.map() {
             map.borrow_mut().marks.selected = ids.into_iter().collect();
         }
+    }
+
+    /// Picks the body that was chosen in the level, now or when the file is read.
+    pub(crate) fn pick_when_open(&mut self, body: BodyId, cx: &mut Context<Self>) {
+        let Some(map) = self.map() else {
+            self.to_pick = Some(body);
+            return;
+        };
+        let is_moon = {
+            let map = map.borrow();
+            let system = map.system();
+            if system.body(&body).is_none() {
+                return; // Deleted on the map, and the level does not know yet.
+            }
+            system.ancestors(&body).len() > 1
+        };
+        self.select([body]);
+        // A moon is too small to be seen with the whole system in view.
+        self.run(
+            if is_moon {
+                Command::FlyToSelected
+            } else {
+                Command::FitAll
+            },
+            cx,
+        );
+        cx.notify();
     }
 
     /// Adds a body to the selection, or takes it away.

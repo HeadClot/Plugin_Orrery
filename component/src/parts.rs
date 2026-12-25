@@ -24,7 +24,7 @@ const SPHERE_RADIUS_M: f32 = 100.0;
 /// How brightly a star's own surface glows.
 const STAR_GLOW: f32 = 8.0;
 
-/// Fills `object`, the still empty object of a body of the star system on
+/// Fills `object`, the still empty object of a body of the solar system on
 /// `owner`.
 pub fn fill(world: &mut World, owner: Entity, object: Entity, id: &str, look: &Look) {
     if let Some(ball) = &look.ball {
@@ -108,7 +108,7 @@ fn linear(part: f32) -> f32 {
 fn attach(world: &mut World, object: Entity, class: &str, data: Value) {
     let spec = NewInstance::new(class);
     if let Err(error) = attach_component(world, object, spec, ComponentPayload::Json(data)) {
-        tracing::warn!("a body of a star system goes without its {class}: {error}");
+        tracing::warn!("a body of a solar system goes without its {class}: {error}");
     }
 }
 

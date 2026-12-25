@@ -96,6 +96,11 @@ impl StarSystemEditor {
             && (self.file.unwritten || self.file.saving.is_some() || lock(&self.history).is_dirty())
     }
 
+    pub(crate) fn is_file(&self, path: &Path) -> bool {
+        let project = self.project.as_deref().unwrap_or(Path::new(""));
+        orrery_component::library::is_same_file(&project.join(path), self.path())
+    }
+
     pub(crate) fn path(&self) -> &Path {
         &self.file.path
     }
@@ -105,7 +110,7 @@ impl StarSystemEditor {
         let (path, keeper) = (self.file.path.clone(), self.file.keeper.clone());
         let project = self.project.clone();
         self.file.reading = Some(cx.in_task(
-            short("Read star system"),
+            short("Read solar system"),
             move |_| {
                 let beside = (layout::read(), library::read(project.as_deref()));
                 (disk::open(&path, &keeper), beside)
@@ -124,6 +129,9 @@ impl StarSystemEditor {
                         this.file.offer = kept;
                         this.content = Content::open(loaded);
                         this.report_when_ready();
+                        if let Some(body) = this.to_pick.take() {
+                            this.pick_when_open(body, cx);
+                        }
                     }
                     Err(reason) => this.content = Content::Broken(reason),
                 }
@@ -163,7 +171,7 @@ impl StarSystemEditor {
         let answered = self.file.offer.is_none();
         let keeper = answered.then(|| self.file.keeper.clone());
         self.file.saving = Some(cx.in_task(
-            short("Save star system"),
+            short("Save solar system"),
             move |_| {
                 let saved = disk::save(&path, &text, base, edited);
                 let copy = match (&saved, keeper) {
@@ -230,7 +238,7 @@ impl StarSystemEditor {
         }
         let (path, project) = (self.file.path.clone(), self.project.clone());
         self.file.reading = Some(cx.in_task(
-            short("Check star system"),
+            short("Check solar system"),
             move |_| (disk::print(&path), library::read(project.as_deref())),
             |this, (print, presets), cx| {
                 this.file.reading = None;
@@ -278,7 +286,7 @@ impl StarSystemEditor {
         self.cancel_held(cx);
         let (path, keeper) = (self.file.path.clone(), self.file.keeper.clone());
         self.file.reading = Some(cx.in_task(
-            short("Read star system"),
+            short("Read solar system"),
             move |_| disk::open(&path, &keeper),
             |this, opened, cx| {
                 this.file.reading = None;

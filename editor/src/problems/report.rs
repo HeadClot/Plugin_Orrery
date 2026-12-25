@@ -14,7 +14,7 @@ impl StarSystemEditor {
         let project = self.project.as_deref();
         let short = project.and_then(|project| path.strip_prefix(project).ok());
         let short = short.unwrap_or(path).to_string_lossy().replace('\\', "/");
-        format!("Star system#{short}")
+        format!("Solar system#{short}")
     }
 
     fn report(&self) -> Vec<Finding> {

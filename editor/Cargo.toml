@@ -9,6 +9,19 @@ description = "The solar system editor (pulsar.orrery): the .starsystem file typ
 [dependencies]
 orrery_core = { workspace = true }
 orrery_design = { workspace = true }
+# Which systems a level shows, and the object of each body.
+orrery_component = { workspace = true, features = ["editor"] }
+# The level editor: its Create menu, selection and camera.
+ui_level_editor = { workspace = true }
+engine_backend = { workspace = true }
+engine_state = { workspace = true }
+pulsar_scene_model = { workspace = true }
+pulsar_scenedb = { workspace = true }
+# The field of the system's file in the inspector.
+pulsar_reflection = { workspace = true }
+# The editor's own command that opens a file in a tab.
+pulsar_mcp = { workspace = true }
+pulsar_plugins = { workspace = true }
 # The file type, its editor and the project's files.
 plugin_manager = { workspace = true }
 plugin_editor_api = { workspace = true, features = ["editor"] }
@@ -25,6 +38,7 @@ ui_common = { workspace = true }
 gpui-ce = { workspace = true }
 ui = { workspace = true }
 serde_json = { workspace = true }
+tracing = { workspace = true }
 rust-i18n = { workspace = true }
 # The map is one draw on the graphics card.
 wgpu = { workspace = true }

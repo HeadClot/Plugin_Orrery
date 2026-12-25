@@ -4,7 +4,7 @@ version = "0.1.0"
 edition = "2021"
 publish = false
 license = "MPL-2.0"
-description = "Solar systems in a level (pulsar.orrery): the star system component, the objects it makes and what game code can ask"
+description = "Solar systems in a level (pulsar.orrery): the solar system component, the objects it makes and what game code can ask"
 
 [features]
 # The file picker of the inspector.

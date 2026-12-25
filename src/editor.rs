@@ -1,11 +1,7 @@
 //! What the plugin adds to the editor (the `editor` feature).
 
-use orrery_component::StarSystemComponent;
 use rust_i18n::t;
-use ui_level_editor::commands::{CommandResult, TypedComponent};
-use ui_level_editor::extend::{add_object, CreateEntry};
-use ui_level_editor::scene_edit::{ObjectType, Transform};
-use ui_level_editor::LevelEditorState;
+use ui_level_editor::extend::{CameraFraming, CreateEntry};
 
 pub(crate) fn build(p: &mut pulsar_plugins::PluginBuilder) {
     // The icon the editor shows beside this plugin (Extensions window).
@@ -27,7 +23,26 @@ pub(crate) fn build(p: &mut pulsar_plugins::PluginBuilder) {
         quick_add: None,
         offered: None,
         order: 350,
-        create: add_star_system,
+        create: orrery_editor::level::create_solar_system,
+    });
+    // The planet button in the header of the Hierarchy: always in view, for a
+    // planet's inspector can only show one after scrolling. The engine has buttons
+    // there only as create entries; this one makes nothing.
+    p.add(CreateEntry {
+        origin: p.origin(),
+        id: "orrery_open",
+        menu_label: None,
+        environment_label: None,
+        quick_add: Some((|| ui::IconName::PlanetSat, open_label)),
+        offered: None,
+        order: 351,
+        create: orrery_editor::level::open_selected,
+    });
+    // How Focus, and "Show in the level", look at a planet.
+    p.add(CameraFraming {
+        origin: p.origin(),
+        id: "orrery.bodies",
+        frame: orrery_editor::level::frame,
     });
 }
 
@@ -35,13 +50,6 @@ fn label() -> String {
     t!("Orrery.Create.StarSystem").to_string()
 }
 
-/// An empty star system: the designer picks the file in the inspector.
-fn add_star_system(state: &mut LevelEditorState) -> CommandResult {
-    add_object(
-        state,
-        &label(),
-        ObjectType::Empty,
-        Transform::default(),
-        vec![TypedComponent::new(StarSystemComponent::default())],
-    )
+fn open_label() -> String {
+    t!("Orrery.Open.Selected").to_string()
 }

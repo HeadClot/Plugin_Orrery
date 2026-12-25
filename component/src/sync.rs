@@ -1,4 +1,4 @@
-//! Makes the level match its star systems, in the editor and in the game.
+//! Makes the level match its solar systems, in the editor and in the game.
 //!
 //! Looked at every frame, and done with quickly while nothing changed. When a
 //! file is saved or a choice changes, only the bodies that differ are touched,
@@ -20,18 +20,18 @@ use pulsar_scenedb::{Entity, Subsystem, World};
 use crate::wanted::{bodies, find, Choices, Wanted};
 use crate::{library, parts, StarSystemComponent};
 
-/// How many objects above a star system are looked at, so that parents that go
+/// How many objects above a solar system are looked at, so that parents that go
 /// round in a circle cannot stop the editor.
 const DEEPEST: usize = 256;
 
-/// On the object of a body: which star system made it, and how.
+/// On the object of a body: which solar system made it, and how.
 pub struct BodyObject {
-    /// The star system component, as an entity.
+    /// The solar system component, as an entity.
     pub system: Entity,
     pub body: Wanted,
 }
 
-/// On a star system component: what the level shows of it now.
+/// On a solar system component: what the level shows of it now.
 struct Shown {
     system: Arc<System>,
     choices: Choices,
@@ -40,7 +40,7 @@ struct Shown {
     tops: usize,
 }
 
-/// A star system component that wants its bodies in the level.
+/// A solar system component that wants its bodies in the level.
 struct Placed {
     component: Entity,
     owner: Entity,
@@ -74,7 +74,7 @@ impl Subsystem for StarSystems {
     }
 }
 
-/// Brings every star system up to date.
+/// Brings every solar system up to date.
 pub fn sync(world: &mut World) {
     let placed = placed(world);
     remove_left_overs(world, &placed);
@@ -121,7 +121,7 @@ fn remove_strays(world: &mut World, placed: &Placed) {
     }
 }
 
-/// Whether a star system is not in the level as it should be yet. The editor
+/// Whether a solar system is not in the level as it should be yet. The editor
 /// looks at a level only when it changes; this makes it look again when a file
 /// has been read.
 pub fn needs_steps(world: &World) -> bool {
@@ -158,7 +158,7 @@ fn placed(world: &World) -> Vec<Placed> {
         .collect()
 }
 
-/// Whether the star system `chosen` on `owner` is part of what is linked to one
+/// Whether the solar system `chosen` on `owner` is part of what is linked to one
 /// of its own bodies. Showing it would go on without end.
 fn is_inside_itself(world: &World, owner: Entity, chosen: &StarSystemComponent) -> bool {
     let above = std::iter::successors(Some(owner), |object| {
@@ -172,7 +172,7 @@ fn is_inside_itself(world: &World, owner: Entity, chosen: &StarSystemComponent) 
     })
 }
 
-/// Removes the bodies of star systems that were switched off or taken away.
+/// Removes the bodies of solar systems that were switched off or taken away.
 fn remove_left_overs(world: &mut World, placed: &[Placed]) {
     let gone: Vec<(Entity, Entity)> = world
         .query::<&BodyObject>()
@@ -209,7 +209,7 @@ fn remove_unmarked(world: &mut World, owner: Entity) {
 }
 
 /// Removes the object of a body with all we made under it. What a designer put
-/// there moves to the star system's own object, and stays where it is.
+/// there moves to the solar system's own object, and stays where it is.
 fn remove(world: &mut World, body: Entity) {
     let owner = world.parent_of(body);
     let start = id_start(world, body);

@@ -1,4 +1,4 @@
-//! What a star system becomes in a level.
+//! What a solar system becomes in a level.
 
 use orrery_component::wanted::{bodies, find, Choices, Content, Wanted};
 use orrery_core::constants::AU_KM;

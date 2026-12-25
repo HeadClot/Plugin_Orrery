@@ -10,7 +10,7 @@ use pulsar_world_registry::{
 };
 use ui_types_common::AssetKind;
 
-/// The kind of asset a star system file is.
+/// The kind of asset a solar system file is.
 const SYSTEM_FILES: &str = "orrery.system";
 
 pub(crate) fn build(p: &mut pulsar_plugins::PluginBuilder) {

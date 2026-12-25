@@ -1,4 +1,4 @@
-//! The tools with which an assistant works on an open star system. They make the
+//! The tools with which an assistant works on an open solar system. They make the
 //! same edits as the designer, so each is one step to undo.
 //!
 //! What they read and change is in `orrery_design::assist`. A call comes in on a
@@ -44,10 +44,17 @@ pub(crate) fn remember(tab: &Entity<StarSystemEditor>, cx: &mut App) {
     tabs.push(tab.downgrade());
 }
 
+/// The tab of a file, if it is open.
+pub(crate) fn tab_of(file: &Path, cx: &App) -> Option<Entity<StarSystemEditor>> {
+    let tabs = &cx.try_global::<Tabs>()?.0;
+    let mut open = tabs.iter().rev().filter_map(WeakEntity::upgrade);
+    open.find(|tab| tab.read(cx).is_file(file))
+}
+
 pub(crate) fn tools() -> Vec<AiToolDefinition> {
     let tool = |name: &str, about: &str, properties: Value, required: Value| {
         let schema = json!({ "type": "object", "properties": properties, "required": required });
-        AiToolDefinition::new(name, about, schema).with_category("star system")
+        AiToolDefinition::new(name, about, schema).with_category("solar system")
     };
     let presets: Vec<&str> = presets::built_in()
         .iter()
@@ -60,13 +67,13 @@ pub(crate) fn tools() -> Vec<AiToolDefinition> {
     vec![
         tool(
             LIST,
-            "Shows the open star system: its settings and every body in short. With `body`, everything about that one body.",
+            "Shows the open solar system: its settings and every body in short. With `body`, everything about that one body.",
             json!({ "body": { "type": "string", "description": "Id or name of one body. Leave it out for all." } }),
             json!([]),
         ),
         tool(
             ADD,
-            "Adds a body to the open star system from a preset, on the next free orbit unless `values` say otherwise. One step to undo. Answers with the new body and what is wrong with it.",
+            "Adds a body to the open solar system from a preset, on the next free orbit unless `values` say otherwise. One step to undo. Answers with the new body and what is wrong with it.",
             json!({
                 "preset": { "type": "string", "enum": presets },
                 "around": { "type": "string", "description": "Id or name of the body it goes round. Leave it out for the middle of the system." },
@@ -76,7 +83,7 @@ pub(crate) fn tools() -> Vec<AiToolDefinition> {
         ),
         tool(
             EDIT,
-            "Changes values of one body of the open star system, or of the system itself when `body` is left out. One step to undo. Answers with the changed body and what is wrong with it.",
+            "Changes values of one body of the open solar system, or of the system itself when `body` is left out. One step to undo. Answers with the changed body and what is wrong with it.",
             json!({
                 "body": { "type": "string", "description": "Id or name. Leave it out to change the settings of the system." },
                 "around": { "type": "string", "description": "Id or name of a new parent. Distances stay the same numbers." },
@@ -86,7 +93,7 @@ pub(crate) fn tools() -> Vec<AiToolDefinition> {
         ),
         tool(
             DELETE,
-            "Deletes one body of the open star system, together with everything that goes round it. One step to undo. Answers with the bodies that were deleted and those that got a new parent. Refuses locked bodies and the middle of the system.",
+            "Deletes one body of the open solar system, together with everything that goes round it. One step to undo. Answers with the bodies that were deleted and those that got a new parent. Refuses locked bodies and the middle of the system.",
             json!({
                 "body": { "type": "string", "description": "Id or name." },
                 "keep_children": { "type": "boolean", "description": "true: what goes round it stays, and goes round its parent instead. Default: false." }
@@ -95,13 +102,13 @@ pub(crate) fn tools() -> Vec<AiToolDefinition> {
         ),
         tool(
             CHECK,
-            "Lists what is wrong with the open star system, worst first: what, why it matters, and what would be right. Problems never stop it from being saved.",
+            "Lists what is wrong with the open solar system, worst first: what, why it matters, and what would be right. Problems never stop it from being saved.",
             json!({}),
             json!([]),
         ),
         tool(
             SAVE,
-            "Saves the open star system to its file.",
+            "Saves the open solar system to its file.",
             json!({}),
             json!([]),
         ),
@@ -180,14 +187,14 @@ fn find_tab(file: Option<&Path>, cx: &mut App) -> Result<Entity<StarSystemEditor
     match (fitting.as_slice(), file) {
         ([tab], _) => Ok((*tab).clone()),
         ([], Some(file)) => Err(format!("{} is not open. Open it first.", file.display())),
-        ([], None) => Err("No star system is open. Open one first.".to_owned()),
+        ([], None) => Err("No solar system is open. Open one first.".to_owned()),
         (several, _) => {
             // In full: the engine refuses a path from the project's folder.
             let paths = several.iter().map(|tab| tab.read(cx).path());
             let paths: Vec<String> = paths.map(|path| path.display().to_string()).collect();
             let paths = paths.join(", ");
             Err(format!(
-                "Several star systems are open. Say which with file_path, one of: {paths}"
+                "Several solar systems are open. Say which with file_path, one of: {paths}"
             ))
         }
     }
@@ -232,7 +239,7 @@ impl StarSystemEditor {
     }
 
     fn with_system<R>(&self, does: impl FnOnce(&System) -> Result<R, String>) -> Result<R, String> {
-        let map = self.map().ok_or("No star system is open.")?;
+        let map = self.map().ok_or("No solar system is open.")?;
         let map = map.borrow();
         does(map.system())
     }
@@ -255,7 +262,7 @@ impl StarSystemEditor {
         let add =
             |system: &mut System, random: &mut Random| assist::add(system, &wanted, days, random);
         let made = self.edit(What::Add, preset.name.clone(), add, cx);
-        let id = made.ok_or("No star system is open.")??;
+        let id = made.ok_or("No solar system is open.")??;
         self.show_made(vec![id.clone()], cx);
         self.answer(Some(&id), cx)
     }
@@ -281,7 +288,7 @@ impl StarSystemEditor {
             assist::edit(system, id.as_ref(), around, &values, days)
         };
         self.edit(What::Assist, name, edit, cx)
-            .ok_or("No star system is open.")??;
+            .ok_or("No solar system is open.")??;
         self.answer(id.as_ref(), cx)
     }
 
@@ -298,7 +305,7 @@ impl StarSystemEditor {
         let delete =
             |system: &mut System, _: &mut Random| assist::remove(system, &id, keep_children);
         self.edit(What::Delete, name, delete, cx)
-            .ok_or("No star system is open.")?
+            .ok_or("No solar system is open.")?
     }
 
     /// The body as it is now, with its problems. Without a body, the system.

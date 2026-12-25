@@ -1,6 +1,6 @@
 # orrery plugin, editor UI - en
 
-Orrery.Tab.Name: Star System
+Orrery.Tab.Name: Solar System
 Orrery.Tab.Loading: Opening...
 Orrery.File.Broken: This file could not be read, so it is left as it is.
 Orrery.File.Newer: This file was made by a newer version. Settings this version does not know are kept.
@@ -28,6 +28,22 @@ Orrery.Panel.Inspector: Inspector
 Orrery.Panel.Problems: Problems
 Orrery.Panel.IsOpen: "%{panel} is open already"
 
+Orrery.Level.NewName: "Solar System %{number}"
+Orrery.Level.Open: Open in Orrery
+Orrery.Level.OpenTip: "Change this solar system on the map"
+Orrery.Level.SelectFirst: "Select a solar system or one of its planets first."
+Orrery.Level.CannotCreate: "The solar system could not be made: %{why}"
+Orrery.Level.Show: Show in the level
+Orrery.Level.ShowTip: "Go to the level, and look at the selected body there"
+Orrery.Level.Put: Put in the level
+Orrery.Level.PutTip: "Add this solar system to the open level, and go there"
+Orrery.Level.NoneOpen: "Open a level first"
+Orrery.Level.GoThere: "It is in the level now. Go to the level's tab to see it."
+Orrery.Level.SaveFirst: "This body is not in the level yet. Save the solar system, then try again."
+Orrery.Level.OtherProject: "This file is not in the open project, so a level cannot use it."
+Orrery.Level.WhichLevel: "Several levels are open. Close all but the one that should get it."
+Orrery.Level.Playing: "Stop Play first."
+
 Orrery.View.TrueScale: True scale
 Orrery.View.TrueScaleTip: "Real distances"
 Orrery.View.SpreadOut: Spread out
@@ -51,7 +67,7 @@ Orrery.Map.Locked: Locked
 Orrery.Tool.UndoTip: "Undo"
 Orrery.Tool.RedoTip: "Redo"
 Orrery.Tool.Save: Save
-Orrery.Tool.SaveTip: Save this star system
+Orrery.Tool.SaveTip: Save this solar system
 Orrery.Tool.MenuTip: Every command with its keys
 Orrery.Tool.Snap: Snap
 Orrery.Tool.SnapTip: "Snap to round numbers, neighbours and simple orbit time ratios. Hold Alt while dragging to turn it off"
@@ -536,7 +552,7 @@ Orrery.About.tags: "Words to find it by, with commas between them. The game can 
 Orrery.About.notes: "Anything to remember. Only the editor shows it."
 Orrery.About.locked: "Keeps it from being changed by accident."
 Orrery.About.hidden: "Hides it on this map. The game still shows it."
-Orrery.About.system_name: "What this star system is called."
+Orrery.About.system_name: "What this solar system is called."
 Orrery.About.cruise_speed: "How fast ships travel, in km/s, for the travel times this editor shows. Light goes 299,792 km/s."
 Orrery.About.distance_scale: "Distances in the game compared with real ones. 0.1 brings everything ten times nearer."
 Orrery.About.size_scale: "Sizes in the game compared with real ones. 0.1 makes every body ten times smaller."

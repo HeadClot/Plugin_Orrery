@@ -12,7 +12,7 @@ use ui::menu::popup_menu::PopupMenu;
 actions!(
     orrery,
     [
-        /// Saves the star system to its file.
+        /// Saves the solar system to its file.
         Save,
         /// Copies the selected bodies beside themselves.
         Duplicate,

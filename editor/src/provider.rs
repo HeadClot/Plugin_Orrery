@@ -27,10 +27,13 @@ impl StarSystemEditorProvider {
     }
 }
 
+/// The name of a system from the content browser's New menu.
+const NEW: &str = "New system";
+
 /// What a new file holds: one star. Ids only have to differ inside one file, so
 /// every new file may start with the same one.
-fn new_system() -> System {
-    System::with_one_star("New system", BodyId::new("star0000"))
+pub(crate) fn new_system(name: &str) -> System {
+    System::with_one_star(name, BodyId::new("star0000"))
 }
 
 impl BuiltinEditorProvider for StarSystemEditorProvider {
@@ -46,7 +49,7 @@ impl BuiltinEditorProvider for StarSystemEditorProvider {
             icon: ICON,
             color: gpui::rgb(0x5B9EE0).into(),
             structure: FileStructure::Standalone,
-            default_content: serde_json::to_value(new_system()).unwrap_or_default(),
+            default_content: serde_json::to_value(new_system(NEW)).unwrap_or_default(),
             creation_directory: None,
             cook: plugin_editor_api::file_types::copy_file_for_cook,
             categories: vec!["World".to_owned()],
@@ -56,7 +59,7 @@ impl BuiltinEditorProvider for StarSystemEditorProvider {
     fn editors(&self) -> Vec<EditorMetadata> {
         vec![EditorMetadata {
             id: EditorId::new(EDITOR_ID),
-            display_name: "Star System Editor".into(),
+            display_name: "Solar System Editor".into(),
             supported_file_types: vec![FileTypeId::new(EXTENSION)],
         }]
     }
@@ -105,7 +108,7 @@ mod tests {
         assert!(types[0].is_creatable());
         let text = types[0].default_content.to_string();
         let loaded = orrery_core::from_text(&text).expect("the new file reads back");
-        assert_eq!(loaded.system, new_system());
+        assert_eq!(loaded.system, new_system(NEW));
         assert_eq!(loaded.notes, []);
     }
 }

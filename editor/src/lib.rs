@@ -11,6 +11,9 @@
 //! - `pointer`: what the mouse does to the map.
 //! - `editing`: what can be done to the system, each one step to undo.
 //! - `assistant`: the tools with which an assistant works on an open system.
+//! - `level`: what the plugin does in the level editor: Create, and the ways to
+//!   the map and back.
+//! - `open`: opens a file in a tab, from anywhere.
 //! - `file`: saving, changes from outside and the recovery copy.
 //! - `time`: the time bar below the map.
 //! - `speak`: values and edits as text.
@@ -28,9 +31,11 @@ mod editing;
 mod file;
 mod inspector;
 mod layout;
+pub mod level;
 mod library;
 mod map;
 mod menus;
+mod open;
 mod outliner;
 mod palette;
 mod panel;
