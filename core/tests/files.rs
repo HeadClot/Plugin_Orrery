@@ -23,7 +23,7 @@ const SAMPLES: [(&str, &str, usize); 6] = [
     (
         "broken",
         include_str!("../../samples/broken.starsystem"),
-        34,
+        37,
     ),
     (
         "crowded",
