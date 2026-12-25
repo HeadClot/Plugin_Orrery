@@ -76,7 +76,7 @@ pub fn system(system: &System, width: u32, height: u32) -> Tile {
     let unit = h * 0.05;
     let draw = |paper: &mut Paper, (at, body): &([f32; 2], &Body)| {
         let radius = unit * (body.radius_km.unwrap_or(1000.0) as f32 / EARTH_KM).powf(0.36);
-        let radius = radius.clamp(1.5, unit * 2.6);
+        let radius = radius.min(unit * 2.6).max(1.5);
         let away = [middle[0] - at[0], (middle[1] - at[1]) / FLAT];
         let long = away[0].hypot(away[1]).max(1.0);
         let light = [away[0] / long, away[1] / long];

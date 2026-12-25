@@ -23,7 +23,7 @@ const SAMPLES: [(&str, &str, usize); 5] = [
     (
         "broken",
         include_str!("../../samples/broken.starsystem"),
-        11,
+        27,
     ),
     (
         "crowded",
@@ -40,7 +40,21 @@ fn samples_open_and_save_without_changing_a_byte() {
         let text = text.replace("\r\n", "\n");
         let loaded = from_text(&text).unwrap();
         assert_eq!(loaded.system.bodies.len(), bodies, "{name}");
-        assert_eq!(loaded.notes, [], "{name}");
+        // One sample has these mistakes on purpose.
+        let is_loop = |note: &&FileNote| matches!(note, FileNote::Loop { .. });
+        let is_lost = |note: &&FileNote| matches!(note, FileNote::MissingParent { .. });
+        let planted = if name == "broken" {
+            (2, 1, 3)
+        } else {
+            (0, 0, 0)
+        };
+        let notes = &loaded.notes;
+        let found = (
+            notes.iter().filter(is_loop).count(),
+            notes.iter().filter(is_lost).count(),
+            notes.len(),
+        );
+        assert_eq!(found, planted, "{name}");
         assert!(to_text(&loaded.system).unwrap() == text, "{name} changed");
     }
 }

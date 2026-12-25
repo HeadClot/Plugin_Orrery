@@ -86,18 +86,24 @@ pub(super) fn makes_sense(body: &Body) -> bool {
     bad_value(body).is_none()
 }
 
+/// Whether a body goes round itself, by way of others.
+pub(super) fn is_in_loop(system: &System, body: &Body) -> bool {
+    // The way up ends at a loop. When its last one goes round this body, this body
+    // is in the loop too.
+    let above = system.ancestors(&body.id);
+    let last = above.last().copied().unwrap_or(body);
+    last.parent.as_ref() == Some(&body.id)
+}
+
 fn lost(system: &System, body: &Body) -> Option<Finding> {
     let parent = body.parent.as_ref()?;
     if system.body(parent).is_none() {
         return Some(Finding::new(Check::Lost, body));
     }
+    // The first one in a loop speaks for all.
     let above = system.ancestors(&body.id);
-    // The way up ends at a loop. When its last one goes round this body, this body
-    // is in the loop too. The first of them speaks for all.
-    let last = above.last().copied().unwrap_or(body);
-    let in_loop = last.parent.as_ref() == Some(&body.id);
     let first = above.iter().all(|other| body.id <= other.id);
-    (in_loop && first).then(|| {
+    (is_in_loop(system, body) && first).then(|| {
         let finding = Finding::new(Check::Loop, body);
         match above.first() {
             Some(parent) => finding.with(parent),

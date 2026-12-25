@@ -1,6 +1,6 @@
 //! A body and what it goes round.
 
-use super::sense::makes_sense;
+use super::sense::{is_in_loop, makes_sense};
 use super::{goes_backwards, is_solid, moves, Check, Family, Finding, Fix, LARGE_KM};
 use crate::chart::Reach;
 use crate::edits::{pair, room};
@@ -22,6 +22,10 @@ pub(super) fn check(family: &Family, body: &Body) -> Vec<Finding> {
     let Some(parent) = parent.filter(|parent| makes_sense(parent) && makes_sense(body)) else {
         return Vec::new();
     };
+    // Distances mean nothing there, and moving it would not help.
+    if is_in_loop(system, body) {
+        return Vec::new();
+    }
     if let Some(mate) = room::mate_of(system, &body.id) {
         // Said once for the two.
         let mate = system.body(&mate).filter(|mate| body.id < mate.id);

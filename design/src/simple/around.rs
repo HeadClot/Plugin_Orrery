@@ -231,6 +231,7 @@ pub fn set_two_suns(system: &mut System, on: bool, random: &mut Random) {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::checks::Level;
 
     fn halcyon() -> System {
         let text = include_str!("../../../samples/halcyon.starsystem");
@@ -245,11 +246,25 @@ mod tests {
     #[test]
     fn moons_come_and_go_one_by_one() {
         let mut system = halcyon();
+        let kelda = id(&system, "Kelda");
+        let before = system.clone();
+        assert!(add_moon(&mut system, &kelda, 0.0, &mut Random::new(5)));
+        assert_eq!(moons(&system, &kelda).len(), 3);
+        // The new one troubles nobody. Notes are fine.
+        let mut found = check(&system, &BTreeSet::new());
+        found.retain(|finding| finding.level() != Level::Info);
+        assert!(found.is_empty(), "{found:?}");
+        remove_moon(&mut system, &kelda);
+        assert_eq!(system, before);
+    }
+
+    #[test]
+    fn a_planet_without_room_gets_no_moon() {
+        // Veyra's outer moon is nearly as far out as Veyra can hold one.
+        let mut system = halcyon();
         let veyra = id(&system, "Veyra");
         let before = system.clone();
-        assert!(add_moon(&mut system, &veyra, 0.0, &mut Random::new(5)));
-        assert_eq!(moons(&system, &veyra).len(), 3);
-        remove_moon(&mut system, &veyra);
+        assert!(!add_moon(&mut system, &veyra, 0.0, &mut Random::new(5)));
         assert_eq!(system, before);
     }
 

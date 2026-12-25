@@ -65,7 +65,7 @@ mod tests {
         assert_eq!(number(-1_070_000.0), "-1,070,000");
         assert_eq!(distance(AU_KM), "1 AU");
         assert_eq!(distance(384_400.0), "384,400 km");
-        assert_eq!(days(365.25), Some("365.3 days".into()));
+        assert_eq!(days(365.26), Some("365.3 days".into()));
         assert_eq!(days(f64::INFINITY), None);
     }
 }

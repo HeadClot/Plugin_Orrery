@@ -6,14 +6,17 @@ out stars, planets, moons, asteroid belts and their orbits by hand, and get a sy
 An orrery is a mechanical model of a solar system.
 
 > **Early development.** You can lay out a system on a map or by typing values, check it, let time run, save it, and place
-> it in a level. The file format and the orbit maths are tested. Everything newer was tried by hand, though not every
-> detail of it, and its automatic tests have not been run.
+> it in a level. All automatic tests pass. They cover the file, the maths, the checks and the rules of
+> editing well, but hardly the panels: those were tried by hand, though not every detail.
 
 ![Orrery in the Pulsar editor: presets and the list of bodies on the left, the map in the middle, settings on the right, time and problems below](docs/images/map-top.png)
 *The Halcyon sample, spread out so that everything can be read. The green band is the habitable zone.*
 
 ![The Halcyon sample in a level: a sun, planets, a belt and a ringed giant](docs/images/level-system.png)
 *The same system in a level, made easy to see.*
+
+![Flying from the whole system to its ringed giant in the level editor](docs/images/in-the-level.gif)
+*From the whole system to its ringed giant, in the level editor.*
 
 ## The problem it solves
 
@@ -44,14 +47,14 @@ It does not simulate gravity between bodies (orbits are fixed paths), sculpt pla
 | Orbits, checked against a 50-digit calculation: within 1 metre at the Earth's distance from the Sun | Works |
 | Belts, rings and clusters from a seed; units such as `1.5 AU`; game scales and travel time | Works |
 | The map: zoom, pan, tilt, true scale or spread out, fly to a body | Works |
-| Editing on the map: presets, orbit handles, snapping, undo, fill, pairs, new parents | New: tried by hand, its tests have not been run |
-| Saving, a recovery copy after a crash, a warning when another program changed the file | New: tried by hand, its tests have not been run |
-| Inspector, list of bodies, your own presets, panels you can arrange | New: tried by hand, its tests have not been run |
-| Warnings with one-click fixes, random systems that keep what you locked | New: tried by hand, its tests have not been run |
-| Zones on the map, a time bar, measuring two bodies, tools for AI assistants | New: tried by hand, its tests have not been run |
-| A solar system in a level: spheres, rings, starlight, linked levels and classes, questions from Rust and Blueprints | New: tried by hand, its tests have not been run |
-| Starting points to pick from, and simple choices (look, size, climate, moons) above the exact numbers | New: tried by hand, its tests have not been run |
-| Map edits show in the level at once; *Easy to see* sizes while editing; planets that move in Play | New: tried by hand, its tests have not been run |
+| Editing on the map: presets, orbit handles, snapping, undo, fill, pairs, new parents | New: tried by hand, its tests pass |
+| Saving, a recovery copy after a crash, a warning when another program changed the file | New: tried by hand, its tests pass |
+| Inspector, list of bodies, your own presets, panels you can arrange | New: tried by hand, its tests pass |
+| Warnings with one-click fixes, random systems that keep what you locked | New: tried by hand, its tests pass |
+| Zones on the map, a time bar, measuring two bodies, tools for AI assistants | New: tried by hand, its tests pass |
+| A solar system in a level: spheres, rings, starlight, linked levels and classes, questions from Rust and Blueprints | New: tried by hand, its tests pass |
+| Starting points to pick from, and simple choices (look, size, climate, moons) above the exact numbers | New: tried by hand, its tests pass |
+| Map edits show in the level at once; *Easy to see* sizes while editing; planets that move in Play | New: tried by hand, its tests pass |
 
 ## Install
 
@@ -113,6 +116,9 @@ The plugin is on by default. To turn it off for one project, add this to that pr
 1. In the level editor choose *Create > Solar System*. It makes the file in `assets/systems/`, puts it in the level and
    opens its map. Undo takes it out of the level; the file stays. To make only the file, use *New > World > Solar System*
    in the content browser and double-click it.
+   ![Creating a solar system from the menu, and trying four starting points](docs/images/make-a-system.gif)
+   *From the menu to a system, and a few starting points.*
+
 2. **Pick a starting point** on the right, by its picture. Try as many as you like: each is one step to undo. *Surprise
    me* gives another system each time. *Keep this one* shows the choices for the whole system, and *Start from another
    picture* brings the pictures back.
@@ -146,6 +152,9 @@ The plugin is on by default. To turn it off for one project, add this to that pr
 
    ![The simple choices for a planet: pictures of looks, size, climate, trip, moons and ring](docs/images/simple-choices.png)
    *The simple choices for a planet.*
+
+   ![A desert planet becomes one like Earth, moves to a mild orbit, grows, and gets a moon and a ring](docs/images/change-a-planet.gif)
+   *A desert planet becomes one like Earth. It is too hot there, so a button offers a milder orbit.*
 
    **Type values the way you think.** Open *Advanced: exact numbers* below the choices. Those fields take `1.5 AU`, `2 earth`,
    `*1.2` or `+500 km`. Drag a field's name to change it; hold Shift for fine steps. With several bodies selected, a value is changed for all of
@@ -198,6 +207,9 @@ close together share one zone round both, or have none.
 ### Time
 
 The bar below the map shows the system on any day.
+
+![The planets going round on the tilted map](docs/images/time.gif)
+*The Halcyon sample at 50 days a second.*
 
 - Play runs time on (Space), the arrow runs it back, and the list beside it sets the speed, from real time to 100 years a
   second.
@@ -358,7 +370,8 @@ Run from the engine folder:
 ```
 cargo test -p orrery_core                          the file and the maths
 cargo test -p orrery_design                        the map's maths, editing, checks and generating
-cargo test -p orrery_component                     solar systems in levels
+just test-crate-release orrery_component           solar systems in levels, with the libraries they load
+just test-crate-release orrery_editor              reading and saving files, the map's shader
 cargo check -p orrery_plugin --tests               the plugin against the engine
 sh plugins/vendor/orrery/samples/make.sh           write the samples again
 ```
