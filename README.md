@@ -12,8 +12,14 @@ An orrery is a mechanical model of a solar system.
 ![Orrery in the Pulsar editor: presets and the list of bodies on the left, the map in the middle, settings on the right, time and problems below](docs/images/map-top.png)
 *The Halcyon sample, spread out so that everything can be read. The green band is the habitable zone.*
 
+![Creating a solar system from the menu, and trying four starting points](docs/images/make-a-system.gif)
+*From the menu to a system, and a few starting points to pick from.*
+
+![A desert planet becomes one like Earth, moves to a mild orbit, grows, and gets a moon and a ring](docs/images/change-a-planet.gif)
+*A desert planet becomes one like Earth. It is too hot there, so a button offers a milder orbit.*
+
 ![The Halcyon sample in a level: a sun, planets, a belt and a ringed giant](docs/images/level-system.png)
-*The same system in a level, made easy to see.*
+*The Halcyon sample in a level, made easy to see.*
 
 ![Flying from the whole system to its ringed giant in the level editor](docs/images/in-the-level.gif)
 *From the whole system to its ringed giant, in the level editor.*
@@ -116,8 +122,6 @@ The plugin is on by default. To turn it off for one project, add this to that pr
 1. In the level editor choose *Create > Solar System*. It makes the file in `assets/systems/`, puts it in the level and
    opens its map. Undo takes it out of the level; the file stays. To make only the file, use *New > World > Solar System*
    in the content browser and double-click it.
-   ![Creating a solar system from the menu, and trying four starting points](docs/images/make-a-system.gif)
-   *From the menu to a system, and a few starting points.*
 
 2. **Pick a starting point** on the right, by its picture. Try as many as you like: each is one step to undo. *Surprise
    me* gives another system each time. *Keep this one* shows the choices for the whole system, and *Start from another
@@ -152,9 +156,6 @@ The plugin is on by default. To turn it off for one project, add this to that pr
 
    ![The simple choices for a planet: pictures of looks, size, climate, trip, moons and ring](docs/images/simple-choices.png)
    *The simple choices for a planet.*
-
-   ![A desert planet becomes one like Earth, moves to a mild orbit, grows, and gets a moon and a ring](docs/images/change-a-planet.gif)
-   *A desert planet becomes one like Earth. It is too hot there, so a button offers a milder orbit.*
 
    **Type values the way you think.** Open *Advanced: exact numbers* below the choices. Those fields take `1.5 AU`, `2 earth`,
    `*1.2` or `+500 km`. Drag a field's name to change it; hold Shift for fine steps. With several bodies selected, a value is changed for all of
