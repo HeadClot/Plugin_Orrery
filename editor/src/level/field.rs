@@ -2,15 +2,15 @@
 //! it that opens the map.
 
 use crate::open;
-use orrery_component::{library, wanted, StarSystemComponent};
-use pulsar_scene_model::attachments::enabled_components;
 use gpui::prelude::FluentBuilder as _;
 use gpui::*;
 use orrery_component::component::StarSystemPath;
+use orrery_component::{library, wanted, StarSystemComponent};
 use pulsar_reflection::{
     erase_property_editor_fn_ptr, inventory, prims, BoundPropertyEditor, PropertyEditorArgs,
     PropertyEditorFactory, UiPropertyEditorHint,
 };
+use pulsar_scene_model::attachments::enabled_components;
 use rust_i18n::t;
 use ui::button::{Button, ButtonVariants as _};
 use ui::{ActiveTheme as _, Sizable as _};

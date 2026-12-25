@@ -43,7 +43,8 @@ pub fn handles(view: &View, body: &Body) -> Vec<HandleSpot> {
     let average = Reach::of(body).average_km;
     let parent = body.parent.as_ref();
     let small = view.pixels(parent, average) < SMALLEST_PX;
-    if parent.is_none() || body.ground().is_some() || body.locked || body.hidden_in_editor || small {
+    if parent.is_none() || body.ground().is_some() || body.locked || body.hidden_in_editor || small
+    {
         return Vec::new();
     }
     let spot = |handle, at, foot| HandleSpot {

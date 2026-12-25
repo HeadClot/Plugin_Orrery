@@ -55,7 +55,10 @@ pub(super) fn overlap(system: &System, one: &Body, other: &Body) -> bool {
     let moves = |body: &Body| mode(body) == Some(OrbitMode::Moving);
     // One that moves only passes one that is held. What stands on the ground
     // stays there, whatever its orbit says.
-    let grounded = (system.stands_on(one).is_some(), system.stands_on(other).is_some());
+    let grounded = (
+        system.stands_on(one).is_some(),
+        system.stands_on(other).is_some(),
+    );
     if grounded.0 != grounded.1 || (!grounded.0 && moves(one) != moves(other)) {
         return false;
     }

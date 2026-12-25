@@ -28,10 +28,16 @@ impl System {
             self.ground_offset_km(body).map(|km| (body, km))
         };
         let off = |id: &BodyId| {
-            ground(id).map_or(DVec3::ZERO, |(_, km)| km * (self.size_scale - self.distance_scale))
+            ground(id).map_or(DVec3::ZERO, |(_, km)| {
+                km * (self.size_scale - self.distance_scale)
+            })
         };
         // A shared part of two chains leaves both out, as above.
-        let off = if of == from { DVec3::ZERO } else { off(of) - off(from) };
+        let off = if of == from {
+            DVec3::ZERO
+        } else {
+            off(of) - off(from)
+        };
         Some((seen.position_km * self.distance_scale + off) * 1000.0)
     }
 

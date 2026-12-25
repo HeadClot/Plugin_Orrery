@@ -53,9 +53,10 @@ pub fn drawn(latitude_deg: f64, longitude_deg: f64) -> f64 {
         let far = normal.dot(p) / facing;
         let place = way * far;
         // Inside when it is on the same side of all three edges.
-        let sides = [(p, q), (q, r), (r, p)]
-            .map(|(from, to)| (to - from).cross(place - from).dot(normal));
-        let inside = sides.iter().all(|side| *side >= -1e-12) || sides.iter().all(|side| *side <= 1e-12);
+        let sides =
+            [(p, q), (q, r), (r, p)].map(|(from, to)| (to - from).cross(place - from).dot(normal));
+        let inside =
+            sides.iter().all(|side| *side >= -1e-12) || sides.iter().all(|side| *side <= 1e-12);
         (far.is_finite() && far > 0.0).then_some((inside, far))
     };
     let hits: Vec<(bool, f64)> = halves
@@ -85,7 +86,10 @@ impl Body {
     /// it can stand there depends on what it goes round: see
     /// [`System::stands_on`].
     pub fn ground(&self) -> Option<&Ground> {
-        let own = self.structure.as_ref().filter(|_| self.kind == Kind::Structure)?;
+        let own = self
+            .structure
+            .as_ref()
+            .filter(|_| self.kind == Kind::Structure)?;
         own.ground.as_ref()
     }
 }
@@ -107,13 +111,20 @@ impl System {
         // What a model of the project or linked content looks like is not known,
         // so there the height counts from the exact ball.
         let own_model = parent.has_content()
-            || parent.look.as_ref().is_some_and(|look| look.mesh_asset.is_some());
+            || parent
+                .look
+                .as_ref()
+                .is_some_and(|look| look.mesh_asset.is_some());
         let face = if own_model {
             1.0
         } else {
             drawn(ground.latitude_deg, ground.longitude_deg)
         };
-        let scale = if self.size_scale > 0.0 { self.size_scale } else { 1.0 };
+        let scale = if self.size_scale > 0.0 {
+            self.size_scale
+        } else {
+            1.0
+        };
         let km = parent.radius_km? * face + ground.height_m / 1000.0 / scale;
         Some(up(ground.latitude_deg, ground.longitude_deg) * km)
     }
@@ -175,14 +186,20 @@ impl System {
 
     /// Whether any body asks to be left out while the camera is far.
     pub fn has_far_structures(&self) -> bool {
-        let far = |body: &Body| body.structure.as_ref().is_some_and(Structure::is_hidden_far);
+        let far = |body: &Body| {
+            body.structure
+                .as_ref()
+                .is_some_and(Structure::is_hidden_far)
+        };
         self.bodies.values().any(far)
     }
 
     /// Whether the structure with this id may be left out while the camera is far.
     pub fn seen_within_m(&self, id: &BodyId) -> Option<f64> {
         let own = self.body(id)?.structure.as_ref()?;
-        own.seen_within_km.filter(|_| own.is_hidden_far()).map(|km| km * 1000.0)
+        own.seen_within_km
+            .filter(|_| own.is_hidden_far())
+            .map(|km| km * 1000.0)
     }
 }
 
@@ -247,7 +264,13 @@ mod tests {
         let body = system.bodies.get_mut(&id).unwrap();
         let north = system_front(body);
         assert!(north.distance(DVec3::Y) < 1e-9);
-        body.structure.as_mut().unwrap().ground.as_mut().unwrap().heading_deg = 90.0;
+        body.structure
+            .as_mut()
+            .unwrap()
+            .ground
+            .as_mut()
+            .unwrap()
+            .heading_deg = 90.0;
         assert!(system_front(body).distance(DVec3::NEG_Z) < 1e-9);
     }
 
@@ -262,7 +285,10 @@ mod tests {
         system.distance_scale = 0.5;
         let planet = BodyId::new("planet00");
         let place = system.game_position_m(&id, &planet, 0.0).unwrap();
-        assert!((place.length() - (100_000.0 + 10.0)).abs() < 1e-6, "{place}");
+        assert!(
+            (place.length() - (100_000.0 + 10.0)).abs() < 1e-6,
+            "{place}"
+        );
         let back = system.game_position_m(&planet, &id, 0.0).unwrap();
         assert!(back.distance(-place) < 1e-6);
     }

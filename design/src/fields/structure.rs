@@ -94,13 +94,8 @@ pub(super) static ORBIT: &[Field] = &[field(
 .only(is_in_orbit)];
 
 /// The rows of the orbit part that are for the ground as well, or instead.
-pub(super) const GROUND_KEYS: [&str; 5] = [
-    "where",
-    "latitude",
-    "longitude",
-    "ground_height",
-    "heading",
-];
+pub(super) const GROUND_KEYS: [&str; 5] =
+    ["where", "latitude", "longitude", "ground_height", "heading"];
 
 fn ground(body: &mut Body) -> &mut Ground {
     structure(body).ground.get_or_insert_with(Ground::default)
@@ -110,7 +105,10 @@ fn ground(body: &mut Body) -> &mut Ground {
 /// own floor, and the middle of everything else is half its length up.
 fn floor_m(body: &Body) -> f64 {
     let shape = body.look.as_ref().and_then(|look| look.shape.as_deref());
-    let own_model = body.look.as_ref().is_some_and(|look| look.mesh_asset.is_some());
+    let own_model = body
+        .look
+        .as_ref()
+        .is_some_and(|look| look.mesh_asset.is_some());
     if shape == Some("base") && !own_model {
         0.0
     } else {
@@ -310,7 +308,9 @@ pub(super) static FIELDS: &[Field] = &[
     field(
         "seen_within",
         Group::Body,
-        Control::Number(number(Quantity::Length, |_| ("km", 1.0)).within(|_| Range::of(0.0, MAX_DISTANCE_KM))),
+        Control::Number(
+            number(Quantity::Length, |_| ("km", 1.0)).within(|_| Range::of(0.0, MAX_DISTANCE_KM)),
+        ),
         |_, body| {
             let own = body.structure.as_ref().and_then(|own| own.seen_within_km);
             Some(Value::Number(own.unwrap_or(0.0)))

@@ -67,9 +67,8 @@ impl StarSystemEditor {
         };
         self.close_card(cx);
         let name = self.name_of(std::slice::from_ref(&card.of));
-        let fill = |system: &mut System, random: &mut Random| {
-            card.spread.apply(system, &card.of, random)
-        };
+        let fill =
+            |system: &mut System, random: &mut Random| card.spread.apply(system, &card.of, random);
         if let Some(made) = self.edit(What::Fill, name, fill, cx) {
             self.show_made(made, cx);
         }
@@ -101,11 +100,6 @@ pub(super) fn card(
     }
     let add = t!("Orrery.Fill.Add", count = added).to_string();
     shown
-        .child(answers(
-            add,
-            added > 0,
-            StarSystemEditor::accept_spread,
-            cx,
-        ))
+        .child(answers(add, added > 0, StarSystemEditor::accept_spread, cx))
         .into_any_element()
 }

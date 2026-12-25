@@ -1,0 +1,83 @@
+name: CI
+
+# Orrery cannot be built on its own: its crates point into the engine's folders.
+# So each job checks out the engine, puts this repository at
+# plugins/vendor/orrery and adds its crates to the engine's workspace.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# A newer push to the same branch or pull request stops the older run.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # The engine commit Orrery is built against. Move it on purpose, so a change
+  # in the engine never breaks this build unannounced.
+  ENGINE_REF: 6d595dd61d94d2ab29962ce657f708abf0d71557
+  CARGO_INCREMENTAL: 0
+  PACKAGES: -p orrery_core -p orrery_design -p orrery_component -p orrery_editor -p orrery_plugin
+  # The libraries the tests load at run time. `cargo test` does not build them,
+  # and they must come from the same package selection (the engine's justfile).
+  IMPL: -p profiling_impl -p scenedb_impl -p pulsar_workspace_hack --features scenedb_impl/gpu
+
+jobs:
+  build:
+    name: format, lint and test (windows)
+    runs-on: windows-latest
+    timeout-minutes: 180
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Allow long paths
+        run: git config --global core.longpaths true
+
+      # The engine first: checking it out empties the folder.
+      - name: Check out the engine
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          repository: Far-Beyond-Pulsar/Pulsar-Native
+          ref: ${{ env.ENGINE_REF }}
+          submodules: recursive
+          persist-credentials: false
+
+      - name: Check out Orrery
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          path: plugins/vendor/orrery
+          persist-credentials: false
+
+      - name: Add Orrery to the engine's workspace
+        run: python plugins/vendor/orrery/.github/add_to_engine.py
+
+      # Takes the Rust version from the engine's rust-toolchain.toml and caches
+      # the build. An empty `rustflags` keeps the engine's .cargo/config.toml.
+      - uses: actions-rust-lang/setup-rust-toolchain@166cdcfd11aee3cb47222f9ddb555ce30ddb9659 # v1
+        with:
+          rustflags: ""
+          cache-save-if: ${{ github.ref == 'refs/heads/main' }}
+
+      - name: Format
+        run: cargo fmt $PACKAGES -- --check
+
+      # `std` is a shared library here, and tests need its folder on the path.
+      - name: Put std's DLL on the path
+        run: rustc --print target-libdir >> "$GITHUB_PATH"
+
+      # Release only: a debug build passes the Windows linker's export limit.
+      - name: Clippy
+        run: cargo clippy --release $PACKAGES --all-targets
+
+      - name: Build the tests and the libraries they load
+        run: cargo build --release $PACKAGES $IMPL --lib
+
+      - name: Test
+        run: cargo test --release --no-fail-fast $PACKAGES $IMPL

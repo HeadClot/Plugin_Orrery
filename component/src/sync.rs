@@ -197,7 +197,9 @@ fn complete(world: &World, placed: &mut Placed, system: &System) {
     let Some((camera, owner)) = camera else {
         return;
     };
-    let eye = owner.inverse().transform_point3(camera.transform_point3(DVec3::ZERO));
+    let eye = owner
+        .inverse()
+        .transform_point3(camera.transform_point3(DVec3::ZERO));
     placed.choices.eye = Some(eye.to_array());
     placed.choices.near = objects_of(world, placed.component)
         .into_iter()
@@ -212,11 +214,7 @@ fn complete(world: &World, placed: &mut Placed, system: &System) {
 }
 
 /// What of the choices says how planets have turned, for questions about places.
-pub(crate) fn turning(
-    world: &World,
-    component: Entity,
-    chosen: &StarSystemComponent,
-) -> Choices {
+pub(crate) fn turning(world: &World, component: Entity, chosen: &StarSystemComponent) -> Choices {
     let passed = seconds(world, component);
     let turns = chosen.planets_turn;
     Choices {
@@ -242,9 +240,8 @@ pub(crate) fn carrying(world: &World, component: Entity) -> BTreeSet<BodyId> {
     objects_of(world, component)
         .into_iter()
         .filter(|(_, object)| {
-            let own = |child: &Entity| {
-                !is_member(world, *child) && !is_generated_child(world, *child)
-            };
+            let own =
+                |child: &Entity| !is_member(world, *child) && !is_generated_child(world, *child);
             world.children_of(Some(*object)).iter().any(own)
         })
         .map(|(id, _)| id)
@@ -317,9 +314,9 @@ fn placed(world: &World) -> Vec<Placed> {
                 easy: chosen.easy_to_see_in_editor && world.get::<Clock>(component).is_none(),
                 days: days(world, component),
                 seconds: seconds(world, component),
-                turn_hours: chosen.planets_turn.then(|| {
-                    seconds(world, component) * f64::from(chosen.turn_hours_per_second)
-                }),
+                turn_hours: chosen
+                    .planets_turn
+                    .then(|| seconds(world, component) * f64::from(chosen.turn_hours_per_second)),
                 still: BTreeSet::new(),
                 eye: None,
                 near: BTreeSet::new(),

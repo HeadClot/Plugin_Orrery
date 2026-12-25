@@ -89,7 +89,10 @@ impl Spread {
     pub fn apply(&self, system: &mut System, id: &BodyId, random: &mut Random) -> Vec<BodyId> {
         let copies = self.preview(system, id);
         let lean = self.orbits > 1 && !copies.is_empty();
-        let body = system.bodies.get_mut(id).and_then(|body| body.orbit.as_mut());
+        let body = system
+            .bodies
+            .get_mut(id)
+            .and_then(|body| body.orbit.as_mut());
         if let Some(orbit) = body.filter(|orbit| lean && orbit.tilt_deg.abs() < 1.0) {
             orbit.tilt_deg = TILT;
         }
@@ -138,8 +141,10 @@ mod tests {
             assert!((phase - wanted).abs() < 1e-9, "{phase} {wanted}");
             assert_eq!(orbit(&system, other).tilt_deg, orbit(&system, &id).tilt_deg);
         }
-        let names: std::collections::BTreeSet<_> =
-            made.iter().map(|id| &system.body(id).unwrap().name).collect();
+        let names: std::collections::BTreeSet<_> = made
+            .iter()
+            .map(|id| &system.body(id).unwrap().name)
+            .collect();
         assert_eq!(names.len(), 23);
     }
 

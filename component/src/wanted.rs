@@ -218,7 +218,11 @@ pub fn bodies(system: &System, choices: &Choices, model: FindModel<'_>) -> Vec<W
             let too_far = match (choices.eye, system.seen_within_m(&body.id)) {
                 (Some(eye), Some(within)) => {
                     // A little farther before it goes again, so that it does not flicker.
-                    let slack = if choices.near.contains(&body.id) { 1.1 } else { 1.0 };
+                    let slack = if choices.near.contains(&body.id) {
+                        1.1
+                    } else {
+                        1.0
+                    };
                     at.distance(DVec3::from_array(eye)) > slack * within
                 }
                 _ => false,

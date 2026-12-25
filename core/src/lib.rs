@@ -40,7 +40,7 @@ mod random;
 
 pub use id::BodyId;
 pub use io::{from_text, to_text, FileError, FileNote, Loaded};
-pub use model::{Body, Ground, Structure, Facing, Kind, Orbit, OrbitMode, OwnLook, System};
+pub use model::{Body, Facing, Ground, Kind, Orbit, OrbitMode, OwnLook, Structure, System};
 pub use random::Random;
 pub use values::OwnValue;
 
