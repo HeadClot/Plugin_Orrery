@@ -28,6 +28,10 @@ pub enum What {
     Assist,
     /// Locked a value against Generate, or unlocked it.
     LockValue,
+    /// Swapped everything for a starting point.
+    Start,
+    /// Chose on the simple page. The key is that of the choice.
+    Simple(&'static str),
     /// Changed the field with this key.
     Value(&'static str),
     /// Took over the file as it is on the disk.
@@ -148,6 +152,7 @@ fn put(system: &mut System, id: &BodyId, body: Option<&Body>) {
 fn settings(system: &System) -> System {
     System {
         format: system.format,
+        id: system.id.clone(),
         name: system.name.clone(),
         epoch: system.epoch.clone(),
         size_scale: system.size_scale,

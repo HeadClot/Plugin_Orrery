@@ -218,3 +218,17 @@ fn a_new_system_holds_one_star() {
         .notes
         .is_empty());
 }
+
+#[test]
+fn an_id_is_given_once_and_kept_in_the_file() {
+    let mut system = System::empty("One");
+    // A file without an id stays as it is.
+    assert!(!to_text(&system).unwrap().contains("\"id\""));
+    system.ensure_id(&mut Random::new(1));
+    let id = system.id.clone();
+    assert_eq!(id.len(), 32);
+    system.ensure_id(&mut Random::new(2));
+    assert_eq!(system.id, id);
+    let text = to_text(&system).unwrap();
+    assert_eq!(from_text(&text).unwrap().system.id, id);
+}

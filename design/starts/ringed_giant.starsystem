@@ -1,0 +1,269 @@
+{
+  "format": 1,
+  "name": "Ringed giant",
+  "epoch": "2950-01-01",
+  "size_scale": 1.0,
+  "distance_scale": 1.0,
+  "cruise_speed_km_s": 500000.0,
+  "bodies": [
+    {
+      "id": "1cyx2ayh",
+      "name": "Star",
+      "kind": "star",
+      "order": 1.0,
+      "radius_km": 1043550.0,
+      "mass_kg": 2.9835e+30,
+      "spin": {
+        "day_hours": 20.0,
+        "axial_tilt_deg": 0.0
+      },
+      "color": "#eaf1ff",
+      "star": {
+        "temperature_k": 8000.0,
+        "brightness_suns": 5.0
+      }
+    },
+    {
+      "id": "4pg8rymj",
+      "name": "Kelda",
+      "kind": "planet",
+      "parent": "1cyx2ayh",
+      "order": 9.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 1645576578,
+        "roundness": 0.0,
+        "tilt_deg": 0.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 320
+      },
+      "radius_km": 25000.0,
+      "mass_kg": 9.5e+25,
+      "spin": {
+        "day_hours": 17.0,
+        "axial_tilt_deg": 28.0
+      },
+      "color": "#79c7d9",
+      "surface": {
+        "class": "ice_giant",
+        "pressure_bar": 1000.0,
+        "air": "Hydrogen, helium, methane",
+        "reflectivity": 0.45,
+        "cloud_cover": 1.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "5j2fq7bx",
+      "name": "Osmund ring",
+      "kind": "field",
+      "parent": "h3hwer6t",
+      "order": 4.0,
+      "color": "#d8c9ab",
+      "field": {
+        "shape": "ring",
+        "inner_km": 122100,
+        "outer_km": 203500,
+        "thickness_km": 0.1,
+        "tilt_deg": 0.0,
+        "tilt_direction_deg": 0.0,
+        "amount": 5000000,
+        "smallest_rock_m": 0.1,
+        "largest_rock_m": 20.0,
+        "materials": {
+          "ice": 0.9,
+          "rock": 0.1
+        },
+        "seed": 1010697787
+      }
+    },
+    {
+      "id": "5qh7736d",
+      "name": "Osmund IV",
+      "kind": "moon",
+      "parent": "h3hwer6t",
+      "order": 8.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 2200000,
+        "roundness": 0.0,
+        "tilt_deg": 0.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 92.5
+      },
+      "radius_km": 1500.0,
+      "mass_kg": 4.5e+22,
+      "spin": {
+        "day_hours": 24.0,
+        "axial_tilt_deg": 0.0,
+        "tidally_locked": true
+      },
+      "color": "#d3e6ee",
+      "surface": {
+        "class": "ice",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.65,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "ebybew6j",
+      "name": "Osmund III",
+      "kind": "moon",
+      "parent": "h3hwer6t",
+      "order": 7.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 1350000,
+        "roundness": 0.0,
+        "tilt_deg": 0.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 315.0
+      },
+      "radius_km": 1800.0,
+      "mass_kg": 8.9e+22,
+      "spin": {
+        "day_hours": 24.0,
+        "axial_tilt_deg": 0.0,
+        "tidally_locked": true
+      },
+      "color": "#e3c65a",
+      "surface": {
+        "class": "lava",
+        "pressure_bar": 1e-05,
+        "air": "Sulphur dioxide",
+        "reflectivity": 0.6,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "h3hwer6t",
+      "name": "Osmund",
+      "kind": "planet",
+      "parent": "1cyx2ayh",
+      "order": 3.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 628311057,
+        "roundness": 0.0,
+        "tilt_deg": 0.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 78
+      },
+      "radius_km": 88000.0,
+      "mass_kg": 2.8e+27,
+      "spin": {
+        "day_hours": 10.0,
+        "axial_tilt_deg": 3.0
+      },
+      "color": "#d9b88a",
+      "surface": {
+        "class": "gas_giant",
+        "pressure_bar": 1000.0,
+        "air": "Hydrogen, helium",
+        "reflectivity": 0.5,
+        "cloud_cover": 1.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "kdvm2gj0",
+      "name": "Tarsis",
+      "kind": "planet",
+      "parent": "1cyx2ayh",
+      "order": 2.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 239356593,
+        "roundness": 0.0,
+        "tilt_deg": 0.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 215
+      },
+      "radius_km": 4100.0,
+      "mass_kg": 1.1e+24,
+      "spin": {
+        "day_hours": 25.0,
+        "axial_tilt_deg": 20.0
+      },
+      "color": "#d08c52",
+      "surface": {
+        "class": "desert",
+        "pressure_bar": 0.3,
+        "air": "Carbon dioxide",
+        "reflectivity": 0.28,
+        "cloud_cover": 0.05,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "m89p8pv0",
+      "name": "Osmund I",
+      "kind": "moon",
+      "parent": "h3hwer6t",
+      "order": 5.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 520000,
+        "roundness": 0.0,
+        "tilt_deg": 0.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 40.0
+      },
+      "radius_km": 1700.0,
+      "mass_kg": 7e+22,
+      "spin": {
+        "day_hours": 24.0,
+        "axial_tilt_deg": 0.0,
+        "tidally_locked": true
+      },
+      "color": "#b4b2ae",
+      "surface": {
+        "class": "rocky",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.12,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "tzmdaerj",
+      "name": "Osmund II",
+      "kind": "moon",
+      "parent": "h3hwer6t",
+      "order": 6.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 850000,
+        "roundness": 0.0,
+        "tilt_deg": 0.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 177.5
+      },
+      "radius_km": 3200.0,
+      "mass_kg": 2e+23,
+      "spin": {
+        "day_hours": 24.0,
+        "axial_tilt_deg": 0.0,
+        "tidally_locked": true
+      },
+      "color": "#3f7fd6",
+      "surface": {
+        "class": "ocean",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.65,
+        "cloud_cover": 0.0,
+        "ocean_cover": 1.0
+      }
+    }
+  ]
+}

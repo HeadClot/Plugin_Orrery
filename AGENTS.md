@@ -44,8 +44,17 @@
 - What the plugin does in the level editor is in `editor/src/level/`: Create, the ways to the map and back, and Focus. Tabs
   are opened through `editor/src/open.rs`, always from a thread of its own. `create` of a `CreateEntry` runs while the
   editor draws and the level is locked: only start work there.
-- `component/` is what games link. It never uses `orrery_design` or `orrery_editor`, and names meshes, lights and
-  sub-levels by class name, so it needs none of those plugins.
+- `component/` is what games link. It never uses `orrery_design` or `orrery_editor`, and names lights and sub-levels by
+  class name. Only `belts.rs` uses the meshes' crate, to fill in a mesh made in code. All rocks of a belt are one mesh:
+  above about 1000 rocks, objects of their own are too slow.
+- *Easy to see* (`component/src/easy.rs`) is only for looking while editing. A `Clock` on the component means a game runs:
+  then real sizes and places count.
+- The simple choices are in `design/src/simple/` and the starting points in `design/src/starts.rs`, with their systems in
+  `design/starts/`. Pictures are drawn in `design/src/tile.rs`; look at them with the example `tiles`.
+- Each file has an `id`, which levels remember to find it after a rename. The engine's own asset ids can be lost on
+  Windows (Pulsar-Native issue 2674), so they are only the fallback for files without one.
+- What the map has not saved yet reaches levels through `library::show_unsaved`. Whoever gives it up calls
+  `drop_unsaved`.
 - What a body becomes in a level is worked out in `component/src/wanted.rs`, without engine objects. `sync.rs` compares
   that with the level and touches only what differs: linked content must keep running when another body changes.
 - The engine's sphere has a radius of 100 m at scale 1.

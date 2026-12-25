@@ -1,6 +1,7 @@
 //! Create > Solar System: makes the file, places it and opens the map, without
 //! asking for a name.
 
+use crate::editing::new_random;
 use crate::{open, provider};
 use engine_fs::virtual_fs;
 use orrery_component::component::StarSystemPath;
@@ -50,6 +51,8 @@ pub fn create_solar_system(state: &mut LevelEditorState) -> CommandResult {
 pub(super) fn put(level: &SharedState, name: &str, file: String) -> Result<(), String> {
     let system = StarSystemComponent {
         system_asset: StarSystemPath(file),
+        easy_to_see_in_editor: true,
+        planets_move: true,
         ..StarSystemComponent::default()
     };
     let mut state = level.write();
@@ -66,7 +69,7 @@ pub(super) fn put(level: &SharedState, name: &str, file: String) -> Result<(), S
     Ok(())
 }
 
-/// Writes a system with one star under the first free name. Returns the file,
+/// Writes a new system under the first free name. Returns the file,
 /// from the project's folder, and the name of the system.
 fn new_file(project: &Path) -> Result<(String, String), String> {
     /// Two quick clicks must not find the same free name.
@@ -82,7 +85,9 @@ fn new_file(project: &Path) -> Result<(String, String), String> {
     };
     let number = (1..10_000).find(is_free).ok_or("no name is free")?;
     let name = t!("Orrery.Level.NewName", number = number).to_string();
-    let text = orrery_core::to_text(&provider::new_system(&name));
+    let mut system = provider::new_system(&name);
+    system.ensure_id(&mut new_random());
+    let text = orrery_core::to_text(&system);
     let text = text.map_err(|error| error.to_string())?;
     virtual_fs::write_file_atomically(&folder.join(file_name(number)), text.as_bytes())
         .map_err(|error| error.to_string())?;

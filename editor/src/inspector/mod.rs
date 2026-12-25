@@ -2,7 +2,8 @@
 //! system when none is selected. What there is to show comes from the table in
 //! `orrery_design::fields`.
 //!
-//! - `rows`: how it is drawn.
+//! - `simple`: the page of choices with a name, shown first.
+//! - `rows`: the exact numbers below it, under "Advanced".
 //! - `drag`: changing a number by its label.
 //!
 //! A text field is only brought up to date while it is not typed in. What was
@@ -11,6 +12,7 @@
 
 pub(crate) mod drag;
 mod rows;
+mod simple;
 
 use crate::{speak, StarSystemEditor};
 use gpui::*;
@@ -52,6 +54,7 @@ pub(crate) struct Inspector {
     /// The bodies the problem is about. It goes away with them.
     problem_ids: Vec<BodyId>,
     folded: BTreeSet<Group>,
+    simple: simple::Simple,
 }
 
 impl StarSystemEditor {

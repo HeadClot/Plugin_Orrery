@@ -1,6 +1,7 @@
 //! What the plugin adds to the editor (the `editor` feature).
 
 use rust_i18n::t;
+use ui_common::asset_thumbnails::ThumbnailRendererRegistration;
 use ui_level_editor::extend::{CameraFraming, CreateEntry};
 
 pub(crate) fn build(p: &mut pulsar_plugins::PluginBuilder) {
@@ -37,6 +38,12 @@ pub(crate) fn build(p: &mut pulsar_plugins::PluginBuilder) {
         offered: None,
         order: 351,
         create: orrery_editor::level::open_selected,
+    });
+    // The picture of a solar system in the content browser.
+    p.add(ThumbnailRendererRegistration {
+        origin: p.origin(),
+        extension: orrery_core::EXTENSION,
+        render: orrery_editor::pictures::of_file,
     });
     // How Focus, and "Show in the level", look at a planet.
     p.add(CameraFraming {

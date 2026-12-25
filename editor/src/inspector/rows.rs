@@ -40,6 +40,15 @@ impl StarSystemEditor {
             .gap_1()
             .text_xs()
             .child(self.head(&rows, cx));
+        let simple = self.simple_page(window, cx);
+        let has_simple = simple.is_some();
+        list = list.children(simple);
+        if has_simple {
+            list = list.child(self.advanced_line(cx));
+        }
+        if !self.shows_numbers(has_simple) {
+            return list;
+        }
         let mut last = Group::Identity;
         for row in rows.iter().filter(|row| row.field.group != Group::Identity) {
             let group = row.field.group;

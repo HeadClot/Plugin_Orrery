@@ -16,6 +16,7 @@
 //! - `open`: opens a file in a tab, from anywhere.
 //! - `file`: saving, changes from outside and the recovery copy.
 //! - `time`: the time bar below the map.
+//! - `pictures`: small pictures of bodies and starting points.
 //! - `speak`: values and edits as text.
 //! - `map`: the map itself, drawn on the graphics card.
 //!
@@ -39,6 +40,7 @@ mod open;
 mod outliner;
 mod palette;
 mod panel;
+pub mod pictures;
 mod pointer;
 mod problems;
 pub mod provider;

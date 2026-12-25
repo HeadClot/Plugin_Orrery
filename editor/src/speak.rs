@@ -36,6 +36,8 @@ impl UndoEntry for Step {
             What::Assist => t!("Orrery.Undo.Assist", name = name),
             What::LockValue => t!("Orrery.Undo.LockValue", name = name),
             What::Value(key) => t!("Orrery.Undo.Value", value = field(key), name = name),
+            What::Start => t!("Orrery.Undo.Start", name = name),
+            What::Simple(key) => t!("Orrery.Undo.Value", value = simple(key), name = name),
             What::Load => t!("Orrery.Undo.Load", name = name),
             What::Restore => t!("Orrery.Undo.Restore", name = name),
         }
@@ -50,6 +52,12 @@ impl UndoEntry for Step {
 /// The name of a field, from the key it has in the table of fields.
 pub(crate) fn field(key: &str) -> String {
     let key = format!("Orrery.Field.{key}");
+    t!(&key).to_string()
+}
+
+/// One of the simple choices.
+pub(crate) fn simple(key: &str) -> String {
+    let key = format!("Orrery.Simple.{key}");
     t!(&key).to_string()
 }
 

@@ -13,6 +13,8 @@ fn choices(origin: &str) -> Choices {
         origin: origin.to_owned(),
         star_light: true,
         light_strength: 2.0,
+        easy: false,
+        days: 0.0,
     }
 }
 
@@ -112,4 +114,55 @@ fn an_id_is_found_before_a_name() {
         find(&system, "luna").map(|body| &body.id),
         Some(&id("luna"))
     );
+}
+
+#[test]
+fn easy_to_see_keeps_everything_apart() {
+    for sample in [
+        include_str!("../../samples/halcyon.starsystem"),
+        include_str!("../../samples/real_sun.starsystem"),
+        include_str!("../../samples/twin_suns.starsystem"),
+    ] {
+        let system = orrery_core::from_text(sample).unwrap().system;
+        let mut choices = choices("");
+        choices.easy = true;
+        let shown = bodies(&system, &choices);
+        let balls: Vec<_> = shown
+            .iter()
+            .filter_map(|body| Some((body, f64::from(body.look.ball.as_ref()?.radius_m))))
+            .collect();
+        for (index, (one, radius)) in balls.iter().enumerate() {
+            for (other, others) in &balls[index + 1..] {
+                let apart: f64 = one
+                    .place
+                    .iter()
+                    .zip(other.place)
+                    .map(|(a, b)| (a - b) * (a - b))
+                    .sum();
+                assert!(
+                    apart.sqrt() > radius + others,
+                    "{} touches {}",
+                    one.name,
+                    other.name
+                );
+            }
+        }
+    }
+}
+
+#[test]
+fn time_moves_bodies_and_changes_nothing_else() {
+    let system = system();
+    let start = bodies(&system, &choices(""));
+    let mut later = choices("");
+    later.days = 91.0;
+    let later = bodies(&system, &later);
+    assert_ne!(named(&start, "home").place, named(&later, "home").place);
+    for (before, after) in start.iter().zip(&later) {
+        assert_eq!(
+            before.look, after.look,
+            "{} would be made anew",
+            before.name
+        );
+    }
 }

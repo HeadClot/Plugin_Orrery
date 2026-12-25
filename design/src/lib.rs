@@ -18,6 +18,9 @@
 //! - [`fields`]: every value of a body, for the inspector.
 //! - [`outline`]: the bodies as a tree.
 //! - [`presets`]: ready-made bodies.
+//! - [`simple`]: the simple choices: look, size, climate, trip, moons and suns.
+//! - [`starts`]: starting points for a new system.
+//! - [`tile`]: small pictures of a system or a body.
 //! - [`words`]: distances and times as people read them.
 //! - [`assist`]: what an assistant can ask and change, as JSON.
 //! - [`calendar`]: dates, counted from the date of time zero.
@@ -44,6 +47,9 @@ pub mod pick;
 pub mod picture;
 pub mod presets;
 pub mod shape;
+pub mod simple;
+pub mod starts;
+pub mod tile;
 pub mod view;
 pub mod words;
 pub mod zones;

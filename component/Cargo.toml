@@ -22,6 +22,10 @@ pulsar_script_vm = { workspace = true }
 # Linked classes are placed as the engine places its own.
 pulsar_class = { workspace = true }
 engine_backend = { path = "../../../../crates/core/engine_backend", default-features = false }
+# Belts and rings are meshes made in code. With its default features (drawing, not the
+# editor), as other plugins use it: without them it does not compile on its own.
+meshes_component = { workspace = true }
+helio-mesh-api = { path = "../../meshes/api", default-features = false }
 # Files are read through the project's file system, on a thread of their own.
 helio_component = { workspace = true }
 engine_fs = { workspace = true }

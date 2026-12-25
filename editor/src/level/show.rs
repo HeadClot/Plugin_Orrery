@@ -84,9 +84,9 @@ pub(crate) fn show(request: Request) {
             }
             std::thread::sleep(LOOK);
         }
-        // Everything but the body: it is new, and the file does not have it yet.
+        // Everything but the body: the level shows no object for it.
         look_at(&level, &file, &project, None);
-        Err(t!("Orrery.Level.SaveFirst").to_string())
+        Err(t!("Orrery.Level.NotThere").to_string())
     });
 }
 

@@ -62,6 +62,8 @@ pub struct StarSystemEditor {
     pub(crate) to_pick: Option<BodyId>,
     /// Where the system was at the last look: in a level or not.
     pub(crate) place: Place,
+    /// What the levels were last given: the edit, and whether it is unsaved.
+    pub(crate) shared: Option<(u64, bool)>,
     /// What a mouse button that is down does.
     pub(crate) held: Option<Held>,
     /// Where the pointer last was during a drag.
@@ -149,6 +151,7 @@ impl StarSystemEditor {
             random: new_random(),
             to_pick: None,
             place: Place::NoLevel,
+            shared: None,
             held: None,
             last_place: Point::default(),
             tip: None,
@@ -326,6 +329,7 @@ impl Panel for StarSystemEditor {
 impl Render for StarSystemEditor {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         self.look_for_level();
+        self.share();
         self.fresh_problems(cx);
         self.fresh_measure(cx);
         let tab = v_flex()

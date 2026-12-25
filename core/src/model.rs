@@ -126,6 +126,10 @@ fn is_off(value: &bool) -> bool {
 pub struct System {
     /// The version of the file format. A newer file keeps its own number.
     pub format: u32,
+    /// Tells this file from all others, so that levels find it after it was renamed
+    /// or moved. Empty until the editor saves the file.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub id: String,
     pub name: String,
     /// The calendar date of time zero, such as `2950-01-01`. Only for show.
     #[serde(default)]
@@ -418,6 +422,7 @@ impl System {
     pub fn empty(name: impl Into<String>) -> Self {
         Self {
             format: FORMAT,
+            id: String::new(),
             name: name.into(),
             epoch: "2950-01-01".to_owned(),
             size_scale: 1.0,
@@ -462,6 +467,13 @@ impl System {
             if !self.bodies.contains_key(&id) {
                 return id;
             }
+        }
+    }
+
+    /// Gives the file an id if it has none.
+    pub fn ensure_id(&mut self, random: &mut Random) {
+        if self.id.is_empty() {
+            self.id = format!("{:016x}{:016x}", random.next(), random.next());
         }
     }
 

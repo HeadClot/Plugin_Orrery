@@ -1,6 +1,7 @@
 //! Reading and writing the file and its recovery copy. Everything here blocks, so
 //! it only runs in tasks.
 
+use crate::editing::new_random;
 use engine_fs::virtual_fs;
 use orrery_core::{Loaded, System};
 use std::hash::{DefaultHasher, Hash, Hasher};
@@ -45,8 +46,17 @@ fn read(bytes: Vec<u8>) -> Result<Loaded, String> {
 pub(crate) fn open(path: &Path, keeper: &Keeper) -> Result<Opened, String> {
     let bytes = bytes(path)?.ok_or_else(|| "it is not there any more".to_owned())?;
     let print = Print::of(&bytes);
-    let loaded = read(bytes)?;
-    let kept = keeper.read().filter(|kept| *kept != loaded.system);
+    let mut loaded = read(bytes)?;
+    let mut kept = keeper.read();
+    // In the file with the next save.
+    if let Some(kept) = kept.as_ref().filter(|_| loaded.system.id.is_empty()) {
+        loaded.system.id.clone_from(&kept.id);
+    }
+    loaded.system.ensure_id(&mut new_random());
+    if let Some(kept) = &mut kept {
+        kept.id.clone_from(&loaded.system.id);
+    }
+    let kept = kept.filter(|kept| *kept != loaded.system);
     Ok(Opened {
         loaded,
         print,

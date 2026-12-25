@@ -26,9 +26,10 @@ impl ui_common::asset_path_editor::AssetPathValue for StarSystemPath {
 }
 
 /// Shows a solar system around this object: one object for each star, planet,
-/// moon and place, at its real position at time zero.
+/// moon and place.
 #[engine_class(category = "Space", clone, debug, serialize, deserialize)]
 #[category("Solar System", category_color = "#E8B04A")]
+#[category("Time", category_color = "#6FB1E8")]
 #[category("Light", category_color = "#F4C542")]
 #[serde(default)]
 pub struct StarSystemComponent {
@@ -42,11 +43,26 @@ pub struct StarSystemComponent {
     #[property(category = "Solar System")]
     #[serde(alias = "system")]
     pub system_asset: StarSystemPath,
+    /// Which file that is, whatever it is called, so that it is found again after it is
+    /// renamed or moved. Filled in by the editor, and not shown.
+    pub system_id: String,
     /// The name or id of the body that sits at this object, with everything
     /// else placed around it. Choose the one the player is at: things near the
     /// middle of the world are the most exact. Empty: the middle of the system.
     #[property(category = "Solar System")]
     pub origin_body: String,
+    /// Show the bodies large and close together while you edit, so that all of
+    /// them can be seen. Only for looking: the game always has the real sizes and
+    /// places, so do not put your own objects beside a planet with this on.
+    #[property(category = "Solar System")]
+    pub easy_to_see_in_editor: bool,
+    /// Whether the bodies move along their orbits in the game.
+    #[property(category = "Time")]
+    pub planets_move: bool,
+    /// How many days go by in one second of the game. The Earth needs 365 days to
+    /// go round the Sun. Lower it when ships have trouble catching up with planets.
+    #[property(min = 0.0, max = 1000.0, step = 0.01, category = "Time")]
+    pub days_per_second: f32,
     /// Every star lights the bodies around it, in its own colour. This light
     /// casts no shadows. Turn it off to light the level yourself.
     #[property(category = "Light")]
@@ -63,7 +79,13 @@ impl Default for StarSystemComponent {
         Self {
             enabled: true,
             system_asset: StarSystemPath::default(),
+            system_id: String::new(),
             origin_body: String::new(),
+            // Off, so that levels made before these were there stay the same. New
+            // systems from the Create menu have both on.
+            easy_to_see_in_editor: false,
+            planets_move: false,
+            days_per_second: 1.0,
             star_light: true,
             light_strength: 2.0,
         }

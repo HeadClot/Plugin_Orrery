@@ -1,11 +1,13 @@
 //! What is at a body: its sphere, its light and its linked content.
 //!
-//! Meshes, lights and sub-levels are named by class and made from JSON, so this
-//! plugin needs none of theirs. If one is switched off, that part is missing.
+//! Meshes, lights and sub-levels are named by class and made from JSON. If the
+//! plugin of one is switched off, that part is missing. Only the mesh of a belt is
+//! filled in here: see [`crate::belts`].
 
 use std::path::PathBuf;
 
 use engine_backend::scene::classes::{instance_entities, project_class_registry};
+use meshes_component::StaticMeshComponent;
 use pulsar_class::world::instantiate_class;
 use pulsar_class::{ClassDefinition, ClassInstance};
 use pulsar_scene_model::attachments::NewInstance;
@@ -16,19 +18,25 @@ use pulsar_scenedb::{Entity, World};
 use pulsar_world_registry::instances::{attach_component, ComponentPayload};
 use serde_json::{json, Value};
 
-use crate::wanted::{Ball, Content, Light, Look};
+use crate::belts;
+use crate::wanted::{Ball, Belt, Content, Light, Look};
 
 const SPHERE: &str = "meshes/primitives/SM_Sphere.fbx";
 /// The engine's sphere at scale 1.
 const SPHERE_RADIUS_M: f32 = 100.0;
 /// How brightly a star's own surface glows.
 const STAR_GLOW: f32 = 8.0;
+/// A star lights a ring only along its flat side, so some light has to be its own.
+const BELT_GLOW: f32 = 0.35;
 
 /// Fills `object`, the still empty object of a body of the solar system on
 /// `owner`.
 pub fn fill(world: &mut World, owner: Entity, object: Entity, id: &str, look: &Look) {
     if let Some(ball) = &look.ball {
         add_ball(world, owner, object, id, ball);
+    }
+    if let Some(belt) = &look.belt {
+        add_belt(world, owner, object, id, belt);
     }
     if let Some(light) = &look.light {
         attach(world, object, "LightComponent", light_data(light));
@@ -55,14 +63,53 @@ fn add_ball(world: &mut World, owner: Entity, object: Entity, id: &str, ball: &B
     match world.spawn_object(sphere) {
         Ok(sphere) => {
             mark_member(world, owner, sphere);
-            attach(world, sphere, "StaticMeshComponent", mesh_data(ball));
+            let glow = if ball.glows { STAR_GLOW } else { 0.0 };
+            attach(
+                world,
+                sphere,
+                "StaticMeshComponent",
+                mesh_data(ball.color, glow),
+            );
         }
         Err(error) => tracing::warn!("the sphere of '{id}' could not be made: {error}"),
     }
 }
 
-fn mesh_data(ball: &Ball) -> Value {
-    let [r, g, b] = ball.color.map(linear);
+/// An object of its own, as large as the belt.
+fn add_belt(world: &mut World, owner: Entity, object: Entity, id: &str, belt: &Belt) {
+    let data = mesh_data(belt.color, BELT_GLOW);
+    let mesh = match serde_json::from_value::<StaticMeshComponent>(data) {
+        Ok(mut mesh) => {
+            belts::fill(&mut mesh, belt);
+            mesh
+        }
+        Err(error) => {
+            tracing::warn!("the rocks of '{id}' could not be made: {error}");
+            return;
+        }
+    };
+    let mut rocks = SpawnObject::new("Rocks").with_id(format!("{id}/rocks"));
+    rocks.parent = Some(object);
+    rocks.transform = TransformValue {
+        scale: [belt.edges_m[1] as f32; 3],
+        ..TransformValue::default()
+    };
+    match world.spawn_object(rocks) {
+        Ok(rocks) => {
+            mark_member(world, owner, rocks);
+            let spec = NewInstance::new("StaticMeshComponent");
+            let mesh = ComponentPayload::Value(Box::new(mesh));
+            if let Err(error) = attach_component(world, rocks, spec, mesh) {
+                tracing::warn!("a belt of a solar system stays unseen: {error}");
+            }
+        }
+        Err(error) => tracing::warn!("the rocks of '{id}' could not be placed: {error}"),
+    }
+}
+
+/// A mesh with one plain colour that also shines by itself.
+fn mesh_data(color: [f32; 3], glow: f32) -> Value {
+    let [r, g, b] = color.map(linear);
     json!({
         "mesh_asset": SPHERE,
         "movability": "Movable",
@@ -74,7 +121,7 @@ fn mesh_data(ball: &Ball) -> Value {
                 "roughness": 0.9,
                 "metallic": 0.0,
                 "emissive": [r, g, b],
-                "emissive_intensity": if ball.glows { STAR_GLOW } else { 0.0 },
+                "emissive_intensity": glow,
                 "alpha": 1.0,
                 "double_sided": false,
                 "alpha_cutoff": null

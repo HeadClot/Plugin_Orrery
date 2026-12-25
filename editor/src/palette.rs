@@ -1,15 +1,17 @@
 //! The presets panel: bodies to drag onto the map.
 
 use crate::file::notices::warning;
-use crate::StarSystemEditor;
+use crate::{pictures, StarSystemEditor};
 use gpui::*;
-use orrery_design::picture::body_color;
 use orrery_design::presets::{built_in, Group, Preset};
 use rust_i18n::t;
 use std::sync::Arc;
 use ui::input::TextInput;
 use ui::tooltip::Tooltip;
 use ui::{h_flex, v_flex, ActiveTheme as _, Sizable as _};
+
+/// How large the picture of a preset is.
+const PICTURE: u32 = 26;
 
 fn heading(group: Group) -> String {
     match group {
@@ -75,8 +77,7 @@ impl StarSystemEditor {
 }
 
 fn tile(preset: &Arc<Preset>, cx: &mut Context<StarSystemEditor>) -> impl IntoElement {
-    let [r, g, b] = body_color(&preset.body);
-    let ball = Rgba { r, g, b, a: 1.0 };
+    let picture = pictures::of_body(&preset.name, &preset.body, PICTURE);
     let about = if preset.description.is_empty() {
         &preset.name
     } else {
@@ -104,7 +105,7 @@ fn tile(preset: &Arc<Preset>, cx: &mut Context<StarSystemEditor>) -> impl IntoEl
                 }
             }),
         )
-        .child(div().flex_none().size_4().rounded_full().bg(ball))
+        .children(picture)
         .child(
             div()
                 .flex_1()

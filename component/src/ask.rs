@@ -58,6 +58,11 @@ impl StarSystem {
             .game_position_m(&body.id, &self.origin()?.id, days)
     }
 
+    /// How many days after time zero it is in the level now.
+    pub fn days(&self, world: &World) -> f64 {
+        sync::days(world, self.component)
+    }
+
     /// The same as a place in the level, wherever the solar system stands.
     pub fn world_position_m(&self, world: &World, body: &Body, days: f64) -> Option<DVec3> {
         let place = self.position_m(body, days)?;

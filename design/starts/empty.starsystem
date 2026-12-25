@@ -1,0 +1,27 @@
+{
+  "format": 1,
+  "name": "Empty",
+  "epoch": "2950-01-01",
+  "size_scale": 1.0,
+  "distance_scale": 1.0,
+  "cruise_speed_km_s": 500000.0,
+  "bodies": [
+    {
+      "id": "m8bcvza6",
+      "name": "Star",
+      "kind": "star",
+      "order": 1.0,
+      "radius_km": 695700.0,
+      "mass_kg": 1.989e+30,
+      "spin": {
+        "day_hours": 610.0,
+        "axial_tilt_deg": 0.0
+      },
+      "color": "#ffd978",
+      "star": {
+        "temperature_k": 5772.0,
+        "brightness_suns": 1.0
+      }
+    }
+  ]
+}

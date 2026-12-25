@@ -4,9 +4,13 @@
 use glam::DVec3;
 use orrery_core::color;
 use orrery_core::constants::AU_KM;
+use orrery_core::model::{Field, FieldShape};
 use orrery_core::{Body, BodyId, Kind, System};
 
-/// Bodies are held where they are at time zero.
+use crate::belts;
+use crate::easy::{self, Easy};
+
+/// Where bodies are while a level is edited, and when a game starts.
 pub const TIME_ZERO: f64 = 0.0;
 
 /// How far a star's light reaches at least, in metres.
@@ -18,6 +22,10 @@ pub struct Choices {
     pub origin: String,
     pub star_light: bool,
     pub light_strength: f32,
+    /// Large and near, for looking at in the editor. See [`crate::easy`].
+    pub easy: bool,
+    /// How many days after time zero.
+    pub days: f64,
 }
 
 /// One body in the level.
@@ -34,6 +42,7 @@ pub struct Wanted {
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Look {
     pub ball: Option<Ball>,
+    pub belt: Option<Belt>,
     pub light: Option<Light>,
     pub content: Option<Content>,
 }
@@ -44,6 +53,27 @@ pub struct Ball {
     pub color: [f32; 3],
     /// Stars shine by themselves.
     pub glows: bool,
+}
+
+/// A belt, ring or cluster.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Belt {
+    pub field: Field,
+    /// Its inner and outer edge as they are shown, in metres.
+    pub edges_m: [f64; 2],
+    pub color: [f32; 3],
+    /// Whether rocks and edges are as large as in the game.
+    pub is_real: bool,
+}
+
+impl Belt {
+    /// Whether the same mesh does for both, larger or smaller.
+    pub fn has_shape_of(&self, other: &Self) -> bool {
+        let inner = |belt: &Self| belt.edges_m[0] / belt.edges_m[1];
+        self.is_real == other.is_real
+            && (inner(self) - inner(other)).abs() < 1.0e-9
+            && self.field == other.field
+    }
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -100,28 +130,33 @@ pub fn bodies(system: &System, choices: &Choices) -> Vec<Wanted> {
     let Some(origin) = origin(system, &choices.origin) else {
         return Vec::new();
     };
-    let place = |body: &Body| system.game_position_m(&body.id, &origin.id, TIME_ZERO);
+    let easy = choices.easy.then(|| Easy::new(system));
+    let place = |body: &Body, days: f64| match &easy {
+        Some(easy) => Some(easy.place(&body.id)? - easy.place(&origin.id)?),
+        None => system.game_position_m(&body.id, &origin.id, days),
+    };
     let ordered = in_tree_order(system);
     let farthest = ordered
         .iter()
-        .filter_map(|body| Some(place(body)?.length()))
+        .filter_map(|body| Some(place(body, TIME_ZERO)?.length()))
         .fold(0.0, f64::max);
-    let lights = Lights::new(system, origin, choices);
+    let lights = Lights::new(system, origin, choices, easy.as_ref());
     ordered
         .into_iter()
         .filter_map(|body| {
             let content = body.content.as_deref().and_then(Content::read);
             let ball = if content.is_none() {
-                ball(system, body)
+                ball(system, body, choices.easy)
             } else {
                 None
             };
             Some(Wanted {
                 id: body.id.clone(),
                 name: body.name.clone(),
-                place: place(body)?.to_array(),
+                place: place(body, choices.days)?.to_array(),
                 look: Look {
                     ball,
+                    belt: belt(system, body, easy.as_ref()),
                     light: lights.of(body, farthest),
                     content,
                 },
@@ -144,13 +179,14 @@ fn in_tree_order(system: &System) -> Vec<&Body> {
     ordered
 }
 
-fn ball(system: &System, body: &Body) -> Option<Ball> {
+fn ball(system: &System, body: &Body, easy: bool) -> Option<Ball> {
     let solid = matches!(
         body.kind,
         Kind::Star | Kind::Planet | Kind::Moon | Kind::Asteroid | Kind::Comet
     );
-    let radius_m = system.game_radius_km(body).filter(|_| solid)? * 1000.0;
-    (radius_m > 0.0).then(|| Ball {
+    let real_m = system.game_radius_km(body).filter(|_| solid)? * 1000.0;
+    let radius_m = if easy { easy::radius_m(body) } else { real_m };
+    (real_m > 0.0).then(|| Ball {
         radius_m: radius_m as f32,
         color: match &body.star {
             Some(star) => color::starlight(star),
@@ -160,23 +196,59 @@ fn ball(system: &System, body: &Body) -> Option<Ball> {
     })
 }
 
+/// What to show of a belt, ring or cluster. `None` for a belt as large as in the
+/// game: its rocks are so far apart that nobody could see one.
+fn belt(system: &System, body: &Body, easy: Option<&Easy>) -> Option<Belt> {
+    let field = body.field.as_ref().filter(|field| field.outer_km > 0.0)?;
+    let real = |km: f64| system.game_distance_km(km.max(0.0)) * 1000.0;
+    let edges_m = match easy {
+        Some(easy) => easy
+            .edges
+            .get(&body.id)
+            .copied()
+            .unwrap_or([0.0, easy::CLUSTER_M]),
+        None => [field.inner_km, field.outer_km].map(real),
+    };
+    let is_ring = field.shape == FieldShape::Ring;
+    let can_be_seen = easy.is_some() || is_ring || edges_m[1] <= belts::LARGEST_M;
+    can_be_seen.then(|| Belt {
+        field: field.clone(),
+        edges_m,
+        color: color::body_color(body),
+        is_real: easy.is_none(),
+    })
+}
+
 /// How the stars share the light.
-struct Lights<'a> {
-    system: &'a System,
+struct Lights {
+    /// Metres to something as far from a star as the Earth is.
+    usual: f64,
     /// Candelas for a star as bright as the Sun.
     per_sun: Option<f64>,
 }
 
-impl<'a> Lights<'a> {
+impl Lights {
     /// Sets the light so that all stars together give the chosen strength at
     /// the body in the middle. If that is a star or an empty place, at the
     /// Earth's distance from it.
-    fn new(system: &'a System, origin: &Body, choices: &Choices) -> Self {
-        let usual = system.game_distance_km(AU_KM) * 1000.0;
+    ///
+    /// All of it as things are at time zero, so that no light changes while they
+    /// move.
+    fn new(system: &System, origin: &Body, choices: &Choices, easy: Option<&Easy>) -> Self {
+        let usual = match easy {
+            Some(_) => easy::AU_M,
+            None => system.game_distance_km(AU_KM) * 1000.0,
+        };
         let lit = origin.star.is_none() && origin.radius_km.is_some();
         let distance = |star: &Body| {
-            let real = system.game_position_m(&star.id, &origin.id, TIME_ZERO);
-            real.map(DVec3::length)
+            let seen = match easy {
+                Some(easy) => easy
+                    .place(&star.id)
+                    .zip(easy.place(&origin.id))
+                    .map(|(star, origin)| star - origin),
+                None => system.game_position_m(&star.id, &origin.id, TIME_ZERO),
+            };
+            seen.map(DVec3::length)
                 .filter(|metres| lit && *metres > 0.0)
                 .unwrap_or(usual)
         };
@@ -190,7 +262,7 @@ impl<'a> Lights<'a> {
             .sum();
         let on = choices.star_light && choices.light_strength > 0.0 && total > 0.0;
         Self {
-            system,
+            usual,
             per_sun: on.then(|| f64::from(choices.light_strength) / total),
         }
     }
@@ -198,9 +270,8 @@ impl<'a> Lights<'a> {
     fn of(&self, body: &Body, farthest_m: f64) -> Option<Light> {
         let star = body.star.as_ref()?;
         let candelas = self.per_sun? * star.brightness_suns;
-        let usual = self.system.game_distance_km(AU_KM) * 1000.0;
         // Twice the farthest body from the middle reaches every other one.
-        let reach = (2.0 * farthest_m).max(2.0 * usual).max(LEAST_REACH_M);
+        let reach = (2.0 * farthest_m).max(2.0 * self.usual).max(LEAST_REACH_M);
         (candelas > 0.0).then(|| Light {
             candelas: candelas as f32,
             reach_m: reach as f32,

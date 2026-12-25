@@ -5,13 +5,17 @@
 //! - [`wanted`]: what each body should be in the level. No engine objects.
 //! - [`sync`]: makes the level match that, changing only what is different.
 //! - [`parts`]: the sphere, the light and the linked content of a body.
+//! - [`belts`]: the rocks of a belt or ring as one mesh.
+//! - [`easy`]: sizes and places for looking at a system while editing.
 //! - [`ask`]: where a body is, how fast it goes and what it is, for Rust.
 //! - [`scripts`]: the same questions for scripts and Blueprints.
 //!
 //! The crate registers nothing: the plugin's root (`orrery_plugin`) does.
 
 pub mod ask;
+pub mod belts;
 pub mod component;
+pub mod easy;
 pub mod library;
 pub mod parts;
 pub mod scripts;

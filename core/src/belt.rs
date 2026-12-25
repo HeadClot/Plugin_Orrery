@@ -126,7 +126,7 @@ impl Field {
     }
 
     /// Turns the flat plane into the field's own.
-    fn tilt(&self) -> DQuat {
+    pub fn tilt(&self) -> DQuat {
         let half = |degrees: f64| libm::sincos(0.5 * degrees.to_radians());
         let (sin, cos) = half(self.tilt_direction_deg);
         let turn = DQuat::from_xyzw(0.0, sin, 0.0, cos);

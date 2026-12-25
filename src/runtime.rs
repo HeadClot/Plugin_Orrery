@@ -1,9 +1,11 @@
 //! What the plugin registers for a game, and for the editor's level.
 
-use engine_backend::scene::game_hooks::AssetChangedRegistration;
+use engine_backend::scene::game_hooks::{
+    AssetChangedRegistration, AssetLinksChangedRegistration, TickPhaseRegistration,
+};
 use engine_backend::scene::{ClassSpec, ComponentsBuilder};
 use engine_fs::watchers::AssetChangeKind;
-use orrery_component::sync::{needs_steps, StarSystems};
+use orrery_component::sync::{needs_steps, tick, StarSystems};
 use orrery_component::{library, scripts, StarSystemComponent};
 use pulsar_world_registry::{
     ScenePayloadRegistration, SceneSubsystemRegistration, ScriptFunctionsRegistration,
@@ -16,6 +18,14 @@ const SYSTEM_FILES: &str = "orrery.system";
 pub(crate) fn build(p: &mut pulsar_plugins::PluginBuilder) {
     p.components()
         .class::<StarSystemComponent>(ClassSpec::default());
+
+    // Time goes by only in a game.
+    p.add(TickPhaseRegistration {
+        origin: p.origin(),
+        name: "orrery.time",
+        before_systems: Some(tick),
+        after_scripts: None,
+    });
 
     // Keeps the bodies in the level, while editing and in the game.
     p.add(SceneSubsystemRegistration {
@@ -46,6 +56,16 @@ pub(crate) fn build(p: &mut pulsar_plugins::PluginBuilder) {
         origin: p.origin(),
         name: "orrery.systems.reload",
         on_changed: |_, path| usize::from(library::is_system_file(path) && library::changed(path)),
+    });
+
+    // A renamed file is found again.
+    p.add(AssetLinksChangedRegistration {
+        origin: p.origin(),
+        name: "orrery.systems.relink",
+        relink: |_| {
+            library::places_changed();
+            0
+        },
     });
 
     // The `orrery::` functions of scripts and Blueprints.

@@ -1,0 +1,228 @@
+{
+  "format": 1,
+  "name": "Twin suns",
+  "epoch": "2950-01-01",
+  "size_scale": 1.0,
+  "distance_scale": 1.0,
+  "cruise_speed_km_s": 500000.0,
+  "bodies": [
+    {
+      "id": "15v4j3tm",
+      "name": "Companion",
+      "kind": "star",
+      "parent": "7yhc6g62",
+      "order": 3.0,
+      "pair_with": "jjrr3tbf",
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 9349866.91875,
+        "roundness": 0.1,
+        "tilt_deg": 0.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 180.0,
+        "phase_deg": 0.0
+      },
+      "radius_km": 417420.0,
+      "mass_kg": 1.1933999999999999e+30,
+      "spin": {
+        "day_hours": 60.0,
+        "axial_tilt_deg": 0.0
+      },
+      "color": "#ff8a5c",
+      "star": {
+        "temperature_k": 3500.0,
+        "brightness_suns": 0.08
+      }
+    },
+    {
+      "id": "1xsws63a",
+      "name": "Tarsis",
+      "kind": "planet",
+      "parent": "7yhc6g62",
+      "order": 5.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 179517445,
+        "roundness": 0.0,
+        "tilt_deg": 0.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 20
+      },
+      "radius_km": 4100.0,
+      "mass_kg": 1.1e+24,
+      "spin": {
+        "day_hours": 25.0,
+        "axial_tilt_deg": 20.0
+      },
+      "color": "#d08c52",
+      "surface": {
+        "class": "desert",
+        "pressure_bar": 0.3,
+        "air": "Carbon dioxide",
+        "reflectivity": 0.28,
+        "cloud_cover": 0.05,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "6ama59sr",
+      "name": "Ilyra",
+      "kind": "planet",
+      "parent": "7yhc6g62",
+      "order": 7.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 306675635,
+        "roundness": 0.0,
+        "tilt_deg": 0.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 250
+      },
+      "radius_km": 7600.0,
+      "mass_kg": 8.5e+24,
+      "spin": {
+        "day_hours": 30.0,
+        "axial_tilt_deg": 12.0
+      },
+      "color": "#3f7fd6",
+      "surface": {
+        "class": "ocean",
+        "pressure_bar": 2.0,
+        "air": "Nitrogen, water",
+        "reflectivity": 0.32,
+        "cloud_cover": 0.7,
+        "ocean_cover": 1.0
+      }
+    },
+    {
+      "id": "7yhc6g62",
+      "name": "Star pair",
+      "kind": "barycentre",
+      "order": 1.0,
+      "color": "#94a3b8"
+    },
+    {
+      "id": "ctynw3f3",
+      "name": "Brannoc",
+      "kind": "planet",
+      "parent": "7yhc6g62",
+      "order": 4.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 104718509,
+        "roundness": 0.0,
+        "tilt_deg": 0.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 160
+      },
+      "radius_km": 5200.0,
+      "mass_kg": 2.9e+24,
+      "spin": {
+        "day_hours": 26.0,
+        "axial_tilt_deg": 10.0
+      },
+      "color": "#b08d74",
+      "surface": {
+        "class": "rocky",
+        "pressure_bar": 0.05,
+        "air": "Carbon dioxide",
+        "reflectivity": 0.25,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "d98nyat9",
+      "name": "Tarsis I",
+      "kind": "moon",
+      "parent": "1xsws63a",
+      "order": 6.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 260000,
+        "roundness": 0.0,
+        "tilt_deg": 0.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 40.0
+      },
+      "radius_km": 1700.0,
+      "mass_kg": 7e+22,
+      "spin": {
+        "day_hours": 24.0,
+        "axial_tilt_deg": 0.0,
+        "tidally_locked": true
+      },
+      "color": "#b4b2ae",
+      "surface": {
+        "class": "rocky",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.12,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "jjrr3tbf",
+      "name": "Star",
+      "kind": "star",
+      "parent": "7yhc6g62",
+      "order": 2.0,
+      "pair_with": "15v4j3tm",
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 5609920.15125,
+        "roundness": 0.1,
+        "tilt_deg": 0.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 0.0
+      },
+      "radius_km": 695700.0,
+      "mass_kg": 1.989e+30,
+      "spin": {
+        "day_hours": 610.0,
+        "axial_tilt_deg": 0.0
+      },
+      "color": "#ffd978",
+      "star": {
+        "temperature_k": 5772.0,
+        "brightness_suns": 1.0
+      }
+    },
+    {
+      "id": "sxktbzw6",
+      "name": "Morrow",
+      "kind": "planet",
+      "parent": "7yhc6g62",
+      "order": 8.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 822788289,
+        "roundness": 0.0,
+        "tilt_deg": 0.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 110
+      },
+      "radius_km": 68000.0,
+      "mass_kg": 1.6e+27,
+      "spin": {
+        "day_hours": 10.0,
+        "axial_tilt_deg": 3.0
+      },
+      "color": "#d9b88a",
+      "surface": {
+        "class": "gas_giant",
+        "pressure_bar": 1000.0,
+        "air": "Hydrogen, helium",
+        "reflectivity": 0.5,
+        "cloud_cover": 1.0,
+        "ocean_cover": 0.0
+      }
+    }
+  ]
+}

@@ -17,7 +17,8 @@ use pulsar_scene_model::{Name, Parent, Transform, TransformValue};
 use pulsar_scenedb::phase::SimulateA;
 use pulsar_scenedb::{Entity, Subsystem, World};
 
-use crate::wanted::{bodies, find, Choices, Wanted};
+use crate::component::StarSystemPath;
+use crate::wanted::{bodies, find, Choices, Wanted, TIME_ZERO};
 use crate::{library, parts, StarSystemComponent};
 
 /// How many objects above a solar system are looked at, so that parents that go
@@ -39,6 +40,10 @@ struct Shown {
     /// strays. See [`remove_strays`].
     tops: usize,
 }
+
+/// On a solar system component while a game runs: how many days went by. It is not
+/// there while the level is edited.
+struct Clock(f64);
 
 /// A solar system component that wants its bodies in the level.
 struct Placed {
@@ -74,11 +79,60 @@ impl Subsystem for StarSystems {
     }
 }
 
+/// Points a solar system at its file again after that was renamed or moved, and
+/// remembers which file it is for the next time.
+fn follow_file(world: &mut World, placed: &Placed) {
+    let known = |world: &World| {
+        let chosen = world.get::<StarSystemComponent>(placed.component);
+        chosen.map_or_else(String::new, |chosen| chosen.system_id.clone())
+    };
+    let known = known(world);
+    let moved = library::moved_to(&placed.file, &known);
+    let id = library::id(&placed.file).filter(|id| moved.is_none() && *id != known);
+    if moved.is_none() && id.is_none() {
+        return;
+    }
+    if let Some(mut chosen) = world.get_mut::<StarSystemComponent>(placed.component) {
+        if let Some(moved) = moved {
+            chosen.system_asset = StarSystemPath(moved);
+        }
+        if let Some(id) = id {
+            chosen.system_id = id;
+        }
+    }
+}
+
+/// Lets time go by in a game. Never runs while a level is edited.
+pub fn tick(world: &mut World, seconds: f32) {
+    let running: Vec<(Entity, f64)> = enabled_components::<StarSystemComponent>(world)
+        .map(|(component, _, chosen)| {
+            let speed = if chosen.planets_move {
+                f64::from(chosen.days_per_second)
+            } else {
+                0.0
+            };
+            (component, speed * f64::from(seconds))
+        })
+        .collect();
+    for (component, passed) in running {
+        let days = days(world, component) + passed;
+        world.insert(component, Clock(days));
+    }
+}
+
+/// How many days after time zero the bodies of `component` are shown.
+pub fn days(world: &World, component: Entity) -> f64 {
+    world
+        .get::<Clock>(component)
+        .map_or(TIME_ZERO, |clock| clock.0)
+}
+
 /// Brings every solar system up to date.
 pub fn sync(world: &mut World) {
     let placed = placed(world);
     remove_left_overs(world, &placed);
     for star_system in placed {
+        follow_file(world, &star_system);
         // Not read yet: what is shown stays until it is.
         let Some(system) = library::peek(&star_system.file) else {
             continue;
@@ -153,6 +207,8 @@ fn placed(world: &World) -> Vec<Placed> {
                 origin: chosen.origin_body.clone(),
                 star_light: chosen.star_light,
                 light_strength: chosen.light_strength,
+                easy: chosen.easy_to_see_in_editor && world.get::<Clock>(component).is_none(),
+                days: days(world, component),
             },
         })
         .collect()

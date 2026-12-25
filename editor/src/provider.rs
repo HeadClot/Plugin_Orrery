@@ -4,6 +4,7 @@ use crate::assistant;
 use crate::panel::StarSystemEditor;
 use gpui::{App, AppContext as _, Window};
 use orrery_core::{BodyId, System, EXTENSION};
+use orrery_design::starts::Start;
 use plugin_editor_api::*;
 use plugin_manager::{BuiltinEditorProvider, EditorContext};
 use rust_i18n::t;
@@ -30,10 +31,13 @@ impl StarSystemEditorProvider {
 /// The name of a system from the content browser's New menu.
 const NEW: &str = "New system";
 
-/// What a new file holds: one star. Ids only have to differ inside one file, so
-/// every new file may start with the same one.
+/// What a new file holds: the first starting point. The map offers the others
+/// until something is changed. Ids only have to differ inside one file, so every
+/// new file may have the same ones.
 pub(crate) fn new_system(name: &str) -> System {
-    System::with_one_star(name, BodyId::new("star0000"))
+    let mut system = System::with_one_star(name, BodyId::new("star0000"));
+    Start::QuietFamily.apply(&mut system);
+    system
 }
 
 impl BuiltinEditorProvider for StarSystemEditorProvider {
@@ -102,7 +106,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn a_new_file_reads_back_with_one_star() {
+    fn a_new_file_reads_back() {
         let types = StarSystemEditorProvider.file_types();
         assert_eq!(types.len(), 1);
         assert!(types[0].is_creatable());

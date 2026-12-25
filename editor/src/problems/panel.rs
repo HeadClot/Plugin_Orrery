@@ -226,7 +226,13 @@ impl StarSystemEditor {
         let found = self.problems.found.iter();
         let own = found.filter(|f| f.body == *id && f.intended.is_none());
         own.map(|finding| {
-            let words = div().flex_1().min_w_0().child(text::text(system, finding));
+            let more = text::text(system, finding);
+            let words = div()
+                .id(self::id("why", finding))
+                .flex_1()
+                .min_w_0()
+                .child(text::short(system, finding))
+                .tooltip(move |window, cx| Tooltip::new(more.clone()).build(window, cx));
             let line = h_flex().items_start().gap_1();
             let line = line.child(div().pt_0p5().child(sign(finding.level(), cx)));
             let mut note = v_flex().py_1().gap_1().child(line.child(words));

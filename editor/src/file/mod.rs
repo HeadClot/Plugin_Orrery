@@ -12,6 +12,7 @@ use crate::{layout, library, StarSystemEditor};
 use disk::{Keeper, Opened, Print, Saved};
 use editor_task_queue::{TaskDescription, TaskDuration};
 use gpui::*;
+use orrery_component::library as library_of_levels;
 use orrery_core::System;
 use orrery_design::edits::What;
 use plugin_editor_api::undo::lock;
@@ -206,6 +207,9 @@ impl StarSystemEditor {
                 self.file.unwritten = false;
                 self.file.outside = None;
                 self.report_saved();
+                if !self.is_unsaved() {
+                    library_of_levels::unsaved_was_saved(self.path());
+                }
                 self.file.problem =
                     copy_problem.map(|why| t!("Orrery.File.CopyProblem", why = why).to_string());
                 self.say(t!("Orrery.File.Saved").to_string(), cx);
@@ -333,8 +337,33 @@ impl StarSystemEditor {
         cx.notify();
     }
 
+    /// Hands the system to the levels that show it, as soon as it differs from the
+    /// file. Called after every change, and while something is dragged.
+    pub(crate) fn share(&mut self) {
+        let Some(map) = self.map().cloned() else {
+            return;
+        };
+        let dragging = self.held.is_some();
+        let unsaved = self.is_unsaved() || dragging;
+        let now = (map.borrow().edits(), unsaved);
+        if self.shared == Some(now) {
+            return;
+        }
+        let nothing_yet = self.shared.is_none();
+        self.shared = Some(now);
+        if unsaved {
+            // Taking hold of something changes nothing by itself.
+            if !(nothing_yet && dragging) {
+                library_of_levels::show_unsaved(self.path(), map.borrow().system().clone());
+            }
+        } else {
+            library_of_levels::drop_unsaved(self.path());
+        }
+    }
+
     /// Writes a recovery copy a little later. Called after every change.
     pub(crate) fn keep_copy(&mut self, cx: &mut Context<Self>) {
+        self.share();
         if self.file.keep_timer.is_some() || self.file.offer.is_some() {
             return;
         }
@@ -388,6 +417,7 @@ impl StarSystemEditor {
     /// The tab closed. Its unsaved changes were given up, or there were none, so
     /// the copy is of no use. One that was not answered for stays.
     pub(crate) fn close_file(&mut self) {
+        library_of_levels::drop_unsaved(self.path());
         if self.map().is_none() || self.file.offer.is_some() {
             return;
         }

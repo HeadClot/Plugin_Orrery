@@ -18,6 +18,7 @@ pub const NAMESPACE: &str = "orrery";
 pub fn all() -> Vec<NativeFn> {
     vec![
         has_body(),
+        day(),
         position(),
         velocity(),
         parent(),
@@ -56,6 +57,20 @@ fn has_body() -> NativeFn {
     .side_effect_free()
     .build(|host: &mut Host, system: Entity, body: String| {
         about(host, system, &body, |_, _, _| Some(())).is_some()
+    })
+}
+
+fn day() -> NativeFn {
+    node(
+        "orrery::day",
+        "Current Day",
+        "How many days after time zero it is in the solar system on `system`. \
+         Give this to Body Position for where a body is now.",
+    )
+    .params(["system"])
+    .side_effect_free()
+    .build(|host: &mut Host, system: Entity| {
+        StarSystem::on(host.world(), system).map_or(0.0, |found| found.days(host.world()))
     })
 }
 

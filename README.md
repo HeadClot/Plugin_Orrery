@@ -12,6 +12,9 @@ An orrery is a mechanical model of a solar system.
 ![Orrery in the Pulsar editor: presets and the list of bodies on the left, the map in the middle, settings on the right, time and problems below](docs/images/map-top.png)
 *The Halcyon sample, spread out so that everything can be read. The green band is the habitable zone.*
 
+![The Halcyon sample in a level: a sun, planets, a belt and a ringed giant](docs/images/level-system.png)
+*The same system in a level, made easy to see.*
+
 ## The problem it solves
 
 Building a solar system by hand is slow and hard to judge:
@@ -46,7 +49,9 @@ It does not simulate gravity between bodies (orbits are fixed paths), sculpt pla
 | Inspector, list of bodies, your own presets, panels you can arrange | New: tried by hand, its tests have not been run |
 | Warnings with one-click fixes, random systems that keep what you locked | New: tried by hand, its tests have not been run |
 | Zones on the map, a time bar, measuring two bodies, tools for AI assistants | New: tried by hand, its tests have not been run |
-| A solar system in a level: spheres, starlight, linked levels and classes, questions from Rust and Blueprints | New: tried by hand, its tests have not been run. Bodies do not move yet: they stay where they are on day 0 |
+| A solar system in a level: spheres, rings, starlight, linked levels and classes, questions from Rust and Blueprints | New: tried by hand, its tests have not been run |
+| Starting points to pick from, and simple choices (look, size, climate, moons) above the exact numbers | New: tried by hand, its tests have not been run |
+| Map edits show in the level at once; *Easy to see* sizes while editing; planets that move in Play | New: tried by hand, its tests have not been run |
 
 ## Install
 
@@ -105,9 +110,16 @@ The plugin is on by default. To turn it off for one project, add this to that pr
 
 ### First steps
 
-1. Copy a file from `samples/` into your project (see [Samples](#samples)).
-2. Open it. The tab shows the map, and above it anything unusual about the file. A file that cannot be read is left as
-   it is, and the tab says why.
+1. In the level editor choose *Create > Solar System*. It makes the file in `assets/systems/`, puts it in the level and
+   opens its map. Undo takes it out of the level; the file stays. To make only the file, use *New > World > Solar System*
+   in the content browser and double-click it.
+2. **Pick a starting point** on the right, by its picture. Try as many as you like: each is one step to undo. *Surprise
+   me* gives another system each time. *Keep this one* shows the choices for the whole system, and *Start from another
+   picture* brings the pictures back.
+
+   ![The map of a new system, and five pictures of starting points beside it](docs/images/starting-points.png)
+   *A new system. The pictures on the right are what you get.*
+
 3. Double-click a planet to fly to it and its moons. Press Home to see the whole system again.
 
    ![The map after flying to a planet: four moons, a ring and a shaded disc around them](docs/images/map-moons.png)
@@ -127,8 +139,16 @@ The plugin is on by default. To turn it off for one project, add this to that pr
    pointer, with what they snapped to.
 7. **Right-click** a body for the rest: duplicate, copy, fill around it, make it half of a pair, give it a new parent,
    lock, hide or delete it. Every edit can be undone.
-8. **Type values the way you think.** The inspector on the right takes `1.5 AU`, `2 earth`, `*1.2` or `+500 km`. Drag a
-   field's name to change it; hold Shift for fine steps. With several bodies selected, a value is changed for all of
+8. **Choose instead of typing.** For a planet, the inspector on the right starts with its look, size (small, medium,
+   large), climate, the trip from the sun, moons and a ring. *Climate* moves only that planet. When its look does not suit
+   where it is, a line says so, with a button to move it. With nothing selected you choose the sun, one or two suns, and
+   how long trips take.
+
+   ![The simple choices for a planet: pictures of looks, size, climate, trip, moons and ring](docs/images/simple-choices.png)
+   *The simple choices for a planet.*
+
+   **Type values the way you think.** Open *Advanced: exact numbers* below the choices. Those fields take `1.5 AU`, `2 earth`,
+   `*1.2` or `+500 km`. Drag a field's name to change it; hold Shift for fine steps. With several bodies selected, a value is changed for all of
    them. Values marked *auto* are worked out from others.
 9. **The outliner** on the left lists every body. Search by name or tag, hide or lock with the signs on the right, and
    drag a body onto another to give it a new parent.
@@ -208,7 +228,20 @@ and each change is one step to undo.
 ### In a level
 
 1. Choose *Solar System* in the level editor's Create menu, or press *Put in the level* on the map of a system. Every star,
-   planet and moon appears at its real place on day 0, at its real size times the system's *size scale*.
+   planet and moon appears, and every ring.
+   - *Easy To See In Editor* shows them large and close together while you edit, with the rocks of the belts. Turn it off to
+     see the real sizes and places. The game always has the real ones, so do not put your own objects beside a planet while
+     it is on. Systems from the Create menu start with it on.
+   - *Planets Move* lets them go round in the game, *Days Per Second* says how fast. While you edit, everything stays where
+     it is on day 0.
+   - What should travel with a planet has to be under it in the Hierarchy.
+
+   ![A solar system in the level editor, with a sun, planets, a belt and a ringed giant](docs/images/level.png)
+   *The Halcyon sample in the level editor, easy to see.*
+
+   ![A brown giant planet with a banded ring and two moons](docs/images/level-ring.png)
+   *Its ringed giant from nearby.*
+
 2. **Origin body** puts the body the player is at in the middle of the world, where things are most exact.
 3. **Star light** lights every body from its star. It casts no shadows.
 4. A body whose *Level or object* names a `.level` file or a class gets that instead of its sphere.
@@ -218,9 +251,13 @@ and each change is one step to undo.
      header of the Hierarchy. The map opens with that body picked. With nothing selected it opens the level's only system.
      The system's properties have the same as a button, *Open in Orrery*, below its file.
    - **From the map to the level:** *Show in the level* selects the body and moves the camera to its lit side. It reads *Put
-     in the level* when no open level has the system. A body you just added shows once the system is saved.
+     in the level* when no open level has the system.
+   - Changes on the map show in the level at once, also before you save. A packaged game has what was saved.
    - *Go > Focus Selected* stops outside a planet, so that all of it is in view.
-6. Saving the system updates the levels that show it.
+6. You can rename or move the file, in the content browser or outside the editor: levels that are open follow it, and
+   others do when you open them. Each file has its own id for that. A file made with an older Orrery gets one when you
+   change and save it on the map; save the level after that too. When you copy a file, both have the same id, so a level
+   cannot tell which of the two you moved.
 7. A packaged game gets the `.starsystem` file and the classes by itself. A level that a body links to has to be listed
    in the project's `Pulsar/project.json`, under `levels`.
 
@@ -277,13 +314,9 @@ settings. The panels can be dragged and resized; *Reset layout* puts them back.
 
 The camera jumps instead of flying when *Reduce Motion* is on in the editor's settings.
 
-To make a new system, use one of these:
-
-- **Create > Solar System** in the level editor makes a file with one star in `assets/systems/`, puts it in the level and
-  opens its map. Undo takes it out of the level; the file stays.
-- **New > World > Solar System** in the content browser makes only the file. Double-click it to open it.
-
 ### Samples
+
+Copy one from `samples/` into your project and double-click it.
 
 | File | What it shows |
 |---|---|
@@ -295,14 +328,15 @@ To make a new system, use one of these:
 
 ## Known limits
 
-- In a level, bodies stay where they are on day 0. The time bar moves them on the map only, and Rust code and Blueprints
-  can ask where a body is at any other time.
-- Belts, rings and clusters are drawn on the map, but not in a level yet.
+- The game does not draw belts: at real size their rocks are too far apart to see one. Rings and small clusters are drawn.
+  None of them can be hit.
+- A file cannot be dragged from the content browser into a level: the engine does not know plugin files there. Use *Put in
+  the level* on the map.
 - A level can be linked to one body only, because the engine cannot show the same level twice
   ([reported](https://github.com/Far-Beyond-Pulsar/Pulsar-Native/issues/2657)).
 - If you close a tab that was already open when the editor started and choose *Discard changes*, Orrery offers the
   discarded work again the next time you open that file. Choose *Throw it away*. The engine keeps such tabs alive after
-  they are closed, so Orrery is not told
+  they are closed, so Orrery is not told. Open levels can show the discarded work until the editor starts again
   ([reported](https://github.com/Far-Beyond-Pulsar/Pulsar-Native/issues/2653)).
 - A default key that you *remove* in the settings can come back until the settings are applied again.
 

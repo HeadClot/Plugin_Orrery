@@ -39,7 +39,7 @@ Orrery.Level.Put: Put in the level
 Orrery.Level.PutTip: "Add this solar system to the open level, and go there"
 Orrery.Level.NoneOpen: "Open a level first"
 Orrery.Level.GoThere: "It is in the level now. Go to the level's tab to see it."
-Orrery.Level.SaveFirst: "This body is not in the level yet. Save the solar system, then try again."
+Orrery.Level.NotThere: "This body does not show in the level."
 Orrery.Level.OtherProject: "This file is not in the open project, so a level cannot use it."
 Orrery.Level.WhichLevel: "Several levels are open. Close all but the one that should get it."
 Orrery.Level.Playing: "Stop Play first."
@@ -54,6 +54,66 @@ Orrery.View.Tilted: Tilted
 Orrery.View.TiltedTip: "Look from the side, to see tilted orbits"
 Orrery.View.FitAll: Fit all
 Orrery.View.FitAllTip: "Show the whole system"
+
+Orrery.Start.Title: Pick a starting point
+Orrery.Start.About: "Click any of them. The map changes straight away, and nothing is final."
+Orrery.Start.QuietFamily: Quiet family
+Orrery.StartAbout.QuietFamily: "One sun, a living world"
+Orrery.Start.TwinSuns: Twin suns
+Orrery.StartAbout.TwinSuns: "Desert worlds, double dawn"
+Orrery.Start.RingedGiant: Ringed giant
+Orrery.StartAbout.RingedGiant: "One landmark, many moons"
+Orrery.Start.Surprise: Surprise me
+Orrery.StartAbout.Surprise: "Another one each time"
+Orrery.Start.Empty: Empty
+Orrery.StartAbout.Empty: "Only a sun"
+Orrery.Start.Keep: Keep this one
+Orrery.Start.KeepTip: "Go on with what is on the map"
+Orrery.Start.Again: Start from another picture
+Orrery.Start.AgainTip: "Swap everything for a starting point. Undo brings yours back"
+
+Orrery.Simple.Advanced: "Advanced: exact numbers"
+Orrery.Simple.AdvancedTip: "Every value, to type or to drag"
+Orrery.Simple.Look: Look
+Orrery.SimpleTip.Look: "What it looks like. It stays small, medium or large, and where it is"
+Orrery.Simple.Size: Size
+Orrery.SimpleTip.Size: "How large it is for its look. Rings grow along"
+Orrery.Simple.Climate: Climate
+Orrery.SimpleTip.Climate: "Moves only this planet, to the emptiest orbit that is this warm"
+Orrery.SimpleTip.Trip: "Drag to move the planet nearer or farther. It cannot pass its neighbours"
+Orrery.Simple.Trip: "Trip from %{from}"
+Orrery.Simple.TheSun: the sun
+Orrery.Simple.Moons: Moons
+Orrery.SimpleTip.Moons: "How many moons go round it"
+Orrery.Simple.MoreMoons: "One moon more, outside the others"
+Orrery.Simple.FewerMoons: "Take the outermost moon away"
+Orrery.Simple.NoMoonRoom: "There is no room for another moon here."
+Orrery.Simple.Ring: Ring
+Orrery.SimpleTip.Ring: "A flat ring of ice and dust round the planet"
+Orrery.Simple.Sun: Sun
+Orrery.SimpleTip.Sun: "How bright and what colour. A brighter sun makes every planet warmer"
+Orrery.Simple.TwoSuns: Two suns
+Orrery.SimpleTip.TwoSuns: "Gives the sun a smaller companion. The planets go round both"
+Orrery.Simple.Travel: Trips
+Orrery.SimpleTip.Travel: "How fast ships cruise in this system, and so how long every trip takes"
+Orrery.Simple.Misplaced: "%{name} has the look \"%{look}\", but it is %{now} out here."
+Orrery.Simple.MoveTo: "Move to a %{climate} orbit"
+Orrery.Size.Small: Small
+Orrery.Size.Medium: Medium
+Orrery.Size.Large: Large
+Orrery.Climate.Hot: Hot
+Orrery.Climate.Mild: Mild
+Orrery.Climate.Frozen: Frozen
+Orrery.ClimateIn.Hot: hot
+Orrery.ClimateIn.Mild: mild
+Orrery.ClimateIn.Frozen: frozen
+Orrery.Sun.Red: Red
+Orrery.Sun.Yellow: Yellow
+Orrery.Sun.White: White
+Orrery.Sun.Blue: Blue
+Orrery.Travel.Long: Long
+Orrery.Travel.Normal: Normal
+Orrery.Travel.Short: Short
 
 Orrery.Map.NotToScale: "Spread out: distances are squeezed, not to scale"
 Orrery.Map.ToScale: True scale
@@ -387,6 +447,7 @@ Orrery.Undo.Generate: "Generate %{name}"
 Orrery.Undo.Assist: "Assistant: change %{name}"
 Orrery.Undo.LockValue: "Lock or unlock a value of %{name}"
 Orrery.Undo.Value: "Change %{value} of %{name}"
+Orrery.Undo.Start: "Start from %{name}"
 Orrery.Undo.Load: "Load %{name} again"
 Orrery.Undo.Restore: "Restore the kept copy of %{name}"
 
