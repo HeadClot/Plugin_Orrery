@@ -3,7 +3,9 @@
 //!     cargo run -p orrery_core --example make_samples -- halcyon
 
 use orrery_core::constants::*;
-use orrery_core::model::{Field, FieldShape, OwnLook, Star, Structure, Surface, SurfaceClass};
+use orrery_core::model::{
+    Field, FieldShape, Jump, Marker, OwnLook, Star, Structure, Surface, SurfaceClass,
+};
 use orrery_core::{to_text, Body, BodyId, Facing, Kind, Orbit, OrbitMode, Random, System};
 use std::collections::BTreeMap;
 
@@ -546,7 +548,35 @@ fn broken() -> System {
             path.mode = OrbitMode::Moving;
         }
     });
+    // Jump points: one to a system that is not there, one whose far end does not
+    // lead back, and one inside its planet.
+    let nowhere = m.build("Nowhere", "gate", &harbour, 7000.0, 30.0);
+    m.change(&nowhere, |body| body.jump = Some(leads_to("gone0000")));
+    let no_return = m.build("No return", "gate", &harbour, 7500.0, 150.0);
+    m.change(&no_return, |body| body.jump = Some(leads_to("there000")));
+    let sunken = m.build("Sunken", "gate", &harbour, 1000.0, 250.0);
+    m.change(&sunken, |body| {
+        body.kind = Kind::Marker;
+        body.look = None;
+        body.marker = Some(Marker {
+            icon: "jump_point".to_owned(),
+            capture_radius_km: 1000.0,
+            other: Default::default(),
+        });
+        body.jump = Some(leads_to("there000"));
+    });
     m.system
+}
+
+/// A jump into a system file that is not part of the samples.
+fn leads_to(body: &str) -> Jump {
+    Jump {
+        to_system_id: String::new(),
+        to_system_asset: "assets/not_there.starsystem".to_owned(),
+        to_body: BodyId::new(body),
+        two_way: true,
+        other: Default::default(),
+    }
 }
 
 /// One planet and its moon with every kind of structure.

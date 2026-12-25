@@ -201,6 +201,7 @@ impl Preset {
             hidden_in_editor: false,
             locked_values: Default::default(),
             intended: Default::default(),
+            jump: None,
             name: name.to_owned(),
             ..body.clone()
         };
@@ -293,6 +294,7 @@ impl Preset {
         days: f64,
     ) -> Body {
         let mut body = self.body.clone();
+        body.jump = None;
         body.parent = Some(parent.clone());
         // It has a real height from now on.
         if let Some(structure) = &mut body.structure {

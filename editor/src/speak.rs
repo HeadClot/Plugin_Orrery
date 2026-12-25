@@ -40,6 +40,7 @@ impl UndoEntry for Step {
             What::LockValue => t!("Orrery.Undo.LockValue", name = name),
             What::Centre => t!("Orrery.Undo.Centre", name = name),
             What::Value(key) => t!("Orrery.Undo.Value", value = field(key), name = name),
+            What::Jump => t!("Orrery.Undo.Jump", name = name),
             What::Start => t!("Orrery.Undo.Start", name = name),
             What::Simple(key) => t!("Orrery.Undo.Value", value = simple(key), name = name),
             What::Load => t!("Orrery.Undo.Load", name = name),

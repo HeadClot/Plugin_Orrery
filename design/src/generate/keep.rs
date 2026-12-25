@@ -51,7 +51,9 @@ pub(super) fn clear(system: &mut System, parent: &BodyId, aside: &mut Aside) -> 
         let can_renew = matches!(body.kind, Kind::Planet | Kind::Moon) && body.pair_with.is_none();
         // The two halves of a pair are the middle itself.
         let is_half = is_point && body.pair_with.is_some();
-        if any(|body| body.locked) || is_half || (has_locked_values && !can_renew) {
+        // Another system leads to a linked point, so it is never made again.
+        let linked = any(|body| body.jump.is_some());
+        if any(|body| body.locked) || linked || is_half || (has_locked_values && !can_renew) {
             // The halves are not planets, so they do not count as such.
             if !is_half {
                 kept.whole.push(child);
@@ -136,6 +138,7 @@ pub(super) fn renew(system: &System, old: &Body, new: Body) -> Body {
         order: old.order,
         content: old.content.clone(),
         look: old.look.clone(),
+        jump: old.jump.clone(),
         tags: old.tags.clone(),
         notes: old.notes.clone(),
         locked: old.locked,

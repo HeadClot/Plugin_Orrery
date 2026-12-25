@@ -17,6 +17,8 @@ pub enum What {
     Reparent,
     Fill,
     Pair,
+    /// Changed where a jump point leads.
+    Jump,
     Lock,
     /// Made a structure out of a marker.
     Build,

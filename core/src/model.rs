@@ -266,6 +266,9 @@ pub struct Body {
     pub field: Option<Field>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub marker: Option<Marker>,
+    /// Where it leads, when it is a jump point into another system.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub jump: Option<Jump>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub cloud: Option<Cloud>,
     /// What only man-made things have.
@@ -498,6 +501,29 @@ pub struct Marker {
     pub other: Map<String, Value>,
 }
 
+/// The way from this point to another one. The far end is named by its system file
+/// and its body, so that it is found again after the file is renamed.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct Jump {
+    /// The other system's own id. Empty while that file has none.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub to_system_id: String,
+    /// The other system file, project-relative. The name ends in `_asset`, which
+    /// tells packaging that the game needs the file.
+    pub to_system_asset: String,
+    /// The body at the far end.
+    pub to_body: BodyId,
+    /// Whether the far end leads back here.
+    #[serde(default = "yes")]
+    pub two_way: bool,
+    #[serde(flatten)]
+    pub other: Map<String, Value>,
+}
+
+fn yes() -> bool {
+    true
+}
+
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Cloud {
     pub size_km: f64,
@@ -613,6 +639,7 @@ impl Body {
             rock: None,
             field: None,
             marker: None,
+            jump: None,
             cloud: None,
             structure: None,
             type_name: None,

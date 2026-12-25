@@ -38,6 +38,8 @@ pub enum Fix {
     EndPair,
     /// Takes the link to the level or class away.
     Unlink,
+    /// Takes a jump point's missing far end away.
+    Unjump,
     /// Do without the missing model or material.
     Undress,
     /// Moves it nearer to its parent.
@@ -88,6 +90,7 @@ pub fn fix(system: &mut System, finding: &Finding, random: &mut Random) -> Resul
         Fix::Parent => give_parent(&mut next, id),
         Fix::EndPair => end_pair(&mut next, id),
         Fix::Unlink => change(&mut next, id, |body| body.content = None),
+        Fix::Unjump => change(&mut next, id, |body| body.jump = None),
         Fix::Undress => change(&mut next, id, |body| {
             if let Some(look) = &mut body.look {
                 look.forget(&finding.what);

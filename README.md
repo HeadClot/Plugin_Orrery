@@ -407,6 +407,12 @@ Copy one from `samples/` into your project and double-click it.
 | `broken` | One of each mistake the warnings look for. Try the fixes on it |
 | `crowded` | 200 bodies and 5 belts, for measuring speed |
 
+### Jump points between systems
+
+Select a jump point (or a structure, such as a jump gate) and use **Leads to** in the inspector. Choose another system of the project and one of its points, or **Make one there** to add a point far from that system's star. With **Two-way** on, both ends lead to each other. **Go to the other end** opens the other system with that point selected, and the problem list reports an end that is missing or does not lead back. Linked systems are packed with the game.
+
+The link is stored only: ships cannot fly through yet.
+
 ## Known limits
 
 - The game does not draw belts: at real size their rocks are too far apart to see one. Rings and small clusters are drawn.

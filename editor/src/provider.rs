@@ -54,8 +54,13 @@ fn cook(context: &CookContext<'_>) -> Result<CookOutput, String> {
                 .bodies
                 .values()
                 .filter_map(|b| b.look.as_ref());
+            // The systems its jump points lead to are needed too. Each of them
+            // names its own, so the whole network is packed.
+            let bodies = loaded.system.bodies.values();
+            let far = bodies.filter_map(|b| b.jump.as_ref());
             looks
                 .flat_map(|look| look.files().map(str::to_owned))
+                .chain(far.map(|jump| jump.to_system_asset.clone()))
                 .collect()
         }
         Err(error) => {

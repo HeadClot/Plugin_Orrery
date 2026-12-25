@@ -6,7 +6,10 @@ use crate::StarSystemEditor;
 use editor_task_queue::{TaskDescription, TaskDuration};
 use engine_fs::virtual_fs;
 use gpui::*;
-use orrery_core::System;
+use orrery_component::library;
+use orrery_core::model::Jump;
+use orrery_core::{Body, System};
+use orrery_design::checks::{far_end_key, FarEnd};
 use std::collections::BTreeSet;
 use std::path::Path;
 use ui_common::in_task::InTask as _;
@@ -63,7 +66,38 @@ impl StarSystemEditor {
     }
 }
 
+/// What a jump point asks about its far end, as one line of the set of links. The
+/// parts are kept apart by a character no name holds.
+const JUMP: char = '\u{1}';
+
+pub(super) fn ask(system: &System, body: &Body, jump: &Jump) -> String {
+    let jump_text = serde_json::to_string(jump).unwrap_or_default();
+    format!("{JUMP}{}{JUMP}{}{JUMP}{jump_text}", system.id, body.id)
+}
+
+/// The key of what is wrong with the far end `line` asks about.
+fn far_end(project: &Path, line: &str) -> Option<String> {
+    let mut parts = line.strip_prefix(JUMP)?.splitn(3, JUMP);
+    let mut from = System::with_one_star("", orrery_core::BodyId::new("star0000"));
+    from.id = parts.next()?.to_owned();
+    let mut body = from.bodies.values().next()?.clone();
+    body.id = orrery_core::BodyId::new(parts.next()?);
+    let jump: Jump = serde_json::from_str(parts.next()?).ok()?;
+    // What is open with unsaved changes counts, not what is on the disk.
+    let there = if library::is_unsaved(&project.join(&jump.to_system_asset)) {
+        library::now(&jump.to_system_asset).map(|far| System::clone(&far))
+    } else {
+        crate::cards::jump::read(project, &jump.to_system_asset)
+    };
+    let fault = FarEnd::of(&from, &body, &jump, there.as_ref())?;
+    Some(far_end_key(fault, &body, &jump))
+}
+
 fn missing(project: &Path, links: BTreeSet<String>) -> BTreeSet<String> {
+    let (jumps, links): (BTreeSet<String>, BTreeSet<String>) =
+        links.into_iter().partition(|line| line.starts_with(JUMP));
+    let wrong = jumps.iter().filter_map(|line| far_end(project, line));
+    let mut wrong: BTreeSet<String> = wrong.collect();
     let mut classes = None;
     let mut is_there = |link: &String| {
         let path = link.replace('\\', "/");
@@ -92,5 +126,6 @@ fn missing(project: &Path, links: BTreeSet<String>) -> BTreeSet<String> {
         });
         classes.contains(name)
     };
-    links.into_iter().filter(|link| !is_there(link)).collect()
+    wrong.extend(links.into_iter().filter(|link| !is_there(link)));
+    wrong
 }

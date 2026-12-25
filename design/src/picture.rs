@@ -145,7 +145,16 @@ pub fn picture(
         let gap = if rank == 0 { 11.0 } else { 6.0 };
         let at = at + DVec2::new(radius + gap, 0.0);
         let half = DVec2::new(2.0, 0.5 * NAME_HEIGHT);
-        let end = at + DVec2::new(text_width(&body.name), 0.0);
+        // A linked jump point says where it goes while it is selected or pointed at.
+        let text = match &body.jump {
+            Some(jump) if rank == 0 || highlight.is_hovered(body) => {
+                let file = std::path::Path::new(&jump.to_system_asset).file_stem();
+                let file = file.map_or_else(Default::default, |file| file.to_string_lossy());
+                format!("{} \u{2192} {file}", body.name)
+            }
+            _ => body.name.clone(),
+        };
+        let end = at + DVec2::new(text_width(&text), 0.0);
         let place = (at - half, end + half);
         let touches =
             |other: &(DVec2, DVec2)| place.0.cmplt(other.1).all() && place.1.cmpgt(other.0).all();
@@ -155,7 +164,7 @@ pub fn picture(
         taken.push(place);
         picture.names.push(Name {
             at,
-            text: body.name.clone(),
+            text,
             color: if rank == 0 { SELECTED_NAME } else { NAME },
         });
     }
@@ -414,6 +423,15 @@ impl Picture {
             }
         }
         let color = solid(body_color(body), 1.0);
+        // A ring round a point that leads somewhere.
+        if body.jump.is_some() {
+            self.shapes.push(Shape::Ring {
+                at,
+                radius: radius + 3.0,
+                width: 1.5,
+                color,
+            });
+        }
         match body.kind {
             Kind::Star => self.shapes.push(Shape::Star { at, radius, color }),
             Kind::Cloud => self.shapes.push(Shape::Glow {

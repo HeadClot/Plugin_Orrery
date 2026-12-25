@@ -75,6 +75,7 @@ pub(super) fn fix(fix: Fix) -> (String, String) {
         Fix::Parent => "Parent",
         Fix::EndPair => "EndPair",
         Fix::Unlink => "Unlink",
+        Fix::Unjump => "Unjump",
         Fix::Undress => "Undress",
         Fix::In => "In",
         Fix::Out => "Out",

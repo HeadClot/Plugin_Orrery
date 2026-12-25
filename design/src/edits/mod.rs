@@ -10,12 +10,14 @@
 //! - [`parent`]: moving a body to another parent.
 //! - [`pair`]: two bodies round a shared balance point.
 //! - [`fill`]: several bodies at once.
+//! - [`jump`]: the two ends of a jump point.
 
 pub mod build;
 pub mod change;
 pub mod copies;
 pub mod delete;
 pub mod fill;
+pub mod jump;
 pub mod names;
 pub mod pair;
 pub mod parent;
