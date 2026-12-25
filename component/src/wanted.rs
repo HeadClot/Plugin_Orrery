@@ -27,6 +27,8 @@ pub struct Choices {
     pub origin: String,
     pub star_light: bool,
     pub light_strength: f32,
+    /// How much plain bodies shine by themselves, so night sides can be seen.
+    pub night_light: f32,
     /// Large and near, for looking at in the editor. See [`crate::easy`].
     pub easy: bool,
     /// How many days after time zero.
@@ -74,6 +76,8 @@ pub struct Ball {
     pub color: [f32; 3],
     /// Stars shine by themselves.
     pub glows: bool,
+    /// The soft glow of a body that is not a star.
+    pub night: f32,
     /// How the model or the material on the sphere is turned.
     pub turn_deg: [f32; 3],
     pub worn: Worn,
@@ -196,7 +200,10 @@ pub fn bodies(system: &System, choices: &Choices, model: FindModel<'_>) -> Vec<W
         .filter_map(|body| {
             let content = body.content.as_deref().and_then(Content::read);
             let ball = if content.is_none() {
-                ball(system, body, choices.easy, model)
+                ball(system, body, choices.easy, model).map(|ball| Ball {
+                    night: choices.night_light.max(0.0),
+                    ..ball
+                })
             } else {
                 None
             };
@@ -333,6 +340,7 @@ fn structure(body: &Body, easy: bool, model: FindModel<'_>) -> Ball {
         radius_m: half_m as f32,
         color: color::body_color(body),
         glows: false,
+        night: 0.0,
         turn_deg: match look {
             Some(look) if !lost || matches!(worn, Worn::Model { .. }) => {
                 look.turn_deg.map(|part| part as f32)
@@ -363,6 +371,7 @@ fn ball(system: &System, body: &Body, easy: bool, model: FindModel<'_>) -> Optio
             None => color::body_color(body),
         },
         glows: body.star.is_some(),
+        night: 0.0,
         turn_deg,
         worn,
     })

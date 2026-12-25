@@ -320,7 +320,7 @@ They follow the same rules as the inspector, and each change to a system is one 
    *Its ringed giant from nearby.*
 
 2. **Origin body** puts the body the player is at in the middle of the world, where things are most exact.
-3. **Star light** lights every body from its star. It casts no shadows.
+3. **Star light** lights every body from its star. It casts no shadows. *Light strength* starts at 6, and *Night light* (0.05) lets planets and moons glow a little, so that night sides are not black. Set it to 0 for black night sides.
 4. **Your own look.** Select a body on the map and open *My own look* in the inspector:
    - *Material* dresses the ball in a material of your project.
    - *Model* shows a model in place of the ball, with the model's own materials. Its longest side becomes the width of the

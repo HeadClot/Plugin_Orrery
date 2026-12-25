@@ -79,10 +79,15 @@ pub struct StarSystemComponent {
     #[property(category = "Light")]
     pub star_light: bool,
     /// How strong that light is at the body in the middle. Bodies farther from
-    /// the star get less, nearer ones more, as in reality. A sunny level is
-    /// about 2.
+    /// the star get less, nearer ones more, as in reality. 2 is dim; 6 is
+    /// bright.
     #[property(min = 0.0, max = 100.0, step = 0.1, category = "Light")]
     pub light_strength: f32,
+    /// How much planets and moons shine in their own colour, so that the side
+    /// away from the star is not black. 0 is off, as in reality. 0.05 is a soft
+    /// glow. A body with its own model or material does not change.
+    #[property(min = 0.0, max = 1.0, step = 0.01, category = "Light")]
+    pub night_light: f32,
     /// The jump points the game locked, so that saved games keep them. Not shown.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub locked_jumps: Vec<String>,
@@ -106,7 +111,8 @@ impl Default for StarSystemComponent {
             planets_turn: false,
             turn_hours_per_second: 0.01,
             star_light: true,
-            light_strength: 2.0,
+            light_strength: 6.0,
+            night_light: 0.05,
             locked_jumps: Vec::new(),
             revealed_jumps: Vec::new(),
         }
