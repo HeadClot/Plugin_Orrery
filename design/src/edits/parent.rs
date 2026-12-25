@@ -30,12 +30,9 @@ pub enum Refusal {
     HoldsNothing,
 }
 
-/// Whether a body of this kind can have others round it.
-pub fn can_hold(body: &Body) -> bool {
-    matches!(
-        body.kind,
-        Kind::Star | Kind::Planet | Kind::Moon | Kind::Barycentre
-    )
+/// Whether something of `kind` can go round `body`.
+pub fn can_hold(body: &Body, kind: &Kind) -> bool {
+    kind.may_go_round(&body.kind)
 }
 
 /// Whether `id` may go round `to`.
@@ -51,7 +48,7 @@ pub fn may_reparent(system: &System, id: &BodyId, to: &BodyId) -> Result<(), Ref
         Err(Refusal::Loop)
     } else if room::mate_of(system, id).is_some() {
         Err(Refusal::HalfOfPair)
-    } else if !can_hold(parent) {
+    } else if !can_hold(parent, &body.kind) {
         Err(Refusal::HoldsNothing)
     } else {
         Ok(())
@@ -166,5 +163,20 @@ mod tests {
         assert_eq!(ask("Halcyon", "Osmund"), Err(Refusal::Middle));
         assert_eq!(ask("Osmund", "The Shoals"), Err(Refusal::HoldsNothing));
         assert_eq!(ask("Osmund I", "Kelda"), Ok(()));
+    }
+
+    #[test]
+    fn only_structures_go_round_rocks_and_nothing_goes_round_a_structure() {
+        let (mut system, id) = halcyon();
+        let mut yard = Body::new(BodyId::new("yard0000"), "Yard", Kind::Structure);
+        yard.parent = Some(id("Veyra"));
+        yard.orbit = Some(Orbit::circle(9000.0, 0.0));
+        system.insert(yard.clone());
+        let comet = system.bodies.values().find(|b| b.kind == Kind::Comet);
+        let comet = comet.unwrap().id.clone();
+        let ask = |a: &BodyId, b: &BodyId| may_reparent(&system, a, b);
+        assert_eq!(ask(&yard.id, &comet), Ok(()));
+        assert_eq!(ask(&id("Osmund I"), &comet), Err(Refusal::HoldsNothing));
+        assert_eq!(ask(&id("Osmund I"), &yard.id), Err(Refusal::HoldsNothing));
     }
 }

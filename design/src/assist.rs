@@ -195,6 +195,7 @@ pub fn add(
         }
     };
     let id = edits::add(&mut next, body, random);
+    crate::edits::copies::add_family(&mut next, &id, wanted.preset, random);
     set(&mut next, Some(&id), wanted.values)?;
     *system = next;
     Ok(id)

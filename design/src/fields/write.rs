@@ -49,6 +49,8 @@ pub enum Problem {
     TooSmall(String),
     #[error("A name is needed.")]
     NoName,
+    #[error("This must not be longer than {0} letters.")]
+    TooLong(usize),
     #[error("\"{0}\" is not a gap. Type it as 2.1 AU to 2.2 AU, with ; between gaps.")]
     Gap(String),
     #[error("\"{0}\" has no share. Type it as rock 80%, ice 20%.")]

@@ -1,11 +1,13 @@
 //! What every body of a system should be in the level. Only numbers here: the
 //! objects are made in [`crate::sync`].
 
+use std::collections::BTreeSet;
 use std::sync::Arc;
 
-use glam::DVec3;
+use glam::{DQuat, DVec3, EulerRot};
 use orrery_core::color;
 use orrery_core::constants::AU_KM;
+use orrery_core::craft::{self, Craft};
 use orrery_core::model::{Field, FieldShape, OwnLook};
 use orrery_core::{Body, BodyId, Kind, System};
 
@@ -20,7 +22,7 @@ pub const TIME_ZERO: f64 = 0.0;
 const LEAST_REACH_M: f64 = 1.0e9;
 
 /// The choices of the component that change what is made.
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Clone, Debug, Default, PartialEq)]
 pub struct Choices {
     pub origin: String,
     pub star_light: bool,
@@ -29,6 +31,18 @@ pub struct Choices {
     pub easy: bool,
     /// How many days after time zero.
     pub days: f64,
+    /// How many seconds the game has run. See [`orrery_core::facing`].
+    pub seconds: f64,
+    /// How many hours of their own days have gone by for planets that turn.
+    /// `None`: they do not turn.
+    pub turn_hours: Option<f64>,
+    /// Planets that have objects of the designer's under them: they do not turn.
+    pub still: BTreeSet<BodyId>,
+    /// Where the camera of a running game is, in metres from the solar system's
+    /// object. `None` when nothing is left out for being far.
+    pub eye: Option<[f64; 3]>,
+    /// Which of the bodies that may be left out are shown now.
+    pub near: BTreeSet<BodyId>,
 }
 
 /// One body in the level.
@@ -38,8 +52,8 @@ pub struct Wanted {
     pub name: String,
     /// Metres from the body in the middle.
     pub place: [f64; 3],
-    /// How linked content is turned. Not in the look, so that turning a running
-    /// level does not start it anew.
+    /// How a structure and linked content are turned. Not in the look, so that
+    /// turning a running level does not start it anew.
     pub turn_deg: [f32; 3],
     pub look: Look,
 }
@@ -55,6 +69,7 @@ pub struct Look {
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct Ball {
+    /// Half the longest side of a model or a shape.
     pub radius_m: f32,
     pub color: [f32; 3],
     /// Stars shine by themselves.
@@ -69,6 +84,8 @@ pub struct Ball {
 pub enum Worn {
     #[default]
     Plain,
+    /// One of the shapes that come with the tool.
+    Shape(&'static str),
     /// The sphere with this material.
     Material(String),
     Model {
@@ -171,6 +188,9 @@ pub fn bodies(system: &System, choices: &Choices, model: FindModel<'_>) -> Vec<W
         .filter_map(|body| Some(place(body, TIME_ZERO)?.length()))
         .fold(0.0, f64::max);
     let lights = Lights::new(system, origin, choices, easy.as_ref());
+    // Turning its planet moves what stands on the ground.
+    let carried = |body: &Body| carried_m(system, choices, easy.as_ref(), body);
+    let moved_origin = carried(origin);
     ordered
         .into_iter()
         .filter_map(|body| {
@@ -180,24 +200,70 @@ pub fn bodies(system: &System, choices: &Choices, model: FindModel<'_>) -> Vec<W
             } else {
                 None
             };
+            let facing = match system.stands_on(body) {
+                Some(planet) => {
+                    planet_turn(system, choices, planet)
+                        * system.facing(body, choices.days, choices.seconds)
+                }
+                None if body.kind == Kind::Structure => {
+                    system.facing(body, choices.days, choices.seconds)
+                }
+                None => planet_turn(system, choices, body),
+            };
             let turn_deg = match &body.look {
-                Some(look) if content.is_some() => look.turn_deg.map(|part| part as f32),
-                _ => [0.0; 3],
+                Some(look) if content.is_some() => turned_deg(facing, look.turn_deg),
+                _ => turned_deg(facing, [0.0; 3]),
+            };
+            let at = place(body, choices.days)? + carried(body) - moved_origin;
+            let too_far = match (choices.eye, system.seen_within_m(&body.id)) {
+                (Some(eye), Some(within)) => {
+                    // A little farther before it goes again, so that it does not flicker.
+                    let slack = if choices.near.contains(&body.id) { 1.1 } else { 1.0 };
+                    at.distance(DVec3::from_array(eye)) > slack * within
+                }
+                _ => false,
             };
             Some(Wanted {
                 id: body.id.clone(),
                 name: body.name.clone(),
-                place: place(body, choices.days)?.to_array(),
+                place: at.to_array(),
                 turn_deg,
                 look: Look {
-                    ball,
+                    ball: ball.filter(|_| !too_far),
                     belt: belt(system, body, easy.as_ref()),
                     light: lights.of(body, farthest),
-                    content,
+                    content: content.filter(|_| !too_far),
                 },
             })
         })
         .collect()
+}
+
+/// How a planet, moon or rock has turned.
+pub fn planet_turn(system: &System, choices: &Choices, body: &Body) -> DQuat {
+    match choices.turn_hours {
+        Some(hours) if !choices.still.contains(&body.id) => {
+            system.spin_turn(body, choices.days, hours)
+        }
+        _ => DQuat::IDENTITY,
+    }
+}
+
+/// How far the turn of its planet has moved something that stands on the ground,
+/// in metres. Nothing for everything else.
+pub fn carried_m(system: &System, choices: &Choices, easy: Option<&Easy>, body: &Body) -> DVec3 {
+    let Some(planet) = system.stands_on(body) else {
+        return DVec3::ZERO;
+    };
+    let from_middle = match easy {
+        Some(easy) => easy
+            .place(&body.id)
+            .zip(easy.place(&planet.id))
+            .map(|(at, middle)| at - middle),
+        None => system.game_position_m(&body.id, &planet.id, choices.days),
+    };
+    let from_middle = from_middle.unwrap_or_default();
+    planet_turn(system, choices, planet) * from_middle - from_middle
 }
 
 /// A body whose parents go round in a circle is never reached, so it is left out.
@@ -214,11 +280,70 @@ fn in_tree_order(system: &System) -> Vec<&Body> {
     ordered
 }
 
+/// `inner` and then `facing`, as degrees about X, Y and Z.
+fn turned_deg(facing: DQuat, inner: [f64; 3]) -> [f32; 3] {
+    // As it was typed: working it out again could give other numbers for the same turn.
+    if facing == DQuat::IDENTITY {
+        return inner.map(|part| part as f32);
+    }
+    let [x, y, z] = inner.map(f64::to_radians);
+    let turn = facing * DQuat::from_euler(EulerRot::YXZ, y, x, z);
+    let (y, x, z) = turn.to_euler(EulerRot::YXZ);
+    [x, y, z].map(|part| part.to_degrees() as f32)
+}
+
+/// The look of something man-made: its model, or else a shape that comes with the
+/// tool. The size scale of the system does not count: doors must fit the player.
+fn structure(body: &Body, easy: bool, model: FindModel<'_>) -> Ball {
+    let look = body.look.as_ref();
+    let shape = look.and_then(|look| look.shape.as_deref());
+    // A lost model leaves the plain box, so that it is noticed.
+    let lost = look.is_some_and(|look| look.mesh_asset.is_some());
+    let craft: &Craft = craft::named(if lost { "" } else { shape.unwrap_or_default() });
+    let (worn, made_m) = match look.map(|look| worn(look, model)) {
+        Some(Worn::Model {
+            asset,
+            model,
+            move_m,
+            materials,
+        }) => {
+            let made_m = 2.0 * f64::from(model.half_m);
+            let worn = Worn::Model {
+                asset,
+                model,
+                move_m,
+                materials,
+            };
+            (worn, made_m)
+        }
+        _ => (Worn::Shape(craft.key), craft.made_m),
+    };
+    let chosen = body.structure.as_ref().and_then(|own| own.longest_side_m);
+    let long_m = chosen.filter(|long| *long > 0.0).unwrap_or(made_m);
+    let half_m = if easy {
+        easy::STRUCTURE_M
+    } else {
+        0.5 * long_m
+    };
+    Ball {
+        radius_m: half_m as f32,
+        color: color::body_color(body),
+        glows: false,
+        turn_deg: match look {
+            Some(look) if !lost || matches!(worn, Worn::Model { .. }) => {
+                look.turn_deg.map(|part| part as f32)
+            }
+            _ => [0.0; 3],
+        },
+        worn,
+    }
+}
+
 fn ball(system: &System, body: &Body, easy: bool, model: FindModel<'_>) -> Option<Ball> {
-    let solid = matches!(
-        body.kind,
-        Kind::Star | Kind::Planet | Kind::Moon | Kind::Asteroid | Kind::Comet
-    );
+    if body.kind == Kind::Structure {
+        return Some(structure(body, easy, model));
+    }
+    let solid = body.kind.has_substance();
     let real_m = system.game_radius_km(body).filter(|_| solid)? * 1000.0;
     let radius_m = if easy { easy::radius_m(body) } else { real_m };
     let look = body.look.as_ref();
@@ -302,8 +427,8 @@ struct Lights {
 
 impl Lights {
     /// Sets the light so that all stars together give the chosen strength at
-    /// the body in the middle. If that is a star or an empty place, at the
-    /// Earth's distance from it.
+    /// the body in the middle, also when that is a station. If it is a star or an
+    /// empty place, at the Earth's distance from it.
     ///
     /// All of it as things are at time zero, so that no light changes while they
     /// move.
@@ -312,7 +437,8 @@ impl Lights {
             Some(_) => easy::AU_M,
             None => system.game_distance_km(AU_KM) * 1000.0,
         };
-        let lit = origin.star.is_none() && origin.radius_km.is_some();
+        let is_there = origin.radius_km.is_some() || origin.kind == Kind::Structure;
+        let lit = origin.star.is_none() && is_there;
         let distance = |star: &Body| {
             let seen = match easy {
                 Some(easy) => easy

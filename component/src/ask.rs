@@ -5,7 +5,7 @@ use std::sync::Arc;
 
 use glam::DVec3;
 use orrery_core::constants::SECONDS_PER_DAY;
-use orrery_core::{Body, System};
+use orrery_core::{Body, OwnValue, System};
 use pulsar_scene_model::attachments::enabled_components_of;
 use pulsar_scene_model::hierarchy_transform::world_matrix_of;
 use pulsar_scenedb::{Entity, World};
@@ -19,6 +19,8 @@ pub struct StarSystem {
     /// The object it is on.
     owner: Entity,
     component: Entity,
+    /// How the level was turned when this was asked for.
+    turn: wanted::Choices,
 }
 
 impl StarSystem {
@@ -28,7 +30,9 @@ impl StarSystem {
         let (component, chosen) = enabled_components_of::<StarSystemComponent>(world, object)
             .into_iter()
             .find(|(_, chosen)| !chosen.system_asset.is_empty())?;
+        let turn = sync::turning(world, component, chosen);
         Some(Self {
+            turn,
             system: library::now(&chosen.system_asset)?,
             origin_body: chosen.origin_body.clone(),
             owner: object,
@@ -54,13 +58,37 @@ impl StarSystem {
 
     /// Metres from the body in the middle to `body`, `days` after time zero.
     pub fn position_m(&self, body: &Body, days: f64) -> Option<DVec3> {
-        self.system
-            .game_position_m(&body.id, &self.origin()?.id, days)
+        let origin = self.origin()?;
+        let place = self.system.game_position_m(&body.id, &origin.id, days)?;
+        let turn = wanted::Choices {
+            days,
+            ..self.turn.clone()
+        };
+        let carried = |body| wanted::carried_m(&self.system, &turn, None, body);
+        Some(place + carried(body) - carried(origin))
     }
 
     /// How many days after time zero it is in the level now.
     pub fn days(&self, world: &World) -> f64 {
         sync::days(world, self.component)
+    }
+
+    /// How many seconds the game has run. Structures that turn by themselves go by
+    /// this.
+    pub fn seconds(&self, world: &World) -> f64 {
+        sync::seconds(world, self.component)
+    }
+
+    /// Which way the front of a structure points in the level now, one long.
+    pub fn front(&self, world: &World, body: &Body) -> Option<DVec3> {
+        let mut turn = self
+            .system
+            .facing(body, self.days(world), self.seconds(world));
+        if let Some(planet) = self.system.stands_on(body) {
+            turn = wanted::planet_turn(&self.system, &self.turn, planet) * turn;
+        }
+        let front = world_matrix_of(world, self.owner)?.transform_vector3(turn * DVec3::NEG_Z);
+        front.try_normalize()
     }
 
     /// The same as a place in the level, wherever the solar system stands.
@@ -108,11 +136,17 @@ impl StarSystem {
                 })
             }
             "axial_tilt_deg" => body.spin.as_ref().map(|spin| spin.axial_tilt_deg),
+            "longest_side_m" => body.structure.as_ref()?.longest_side_m,
             "pressure_bar" => body.surface.as_ref().map(|surface| surface.pressure_bar),
             "temperature_k" => body.star.as_ref().map(|star| star.temperature_k),
             "brightness_suns" => body.star.as_ref().map(|star| star.brightness_suns),
             _ => None,
         }
+    }
+
+    /// A value of the designer's own, or `None` if the body does not have it.
+    pub fn own<'a>(&self, body: &'a Body, name: &str) -> Option<&'a OwnValue> {
+        body.values.get(name.trim())
     }
 
     /// Puts `body` of the solar system on `object` in the middle, and everything

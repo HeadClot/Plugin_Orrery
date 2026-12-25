@@ -7,7 +7,7 @@ use crate::picture::{body_color, marker_px, solid, Color, Highlight, Picture, Sh
 use crate::shape::{Dashes, Stroke};
 use crate::View;
 use glam::{DVec2, DVec3};
-use orrery_core::{Body, BodyId, Orbit};
+use orrery_core::{Body, BodyId, Kind, Orbit};
 use std::f64::consts::TAU;
 
 const INSIDE: Color = [0.043, 0.071, 0.125, 1.0];
@@ -88,8 +88,13 @@ impl Picture {
         self.add_orbit_line(view, parent, orbit, line);
         let place = view.system.state_beside_parent(ghost, view.chart.days());
         let place = map_axes(place.position_km);
+        let at = view.screen(beside(view, Some(parent), place));
+        if ghost.kind == Kind::Structure {
+            self.add_sign(ghost, at, marker_px(ghost) + 1.0);
+            return;
+        }
         self.shapes.push(Shape::Ball {
-            at: view.screen(beside(view, Some(parent), place)),
+            at,
             radius: marker_px(ghost) + 1.0,
             color: solid(body_color(ghost), 1.0),
             light: DVec2::ZERO,
@@ -175,7 +180,7 @@ impl Picture {
         }
     }
 
-    fn add_piece(&mut self, from: DVec2, to: DVec2, width: f64, color: Color) {
+    pub(crate) fn add_piece(&mut self, from: DVec2, to: DVec2, width: f64, color: Color) {
         self.shapes.push(Shape::Line {
             from,
             to,

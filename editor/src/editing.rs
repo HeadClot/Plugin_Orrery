@@ -194,10 +194,19 @@ impl StarSystemEditor {
         }
     }
 
-    pub(crate) fn drop_preset(&mut self, landing: Landing, cx: &mut Context<Self>) {
+    pub(crate) fn drop_preset(
+        &mut self,
+        landing: Landing,
+        preset: &Preset,
+        cx: &mut Context<Self>,
+    ) {
         let name = landing.body.name.clone();
-        let add =
-            |system: &mut System, random: &mut Random| edits::add(system, landing.body, random);
+        let add = |system: &mut System, random: &mut Random| {
+            let id = edits::add(system, landing.body, random);
+            // The whole family comes in one step, so one undo takes it away.
+            copies::add_family(system, &id, preset, random);
+            id
+        };
         if let Some(id) = self.edit(What::Add, name, add, cx) {
             self.show_made(vec![id], cx);
         }
@@ -226,7 +235,7 @@ impl StarSystemEditor {
         };
         if let Some(body) = body {
             let snapped = None;
-            self.drop_preset(Landing { body, snapped }, cx);
+            self.drop_preset(Landing { body, snapped }, preset, cx);
         }
     }
 
@@ -272,8 +281,8 @@ impl StarSystemEditor {
             let map = map.borrow();
             let selected = map.marks.only_selected();
             let holds = |id: &&BodyId| {
-                let body = map.system().body(id);
-                body.is_some_and(edits::parent::can_hold)
+                let text = text.as_deref().unwrap_or_default();
+                copies::can_paste(map.system(), text, id)
             };
             selected.filter(holds).or(map.chart().root()).cloned()
         });

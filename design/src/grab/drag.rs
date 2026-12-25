@@ -83,7 +83,8 @@ impl Drag {
     pub fn new(view: &View, hit: &Hit, at: DVec2) -> Option<Self> {
         let body = view.system.body(hit.id())?.clone();
         let parent = body.parent.clone()?;
-        if body.locked {
+        // A base is moved by its latitude and longitude.
+        if body.locked || body.ground().is_some() {
             return None;
         }
         let (grab, off) = match hit {

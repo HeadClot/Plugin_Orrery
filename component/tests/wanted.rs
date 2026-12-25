@@ -3,10 +3,10 @@
 use std::sync::Arc;
 
 use orrery_component::models::{Model, Part};
-use orrery_component::wanted::{bodies, find, Choices, Content, Wanted, Worn};
+use orrery_component::wanted::{bodies, find, Choices, Content, FindModel, Wanted, Worn};
 use orrery_core::constants::AU_KM;
-use orrery_core::model::OwnLook;
-use orrery_core::{Body, BodyId, Kind, Orbit, System};
+use orrery_core::model::{Facing, OwnLook, Structure};
+use orrery_core::{Body, BodyId, Kind, Orbit, OrbitMode, System};
 
 fn id(text: &str) -> BodyId {
     BodyId::new(text)
@@ -19,6 +19,8 @@ fn choices(origin: &str) -> Choices {
         light_strength: 2.0,
         easy: false,
         days: 0.0,
+        seconds: 0.0,
+        ..Choices::default()
     }
 }
 
@@ -243,4 +245,99 @@ fn a_missing_model_leaves_a_plain_sphere() {
     let ball = named(&all, "home").look.ball.clone().expect("a ball");
     assert_eq!(ball.worn, Worn::Plain);
     assert_eq!(ball.turn_deg, [0.0; 3]);
+}
+
+/// A station 400 km above HOME, in a system whose sizes are a tenth of the real ones.
+fn with_station() -> System {
+    let mut system = system();
+    system.size_scale = 0.1;
+    let mut body = Body::new(id("dock"), "Dock", Kind::Structure);
+    body.parent = Some(id("home"));
+    let mut orbit = Orbit::circle(6_771.0, 40.0);
+    orbit.mode = OrbitMode::Held;
+    body.orbit = Some(orbit);
+    body.look = Some(OwnLook {
+        shape: Some("ring".into()),
+        ..OwnLook::default()
+    });
+    system.insert(body);
+    system
+}
+
+#[test]
+fn a_structure_keeps_its_size_and_a_chosen_length_wins() {
+    let mut system = with_station();
+    let half = |system: &System, model: FindModel<'_>| {
+        let all = bodies(system, &choices("home"), model);
+        let ball = named(&all, "dock").look.ball.clone().expect("a look");
+        (ball.radius_m, ball.worn)
+    };
+    assert_eq!(half(&system, &no_model), (400.0, Worn::Shape("ring")));
+    let dock = system.bodies.get_mut(&id("dock")).expect("it is there");
+    dock.look.as_mut().expect("a look").mesh_asset = Some("Dock.mesh".into());
+    assert_eq!(half(&system, &two_parts).0, 20.0);
+    // The model is gone: a plain box shows that.
+    assert_eq!(half(&system, &no_model).1, Worn::Shape("box"));
+    let dock = system.bodies.get_mut(&id("dock")).expect("it is there");
+    dock.structure = Some(Structure {
+        longest_side_m: Some(90.0),
+        ..Structure::default()
+    });
+    assert_eq!(half(&system, &two_parts).0, 45.0);
+}
+
+#[test]
+fn a_turning_structure_is_never_made_anew() {
+    let mut system = with_station();
+    let dock = system.bodies.get_mut(&id("dock")).expect("it is there");
+    dock.structure = Some(Structure {
+        facing: Some(Facing::Itself),
+        turn_seconds: Some(60.0),
+        ..Structure::default()
+    });
+    let at = |seconds: f64| {
+        let mut choices = choices("home");
+        choices.seconds = seconds;
+        named(&bodies(&system, &choices, &no_model), "dock").clone()
+    };
+    let (start, later) = (at(0.0), at(5.0));
+    assert_eq!(start.look, later.look);
+    assert_eq!(start.place, later.place);
+    assert!((later.turn_deg[1] - 30.0).abs() < 1e-3, "{later:?}");
+}
+
+#[test]
+fn the_light_is_right_with_a_station_in_the_middle() {
+    let mut system = with_station();
+    let home = system.bodies.get_mut(&id("home")).expect("it is there");
+    home.orbit = Some(Orbit::circle(5.0 * AU_KM, 0.0));
+    let all = bodies(&system, &choices("dock"), &no_model);
+    let sun = named(&all, "sun");
+    let light = sun.look.light.as_ref().expect("a star gives light");
+    let strength = f64::from(light.candelas) / (far(sun) * far(sun));
+    assert!((strength - 2.0).abs() < 1e-3, "{strength}");
+}
+
+#[test]
+fn easy_to_see_moves_nothing_for_a_structure() {
+    let mut easy = choices("");
+    easy.easy = true;
+    let with = bodies(&with_station(), &easy, &no_model);
+    let mut system = with_station();
+    system.bodies.remove(&id("dock"));
+    let without = bodies(&system, &easy, &no_model);
+    for body in &without {
+        assert_eq!(body.place, named(&with, body.id.as_str()).place);
+    }
+    let radius = |name: &str| {
+        let ball = named(&with, name).look.ball.as_ref().expect("a look");
+        f64::from(ball.radius_m)
+    };
+    let apart = |one: &str, other: &str| {
+        let (one, other) = (named(&with, one).place, named(&with, other).place);
+        glam::DVec3::from(one).distance(other.into())
+    };
+    for other in ["home", "luna"] {
+        assert!(apart("dock", other) > radius("dock") + radius(other));
+    }
 }

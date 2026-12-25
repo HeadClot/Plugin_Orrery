@@ -7,10 +7,12 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Arc;
 
+use glam::DVec3;
+use helio_component::components::highest_priority_camera;
 use orrery_core::{BodyId, System};
 use pulsar_class::world::is_generated_child;
 use pulsar_scene_model::attachments::enabled_components;
-use pulsar_scene_model::hierarchy_transform::reparent_keeping_world;
+use pulsar_scene_model::hierarchy_transform::{reparent_keeping_world, world_matrix_of};
 use pulsar_scene_model::level_instances::{is_member, mark_member};
 use pulsar_scene_model::world_ext::{SceneWorldExt, SpawnObject};
 use pulsar_scene_model::{Name, Parent, Transform, TransformValue};
@@ -18,7 +20,7 @@ use pulsar_scenedb::phase::SimulateA;
 use pulsar_scenedb::{Entity, Subsystem, World};
 
 use crate::component::StarSystemPath;
-use crate::wanted::{bodies, find, Choices, Wanted, TIME_ZERO};
+use crate::wanted::{bodies, find, Choices, Wanted};
 use crate::{library, models, parts, StarSystemComponent};
 
 /// How many objects above a solar system are looked at, so that parents that go
@@ -43,9 +45,16 @@ struct Shown {
     tops: usize,
 }
 
-/// On a solar system component while a game runs: how many days went by. It is not
+/// On a solar system component while a game runs: how much time went by. It is not
 /// there while the level is edited.
-struct Clock(f64);
+#[derive(Clone, Copy, Default)]
+struct Clock {
+    /// Days of the solar system, as fast as the designer lets them pass.
+    days: f64,
+    /// Seconds of the game. Structures turn by these, whatever the speed of the
+    /// planets is.
+    seconds: f64,
+}
 
 /// A solar system component that wants its bodies in the level.
 struct Placed {
@@ -106,6 +115,7 @@ fn follow_file(world: &mut World, placed: &Placed) {
 
 /// Lets time go by in a game. Never runs while a level is edited.
 pub fn tick(world: &mut World, seconds: f32) {
+    let seconds = f64::from(seconds);
     let running: Vec<(Entity, f64)> = enabled_components::<StarSystemComponent>(world)
         .map(|(component, _, chosen)| {
             let speed = if chosen.planets_move {
@@ -113,32 +123,45 @@ pub fn tick(world: &mut World, seconds: f32) {
             } else {
                 0.0
             };
-            (component, speed * f64::from(seconds))
+            (component, speed * seconds)
         })
         .collect();
     for (component, passed) in running {
-        let days = days(world, component) + passed;
-        world.insert(component, Clock(days));
+        let clock = clock(world, component);
+        let clock = Clock {
+            days: clock.days + passed,
+            seconds: clock.seconds + seconds,
+        };
+        world.insert(component, clock);
     }
 }
 
 /// How many days after time zero the bodies of `component` are shown.
 pub fn days(world: &World, component: Entity) -> f64 {
-    world
-        .get::<Clock>(component)
-        .map_or(TIME_ZERO, |clock| clock.0)
+    clock(world, component).days
+}
+
+/// How many seconds the game of `component` has run.
+pub fn seconds(world: &World, component: Entity) -> f64 {
+    clock(world, component).seconds
+}
+
+fn clock(world: &World, component: Entity) -> Clock {
+    let clock = world.get::<Clock>(component);
+    clock.map(|clock| *clock).unwrap_or_default()
 }
 
 /// Brings every solar system up to date.
 pub fn sync(world: &mut World) {
     let placed = placed(world);
     remove_left_overs(world, &placed);
-    for star_system in placed {
+    for mut star_system in placed {
         follow_file(world, &star_system);
         // Not read yet: what is shown stays until it is.
         let Some(system) = library::peek(&star_system.file) else {
             continue;
         };
+        complete(world, &mut star_system, &system);
         if !is_shown(world, &star_system, &system) {
             // Asked first: what arrives from here on makes it look again.
             let models = models::revision();
@@ -156,6 +179,76 @@ pub fn sync(world: &mut World) {
         }
         remove_strays(world, &star_system);
     }
+}
+
+/// Fills in the choices that depend on what is in the file and in the level.
+fn complete(world: &World, placed: &mut Placed, system: &System) {
+    if placed.choices.turn_hours.is_some() {
+        placed.choices.still = carrying(world, placed.component);
+    }
+    let running = world.get::<Clock>(placed.component).is_some();
+    if !running || !system.has_far_structures() {
+        return;
+    }
+    let camera = highest_priority_camera(world)
+        .and_then(|camera| world_matrix_of(world, camera.owner))
+        .zip(world_matrix_of(world, placed.owner));
+    // Without a camera of its own the game looks from anywhere: all is shown.
+    let Some((camera, owner)) = camera else {
+        return;
+    };
+    let eye = owner.inverse().transform_point3(camera.transform_point3(DVec3::ZERO));
+    placed.choices.eye = Some(eye.to_array());
+    placed.choices.near = objects_of(world, placed.component)
+        .into_iter()
+        .filter(|(id, object)| {
+            system.seen_within_m(id).is_some()
+                && world.get::<BodyObject>(*object).is_some_and(|made| {
+                    made.body.look.ball.is_some() || made.body.look.content.is_some()
+                })
+        })
+        .map(|(id, _)| id)
+        .collect();
+}
+
+/// What of the choices says how planets have turned, for questions about places.
+pub(crate) fn turning(
+    world: &World,
+    component: Entity,
+    chosen: &StarSystemComponent,
+) -> Choices {
+    let passed = seconds(world, component);
+    let turns = chosen.planets_turn;
+    Choices {
+        origin: chosen.origin_body.clone(),
+        star_light: chosen.star_light,
+        light_strength: chosen.light_strength,
+        easy: false,
+        days: days(world, component),
+        seconds: passed,
+        turn_hours: turns.then(|| passed * f64::from(chosen.turn_hours_per_second)),
+        still: if turns {
+            carrying(world, component)
+        } else {
+            BTreeSet::new()
+        },
+        eye: None,
+        near: BTreeSet::new(),
+    }
+}
+
+/// The bodies with something of the designer's under them.
+pub(crate) fn carrying(world: &World, component: Entity) -> BTreeSet<BodyId> {
+    objects_of(world, component)
+        .into_iter()
+        .filter(|(_, object)| {
+            let own = |child: &Entity| {
+                !is_member(world, *child) && !is_generated_child(world, *child)
+            };
+            world.children_of(Some(*object)).iter().any(own)
+        })
+        .map(|(id, _)| id)
+        .collect()
 }
 
 /// Removes what the engine leaves of a linked level that it could not load to
@@ -187,10 +280,14 @@ fn remove_strays(world: &mut World, placed: &Placed) {
 /// looks at a level only when it changes; this makes it look again when a file
 /// has been read.
 pub fn needs_steps(world: &World) -> bool {
-    placed(world).iter().any(|star_system| {
-        library::is_waiting(&star_system.file)
-            || library::peek(&star_system.file)
-                .is_some_and(|system| !is_shown(world, star_system, &system))
+    placed(world).into_iter().any(|mut star_system| {
+        if library::is_waiting(&star_system.file) {
+            return true;
+        }
+        library::peek(&star_system.file).is_some_and(|system| {
+            complete(world, &mut star_system, &system);
+            !is_shown(world, &star_system, &system)
+        })
     })
 }
 
@@ -219,6 +316,13 @@ fn placed(world: &World) -> Vec<Placed> {
                 light_strength: chosen.light_strength,
                 easy: chosen.easy_to_see_in_editor && world.get::<Clock>(component).is_none(),
                 days: days(world, component),
+                seconds: seconds(world, component),
+                turn_hours: chosen.planets_turn.then(|| {
+                    seconds(world, component) * f64::from(chosen.turn_hours_per_second)
+                }),
+                still: BTreeSet::new(),
+                eye: None,
+                near: BTreeSet::new(),
             },
         })
         .collect()

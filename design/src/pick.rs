@@ -2,7 +2,7 @@
 
 use crate::chart::{field_directions, orbit_directions, Reach};
 use crate::grab::{Handle, HandleSpot};
-use crate::picture::Spot;
+use crate::picture::{is_gathered, Spot};
 use crate::View;
 use glam::DVec2;
 use orrery_core::{Body, BodyId, OrbitMode};
@@ -65,7 +65,8 @@ pub fn pick(
         let Some(parent) = &body.parent else { continue };
         let reach = Reach::of(body);
         let small = view.pixels(Some(parent), reach.average_km) < SMALLEST_LINE_PX;
-        if body.hidden_in_editor || small {
+        let gathered = is_gathered(view, body) && !selected.contains(&body.id);
+        if body.hidden_in_editor || small || gathered {
             continue;
         }
         if body.field.is_some() {
@@ -90,7 +91,7 @@ pub fn pick(
 /// How many pixels `at` is from the orbit line of `body`.
 fn off_orbit(view: &View, body: &Body, at: DVec2) -> Option<f64> {
     let orbit = body.orbit.as_ref()?;
-    if orbit.mode == OrbitMode::Fixed {
+    if body.ground().is_some() || orbit.mode == OrbitMode::Fixed {
         return None;
     }
     let parent = body.parent.as_ref();

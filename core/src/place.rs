@@ -7,6 +7,13 @@ use glam::DVec3;
 impl System {
     /// Place and speed of `body` beside its parent, `days` after time zero.
     pub fn state_beside_parent(&self, body: &Body, days: f64) -> State {
+        // On the ground: where it is on a planet that has not turned.
+        if let Some(place) = self.ground_offset_km(body) {
+            return State {
+                position_km: place,
+                velocity_km_s: DVec3::ZERO,
+            };
+        }
         match &body.orbit {
             Some(orbit) => orbit.state_at(self.orbit_time_days(body), days),
             None => State::default(),

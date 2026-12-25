@@ -2,11 +2,11 @@
 //! "Reroll" can be pressed until the result is good. Each try is one step to undo.
 
 use super::{field, frame, problem, row, Card};
+use crate::file::notices::warning;
 use crate::pointer::Command;
 use crate::StarSystemEditor;
 use gpui::*;
 use orrery_core::{BodyId, Random, System};
-use orrery_design::edits::parent::can_hold;
 use orrery_design::edits::What;
 use orrery_design::generate::{Generate, Made, Style, MOST};
 use orrery_design::presets::{built_in, Group};
@@ -52,7 +52,7 @@ impl StarSystemEditor {
             let system = map.system();
             let holds = |id: &&BodyId| {
                 let body = system.body(id);
-                body.is_some_and(|body| body.parent.is_some() && can_hold(body))
+                body.is_some_and(|body| body.parent.is_some() && body.kind.holds_bodies())
             };
             let around = map.marks.only_selected().filter(holds).cloned();
             (Generate::new(system, around.clone(), seed), around)
@@ -215,6 +215,17 @@ pub(super) fn card(
     let goes = (gone > 0).then(|| t!("Orrery.Generate.Replaces", gone = gone).to_string());
     let stays = (stay > 0).then(|| t!("Orrery.Generate.Stay", stay = stay).to_string());
     shown = shown.children(goes.map(line)).children(stays.map(line));
+    let built = settings.replaced_structures(system);
+    if !built.is_empty() {
+        let text = t!("Orrery.Generate.Built", count = built.len()).to_string();
+        let keep = Button::new("orrery-generate-lock")
+            .label(t!("Orrery.Generate.LockBuilt").to_string())
+            .tooltip(t!("Orrery.Generate.LockBuiltTip").to_string())
+            .xsmall()
+            .outline()
+            .on_click(cx.listener(move |this, _, _, cx| this.lock_bodies(&built, true, cx)));
+        shown = shown.child(warning(text, cx)).child(h_flex().child(keep));
+    }
     shown.child(buttons(card.is_ready(), cx)).into_any_element()
 }
 

@@ -5,6 +5,7 @@ use orrery_core::{Body, Kind, System};
 use orrery_design::chart::Reach;
 use orrery_design::edits::parent::Refusal;
 use orrery_design::edits::{Change, What};
+use orrery_design::fields::height_km;
 use orrery_design::grab::{Handle, Line, Snapped};
 use orrery_design::{words, Hit};
 use plugin_editor_api::UndoEntry;
@@ -28,8 +29,10 @@ impl UndoEntry for Step {
             What::Reparent => t!("Orrery.Undo.Reparent", name = name),
             What::Fill => t!("Orrery.Undo.Fill", name = name),
             What::Pair => t!("Orrery.Undo.Pair", name = name),
+            What::Build => t!("Orrery.Undo.Build", name = name),
             What::Lock => t!("Orrery.Undo.Lock", name = name),
             What::Hide => t!("Orrery.Undo.Hide", name = name),
+            What::OwnValue => t!("Orrery.Undo.OwnValue", name = name),
             What::Repair => t!("Orrery.Undo.Repair", name = name),
             What::Intend => t!("Orrery.Undo.Intend", name = name),
             What::Generate => t!("Orrery.Undo.Generate", name = name),
@@ -85,10 +88,18 @@ pub(crate) fn kind(kind: &Kind) -> String {
         Kind::Marker => t!("Orrery.Kind.Marker"),
         Kind::Cloud => t!("Orrery.Kind.Cloud"),
         Kind::Barycentre => t!("Orrery.Kind.Barycentre"),
+        Kind::Structure => t!("Orrery.Kind.Structure"),
         // From a newer version.
         other => return other.as_str().to_owned(),
     }
     .to_string()
+}
+
+/// What a body is: the designer's own word for it, or else its kind.
+pub(crate) fn kind_of(body: &Body) -> String {
+    let own = body.type_name.as_deref().map(str::trim);
+    let own = own.filter(|own| !own.is_empty());
+    own.map_or_else(|| kind(&body.kind), str::to_owned)
 }
 
 fn orbit_time(days: f64) -> String {
@@ -188,6 +199,9 @@ pub(crate) fn under_pointer(system: &System, hit: &Hit) -> Vec<String> {
         return Vec::new();
     };
     let mut lines = vec![body.name.clone()];
+    let named = body.type_name.is_some() || body.kind == Kind::Structure;
+    let kind = Some(kind_of(body)).filter(|kind| named && !body.name.ends_with(kind.as_str()));
+    lines.extend(kind);
     lines.extend(extent(system, body));
     if body.locked {
         lines.push(t!("Orrery.Map.Locked").to_string());
@@ -203,6 +217,11 @@ pub(crate) fn extent(system: &System, body: &Body) -> Vec<String> {
     }
     if body.parent.is_none() {
         return Vec::new();
+    }
+    if body.kind == Kind::Structure {
+        // From the ground: that is how such orbits are spoken of.
+        let height = words::distance(height_km(system, body));
+        return vec![t!("Orrery.Map.High", km = height).to_string()];
     }
     let time = words::days(system.orbit_time_days(body));
     std::iter::once(words::distance(reach.average_km))

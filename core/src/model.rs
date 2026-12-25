@@ -70,6 +70,78 @@ names! {
         /// A place, not a rock: a station, beacon or jump point.
         Marker = "marker",
         Cloud = "cloud",
+        /// Anything man-made with a shape: a station, satellite, gate or wreck.
+        Structure = "structure",
+    }
+}
+
+/// What a kind is and may do, one function for each question. Ask these instead of
+/// comparing kinds, so that a new kind is decided here and nowhere else.
+impl Kind {
+    /// Has a radius and a mass of its own.
+    pub fn has_substance(&self) -> bool {
+        matches!(
+            self,
+            Self::Star | Self::Planet | Self::Moon | Self::Asteroid | Self::Comet
+        )
+    }
+
+    /// Has a surface with air, water and weather.
+    pub fn has_ground(&self) -> bool {
+        matches!(self, Self::Planet | Self::Moon)
+    }
+
+    /// Can have natural bodies round it.
+    pub fn holds_bodies(&self) -> bool {
+        matches!(
+            self,
+            Self::Star | Self::Planet | Self::Moon | Self::Barycentre
+        )
+    }
+
+    /// Can have at least something round it: structures go round small rocks too.
+    pub fn holds_anything(&self) -> bool {
+        self.holds_bodies() || self.has_substance()
+    }
+
+    /// Whether something of this kind may go round `parent`.
+    pub fn may_go_round(&self, parent: &Kind) -> bool {
+        parent.holds_bodies() || (*self == Self::Structure && parent.has_substance())
+    }
+
+    /// Others keep out of its way when a free orbit is looked for. Belts leave
+    /// room for planets, and structures are too small to be in the way.
+    pub fn takes_up_room(&self) -> bool {
+        !matches!(self, Self::Field | Self::Structure)
+    }
+
+    /// Its mass pulls at others.
+    pub fn attracts(&self) -> bool {
+        *self != Self::Structure
+    }
+
+    /// Can wear a model, a class or a level.
+    pub fn can_have_look(&self) -> bool {
+        self.has_substance() || *self == Self::Structure
+    }
+
+    /// Is only a place or a thin cloud: the rules about orbits do not apply.
+    pub fn is_loose(&self) -> bool {
+        matches!(self, Self::Marker | Self::Cloud | Self::Structure)
+    }
+}
+
+names! {
+    /// Where the front of a structure points.
+    Facing {
+        /// At what it goes round.
+        Parent = "parent",
+        /// At the star that is brightest there.
+        Star = "star",
+        /// Along its orbit.
+        Forward = "forward",
+        /// Nowhere for long: it turns by itself.
+        Itself = "itself",
     }
 }
 
@@ -196,6 +268,15 @@ pub struct Body {
     pub marker: Option<Marker>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub cloud: Option<Cloud>,
+    /// What only man-made things have.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub structure: Option<Structure>,
+    /// The designer's own word for what it is, such as "Shipyard".
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub type_name: Option<String>,
+    /// The designer's own values, by name.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub values: BTreeMap<String, crate::values::OwnValue>,
     /// The level or class that appears at this body in the game.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub content: Option<String>,
@@ -232,6 +313,10 @@ pub struct OwnLook {
     /// an empty one leaves its part as the model has it.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub material_assets: Vec<String>,
+    /// One of the shapes that come with the tool, for a structure without a model.
+    /// An unknown one shows as a plain box.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub shape: Option<String>,
     /// Turns it upright: degrees about X, Y and Z, as objects of a level turn.
     #[serde(default, skip_serializing_if = "is_zero")]
     pub turn_deg: [f64; 3],
@@ -422,6 +507,61 @@ pub struct Cloud {
     pub other: Map<String, Value>,
 }
 
+/// What only structures have.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct Structure {
+    /// Left out: at what it goes round.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub facing: Option<Facing>,
+    /// Seconds of the game for one turn, when it turns by itself. Below 0 it turns
+    /// the other way. Left out: [`Structure::TURN_SECONDS`].
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub turn_seconds: Option<f64>,
+    /// Makes its look this long, in metres. Left out: the size it was made in.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub longest_side_m: Option<f64>,
+    /// How high above the ground a preset starts, in radii of what it goes round.
+    /// Not used once it is placed. Left out: [`Structure::HEIGHT_RADII`].
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub height_radii: Option<f64>,
+    /// Where it stands on the ground of what it goes round. Left out: it is in
+    /// orbit. The orbit stays in the file, for an older version of this tool.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub ground: Option<Ground>,
+    /// In a running game its look is left out until the camera is this near, in
+    /// kilometres. Left out: it is always shown.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub seen_within_km: Option<f64>,
+    #[serde(flatten)]
+    pub other: Map<String, Value>,
+}
+
+/// A place on the ground.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct Ground {
+    /// North of the equator, -90 to 90.
+    #[serde(default)]
+    pub latitude_deg: f64,
+    /// East of where the map of the planet has its middle.
+    #[serde(default)]
+    pub longitude_deg: f64,
+    /// From the ground to the middle of the model, in metres of the game.
+    #[serde(default)]
+    pub height_m: f64,
+    /// Where its front points: 0 is north, 90 is east.
+    #[serde(default)]
+    pub heading_deg: f64,
+    #[serde(flatten)]
+    pub other: Map<String, Value>,
+}
+
+impl Structure {
+    /// One turn takes this long unless the file says otherwise.
+    pub const TURN_SECONDS: f64 = 60.0;
+    /// Low above the ground, as the first space stations were.
+    pub const HEIGHT_RADII: f64 = 0.06;
+}
+
 impl Orbit {
     /// A circle at `distance_km`, starting `phase_deg` round.
     pub fn circle(distance_km: f64, phase_deg: f64) -> Self {
@@ -441,6 +581,13 @@ impl Orbit {
 }
 
 impl Body {
+    /// Where its front points. Only for structures.
+    pub fn facing(&self) -> Facing {
+        let chosen = self.structure.as_ref();
+        let chosen = chosen.and_then(|structure| structure.facing.clone());
+        chosen.unwrap_or(Facing::Parent)
+    }
+
     /// Whether a level or class is linked, which then stands in for its look.
     pub fn has_content(&self) -> bool {
         let link = self.content.as_deref().unwrap_or_default();
@@ -467,6 +614,9 @@ impl Body {
             field: None,
             marker: None,
             cloud: None,
+            structure: None,
+            type_name: None,
+            values: BTreeMap::new(),
             content: None,
             look: None,
             tags: Vec::new(),

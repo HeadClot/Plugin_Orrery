@@ -12,11 +12,10 @@ use helio_mesh_api::{MeshUpload, PackedVertex};
 use meshes_component::mesh_cache::{content_id_for_bytes, MeshSection};
 use meshes_component::{MeshAssetPath, MeshGeometryKey, StaticMeshComponent};
 
-/// How many sides it has round its middle. From one to the next the surface is too
-/// low by 0.02 % of the radius: half a pixel for the Earth seen from 400 km.
-const SIDES: u32 = 160;
-/// Rows from pole to pole.
-const ROWS: u32 = SIDES / 2;
+// 160 sides round the middle: from one to the next the surface is too low by
+// 0.02 % of the radius, half a pixel for the Earth seen from 400 km. The numbers
+// are in the core, which puts things on the ground of this shape.
+use orrery_core::ground::{ROWS, SIDES};
 
 struct Made {
     id: u128,

@@ -9,6 +9,7 @@ use std::path::PathBuf;
 use engine_backend::scene::classes::instance_entities;
 use glam::{DQuat, DVec3, EulerRot};
 use meshes_component::StaticMeshComponent;
+use orrery_core::craft::{self, Paint};
 use pulsar_class::world::instantiate_class;
 use pulsar_class::{ClassDefinition, ClassInstance, ClassRegistry};
 use pulsar_scene_model::attachments::NewInstance;
@@ -21,12 +22,14 @@ use serde_json::{json, Value};
 
 use crate::models::{Model, Part};
 use crate::wanted::{Ball, Belt, Content, Light, Look, Worn};
-use crate::{ball, belts};
+use crate::{ball, belts, shapes};
 
 /// How brightly a star's own surface glows.
 const STAR_GLOW: f32 = 8.0;
 /// A star lights a ring only along its flat side, so some light has to be its own.
 const BELT_GLOW: f32 = 0.35;
+/// How brightly the lamps of a structure shine.
+const LAMP_GLOW: f32 = 6.0;
 
 /// Fills `object`, the still empty object of a body of the solar system on
 /// `owner`.
@@ -60,6 +63,11 @@ fn add_ball(world: &mut World, owner: Entity, object: Entity, id: &str, ball: &B
         Worn::Plain => {
             let glow = if ball.glows { STAR_GLOW } else { 0.0 };
             sphere(mesh_data(ball.color, glow))
+        }
+        Worn::Shape(key) => {
+            let fill = |mesh: &mut StaticMeshComponent| shapes::fill(mesh, craft::named(key));
+            let mesh = filled(id, painted_data(ball.color), fill);
+            mesh.map(|mesh| (mesh, ball.radius_m, [0.0; 3], "Shape"))
         }
         Worn::Material(material) => sphere(worn_data(ball.color, material)),
         Worn::Model {
@@ -191,25 +199,42 @@ fn model_data(asset: &str, model: &Model, materials: &[(Part, String)]) -> Value
 
 /// A mesh with one plain colour that also shines by itself.
 fn mesh_data(color: [f32; 3], glow: f32) -> Value {
-    let [r, g, b] = color.map(linear);
+    slots_data(vec![slot_data("Material 1", color, glow, 0.9)])
+}
+
+/// One material for each paint, in the order of [`Paint::ALL`].
+fn painted_data(own: [f32; 3]) -> Value {
+    let slots = Paint::ALL.into_iter().map(|paint| {
+        let glow = if paint == Paint::Lamp { LAMP_GLOW } else { 0.0 };
+        slot_data(&format!("{paint:?}"), paint.color(own), glow, 0.6)
+    });
+    slots_data(slots.collect())
+}
+
+fn slots_data(slots: Vec<Value>) -> Value {
     json!({
         // No file: the shape is made here.
         "mesh_asset": "",
         "movability": "Movable",
-        "material_slots": { "slots": [{
-            "source_material": null,
-            "name": "Material 1",
-            "surface_override": {
-                "base_color": [r, g, b, 1.0],
-                "roughness": 0.9,
-                "metallic": 0.0,
-                "emissive": [r, g, b],
-                "emissive_intensity": glow,
-                "alpha": 1.0,
-                "double_sided": false,
-                "alpha_cutoff": null
-            }
-        }] }
+        "material_slots": { "slots": slots }
+    })
+}
+
+fn slot_data(name: &str, color: [f32; 3], glow: f32, roughness: f32) -> Value {
+    let [r, g, b] = color.map(linear);
+    json!({
+        "source_material": null,
+        "name": name,
+        "surface_override": {
+            "base_color": [r, g, b, 1.0],
+            "roughness": roughness,
+            "metallic": 0.0,
+            "emissive": [r, g, b],
+            "emissive_intensity": glow,
+            "alpha": 1.0,
+            "double_sided": false,
+            "alpha_cutoff": null
+        }
     })
 }
 

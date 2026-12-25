@@ -102,6 +102,9 @@ impl System {
 
     /// `levels` limits pairs of pairs, so a damaged file cannot loop for ever.
     fn mass_within(&self, body: &Body, levels: usize) -> f64 {
+        if !body.kind.attracts() {
+            return 0.0;
+        }
         if body.kind != Kind::Barycentre {
             return body.mass_kg.unwrap_or(0.0);
         }

@@ -16,17 +16,20 @@ const TOUCH_PX: f64 = 16.0;
 const SMALLEST_ZONE_PX: f64 = 6.0;
 /// The same for moons of moons, which would steal drops meant for their planet.
 const SMALLEST_MOON_ZONE_PX: f64 = 28.0;
+/// A structure goes where the pointer is once its usual orbit is drawn this large.
+/// Before that nobody can aim at a height, and the preset's own one is used.
+const AIM_PX: f64 = 40.0;
 
-/// Which body would hold something dropped at a pixel: the smallest zone, as
+/// Which body would hold something of `kind` dropped at a pixel: the smallest zone, as
 /// drawn, that the pixel is in, or else the middle of the system.
 ///
 /// A body too small to see on its own never catches a drop, so a planet's hidden
 /// moons cannot steal it.
-pub fn parent_at<'a>(view: &View<'a>, at: DVec2) -> Option<&'a BodyId> {
+pub fn parent_at<'a>(view: &View<'a>, at: DVec2, kind: &Kind) -> Option<&'a BodyId> {
     let root = view.chart.root()?;
     let mut best = (f64::INFINITY, root);
     for body in view.system.bodies.values() {
-        if body.id == *root || body.hidden_in_editor || !can_hold(body) {
+        if body.id == *root || body.hidden_in_editor || !can_hold(body, kind) {
             continue;
         }
         let Some(hold) = hold_distance_km(view.system, body) else {
@@ -72,7 +75,7 @@ pub fn land(
     let parent = if force_middle {
         view.chart.root()?
     } else {
-        parent_at(view, at)?
+        parent_at(view, at, &preset.body.kind)?
     };
     let holder = view.system.body(parent)?;
     let on = view.on_plane(at, view.place(Some(parent)), FLAT)?;
@@ -86,28 +89,47 @@ pub fn land(
         .as_ref()
         .map_or(0.0, |orbit| orbit.roundness);
     let most = hold_distance_km(view.system, holder).map(|hold| 0.5 * hold / (1.0 + round));
+    let least = room::lowest_km(holder, &preset.body.kind);
+    let start = usual_km(holder, preset, most);
+    // Round the middle of the system there is no usual height.
+    let aimed = most.is_none() || view.pixels(Some(parent), start) >= AIM_PX;
+    let usual = (preset.body.kind == Kind::Structure).then_some(start);
     if let Some(most) = most {
         if km > most {
-            km = 0.5 * most;
+            km = usual.unwrap_or(0.5 * most);
         }
     }
-    let least = (holder.radius_km.unwrap_or(0.0) * 1.5).max(100.0);
     km = km.clamp(least, MAX_DISTANCE_KM);
     let mut snapped = None;
-    if snap {
-        (km, snapped) = snap::to_round(view, parent, km);
+    match usual.filter(|_| !aimed) {
+        Some(usual) => km = usual,
+        None if snap => {
+            (km, snapped) = snap::to_round(view, parent, km);
+            km = km.max(least);
+        }
+        None => {}
     }
     let angle = on.y.atan2(on.x);
     let body = preset.body_at(view.system, parent, km, angle, view.chart.days());
     Some(Landing { body, snapped })
 }
 
+/// How far out a structure starts: at the height of its preset, but never where
+/// its parent would lose it.
+fn usual_km(holder: &Body, preset: &Preset, most: Option<f64>) -> f64 {
+    let start = room::start_km(holder, &preset.body);
+    let least = room::lowest_km(holder, &preset.body.kind);
+    start.min(most.unwrap_or(start)).max(least)
+}
+
 /// `preset` round `parent` without pointing at a place: on the next free orbit
-/// outside everything that is there.
+/// outside everything that is there. A structure starts at its usual height.
 pub fn around(system: &System, preset: &Preset, parent: &BodyId, days: f64) -> Option<Body> {
-    let holder = system.body(parent).filter(|body| can_hold(body))?;
+    let holder = system
+        .body(parent)
+        .filter(|body| can_hold(body, &preset.body.kind))?;
     let children = system.children(Some(parent));
-    let solid = children.iter().filter(|child| child.kind != Kind::Field);
+    let solid = children.iter().filter(|child| child.kind.takes_up_room());
     let last = solid
         .map(|child| Reach::of(child).average_km)
         .fold(0.0, f64::max);
@@ -126,6 +148,9 @@ pub fn around(system: &System, preset: &Preset, parent: &BodyId, days: f64) -> O
     };
     if let Some(hold) = hold {
         km = km.min(0.45 * hold / (1.0 + round));
+    }
+    if let Some(hold) = hold.filter(|_| preset.body.kind == Kind::Structure) {
+        km = usual_km(holder, preset, Some(0.5 * hold / (1.0 + round)));
     }
     let angle = children.len() as f64 * 2.4;
     Some(preset.body_at(system, parent, km, angle, days))
@@ -158,6 +183,33 @@ mod tests {
             let forced = land(&view, moon, at, true, true).unwrap();
             assert_eq!(forced.body.parent.as_ref(), chart.root(), "{name}");
         }
+    }
+
+    #[test]
+    fn a_structure_starts_low_and_goes_where_it_is_aimed_from_near() {
+        let system = halcyon();
+        let chart = Chart::new(&system, 0.0);
+        let mut motion = Motion::new(&system, &chart, SIZE).unwrap();
+        motion.smooth = false;
+        let mut preset = presets::named("Station marker").unwrap().clone();
+        preset.body.kind = Kind::Structure;
+        let veyra = system.bodies.values().find(|b| b.name == "Veyra").unwrap();
+        let radius = veyra.radius_km.unwrap();
+        let drop = |motion: &Motion, off: DVec2| {
+            let view = View::new(&system, &chart, motion.camera(), SIZE);
+            let at = view.screen(view.place(Some(&veyra.id))) + off;
+            let body = land(&view, &preset, at, false, false).unwrap().body;
+            assert_eq!(body.parent.as_ref(), Some(&veyra.id));
+            Reach::of(&body).average_km / radius
+        };
+        assert!((drop(&motion, DVec2::new(9.0, 0.0)) - 1.06).abs() < 1e-3);
+        motion.set_spread(&system, &chart, false);
+        motion.show_out_to(&system, &chart, &veyra.id, 3.0 * radius, SIZE);
+        let near = drop(&motion, DVec2::new(0.44 * SIZE.y * 2.0 / 3.0, 0.0));
+        assert!((near - 2.0).abs() < 1e-6, "{near}");
+        assert!((drop(&motion, DVec2::ZERO) - 1.02).abs() < 1e-9);
+        let around = around(&system, &preset, &veyra.id, 0.0).unwrap();
+        assert!((Reach::of(&around).average_km / radius - 1.06).abs() < 1e-3);
     }
 
     #[test]

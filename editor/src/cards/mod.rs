@@ -3,16 +3,21 @@
 //! - [`fill`]: several bodies at once.
 //! - [`generate`]: random planets or moons.
 //! - [`measure`]: how far apart two bodies are.
+//! - [`new_body`]: a preset of the project's own.
 //! - [`pair`]: a body and its partner.
 //! - [`parent`]: a new parent for the selected bodies.
 //! - [`preset`]: keeps a body as a preset of the project.
+//! - [`value`]: one of the designer's own values on a body.
 
 pub(crate) mod fill;
 pub(crate) mod generate;
 pub(crate) mod measure;
+pub(crate) mod new_body;
 pub(crate) mod pair;
 pub(crate) mod parent;
 pub(crate) mod preset;
+pub(crate) mod spread;
+pub(crate) mod value;
 
 use crate::file::notices::warning;
 use crate::StarSystemEditor;
@@ -30,9 +35,12 @@ pub(crate) enum Card {
     Fill(fill::FillCard),
     Generate(generate::GenerateCard),
     Measure(measure::MeasureCard),
+    NewBody(new_body::NewBodyCard),
     Pair(pair::PairCard),
     Parent(parent::ParentCard),
     Preset(preset::PresetCard),
+    Spread(spread::SpreadCard),
+    Value(value::ValueCard),
 }
 
 impl StarSystemEditor {
@@ -55,6 +63,9 @@ impl StarSystemEditor {
             Some(Card::Generate(card)) if card.is_ready() => self.accept_generate(cx),
             Some(Card::Pair(card)) if card.is_ready() => self.accept_pair(cx),
             Some(Card::Preset(card)) if card.is_ready() => self.accept_preset(cx),
+            Some(Card::NewBody(card)) if card.is_ready() => self.accept_new_body(true, cx),
+            Some(Card::Value(_)) => self.accept_value(cx),
+            Some(Card::Spread(_)) => self.accept_spread(cx),
             _ => {}
         }
     }
@@ -75,13 +86,16 @@ impl StarSystemEditor {
             None => return,
             Some(Card::Fill(card)) => there(&card.fill.parent),
             Some(Card::Generate(card)) => card.settings.parent.as_ref().is_none_or(there),
-            Some(Card::Measure(_)) => true,
+            Some(Card::Measure(_) | Card::NewBody(_)) => true,
             Some(Card::Pair(card)) => card.is_possible(system),
             Some(Card::Parent(card)) => card.ids.iter().all(there),
-            Some(Card::Preset(card)) => there(&card.id),
+            Some(Card::Preset(card)) => card.body().is_none_or(there),
+            Some(Card::Value(card)) => there(card.body()),
+            Some(Card::Spread(card)) => there(&card.of),
         };
         map.marks.ghosts = match &self.card {
             Some(Card::Fill(card)) if stays => card.fill.preview(system, map.chart().days()),
+            Some(Card::Spread(card)) if stays => card.spread.preview(system, &card.of),
             _ => Vec::new(),
         };
         map.marks.measured = match &self.card {
@@ -101,9 +115,12 @@ impl StarSystemEditor {
             Card::Fill(card) => fill::card(card, system, cx),
             Card::Generate(card) => generate::card(card, system, cx),
             Card::Measure(card) => measure::card(card, system, map.days(), cx),
+            Card::NewBody(card) => new_body::card(card, cx),
             Card::Pair(card) => pair::card(card, system, cx),
             Card::Parent(card) => parent::card(card, self, system, cx),
             Card::Preset(card) => preset::card(card, system, cx),
+            Card::Value(card) => value::card(card, cx),
+            Card::Spread(card) => spread::card(card, system, cx),
         };
         let place = div().absolute().top_3().right_3().on_key_down(cx.listener(
             |this, event: &KeyDownEvent, window, cx| {

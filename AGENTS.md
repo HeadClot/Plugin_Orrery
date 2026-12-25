@@ -60,3 +60,7 @@
 - The engine's sphere has a radius of 100 m at scale 1.
 - The light of a star is a point light with shadows off. Shadows from spheres as large as planets turn near things black.
 - Colours are in `core/src/color.rs`, so the map and the game agree.
+- Man-made things are `Kind::Structure`. Ask a rule function on `Kind` (`may_go_round`, `has_substance`) instead of
+  comparing kinds. Their size in the game never follows the size scale. Their shapes are made in code from
+  `core/src/craft.rs`; the map and tiles draw signs from the same parts (`design/src/sign.rs`), so change them together.
+- A structure in a level is turned by `core/src/facing.rs`, a function of the file, the days and the seconds.

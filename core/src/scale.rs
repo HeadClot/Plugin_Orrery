@@ -21,7 +21,18 @@ impl System {
     /// Where `of` is in the game, in metres, with `from` in the middle.
     pub fn game_position_m(&self, of: &BodyId, from: &BodyId, days: f64) -> Option<DVec3> {
         let seen = self.state_seen_from(of, from, days)?;
-        Some(seen.position_km * (self.distance_scale * 1000.0))
+        // What stands on the ground is as far out as its planet is large, not as
+        // far as distances are scaled.
+        let ground = |id: &BodyId| {
+            let body = self.body(id)?;
+            self.ground_offset_km(body).map(|km| (body, km))
+        };
+        let off = |id: &BodyId| {
+            ground(id).map_or(DVec3::ZERO, |(_, km)| km * (self.size_scale - self.distance_scale))
+        };
+        // A shared part of two chains leaves both out, as above.
+        let off = if of == from { DVec3::ZERO } else { off(of) - off(from) };
+        Some((seen.position_km * self.distance_scale + off) * 1000.0)
     }
 
     /// Seconds to cover a real distance at the cruise speed, in the game's

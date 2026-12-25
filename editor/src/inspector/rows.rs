@@ -1,12 +1,12 @@
 //! How the inspector is drawn.
 
-use super::{choice_name, group_name, own};
+use super::{choice_name, group_name, own, structure};
 use crate::file::notices::warning;
 use crate::pointer::Command;
 use crate::{speak, StarSystemEditor};
 use gpui::prelude::FluentBuilder as _;
 use gpui::*;
-use orrery_core::{Body, System};
+use orrery_core::{Body, Kind, System};
 use orrery_design::chart::Reach;
 use orrery_design::fields::{rows, Control, Field, Group, Row, Shown, Value};
 use rust_i18n::t;
@@ -42,7 +42,10 @@ impl StarSystemEditor {
             .child(self.head(&rows, cx));
         let simple = self.simple_page(window, cx);
         let has_simple = simple.is_some();
-        list = list.children(simple).children(self.own_page(&rows, cx));
+        list = list
+            .children(simple)
+            .children(self.own_page(&rows, cx))
+            .children(self.values_page(cx));
         if has_simple {
             list = list.child(self.advanced_line(cx));
         }
@@ -50,7 +53,16 @@ impl StarSystemEditor {
             return list;
         }
         let mut last = Group::Identity;
-        let numbers = |row: &&Row| !matches!(row.field.group, Group::Identity | Group::Own);
+        let is_built = {
+            let map = map.borrow();
+            let only = map.marks.only_selected();
+            let body = only.and_then(|id| map.system().body(id));
+            body.is_some_and(|body| body.kind == Kind::Structure)
+        };
+        let numbers = |row: &&Row| {
+            let above = is_built && structure::ROWS.contains(&row.field.key);
+            !above && !matches!(row.field.group, Group::Identity | Group::Own)
+        };
         for row in rows.iter().filter(numbers) {
             let group = row.field.group;
             if group != last {
@@ -342,7 +354,7 @@ fn tip(row: &Row) -> String {
 
 /// "Moon of Osmund".
 fn kind_line(system: &System, body: &Body) -> String {
-    let kind = speak::kind(&body.kind);
+    let kind = speak::kind_of(body);
     let parent = body.parent.as_ref().and_then(|id| system.body(id));
     match parent {
         Some(parent) => t!("Orrery.Inspector.Of", kind = kind, parent = parent.name).to_string(),

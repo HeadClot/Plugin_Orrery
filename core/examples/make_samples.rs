@@ -3,8 +3,8 @@
 //!     cargo run -p orrery_core --example make_samples -- halcyon
 
 use orrery_core::constants::*;
-use orrery_core::model::{Field, FieldShape, Star, Surface, SurfaceClass};
-use orrery_core::{to_text, Body, BodyId, Kind, Orbit, Random, System};
+use orrery_core::model::{Field, FieldShape, OwnLook, Star, Structure, Surface, SurfaceClass};
+use orrery_core::{to_text, Body, BodyId, Facing, Kind, Orbit, OrbitMode, Random, System};
 use std::collections::BTreeMap;
 
 /// Builds a system body by body, with ids that are the same every time.
@@ -108,6 +108,26 @@ impl Maker {
             other: Default::default(),
         });
         self.system.insert(body);
+    }
+}
+
+impl Maker {
+    /// Something man-made that keeps its place `km` from the middle of `parent`.
+    fn build(&mut self, name: &str, shape: &str, parent: &BodyId, km: f64, phase: f64) -> BodyId {
+        let id = self.system.free_id(&mut self.random);
+        let mut body = Body::new(id.clone(), name, Kind::Structure);
+        self.order += 1.0;
+        body.order = self.order;
+        body.parent = Some(parent.clone());
+        let mut path = orbit(km, 0.0, 0.0, phase);
+        path.mode = OrbitMode::Held;
+        body.orbit = Some(path);
+        body.look = Some(OwnLook {
+            shape: Some(shape.to_owned()),
+            ..Default::default()
+        });
+        self.system.insert(body);
+        id
     }
 }
 
@@ -467,6 +487,13 @@ fn broken() -> System {
     // planet too near to both.
     let pair = m.add("Couple", &gas_giant(), Some(&sun), at(40.0, 0.0, 60.0));
     let [one, _] = m.halves(&pair, &gas_giant(), 4.0e6);
+    // A model that is not in the project.
+    m.change(&one, |body| {
+        body.look = Some(OwnLook {
+            mesh_asset: Some("assets/not_there.mesh".to_owned()),
+            ..OwnLook::default()
+        });
+    });
     m.add("Torn", &icy_moon(), Some(&one), orbit(1.6e6, 0.0, 0.0, 0.0));
     m.add(
         "Tossed",
@@ -502,6 +529,101 @@ fn broken() -> System {
     let head = m.add("Head", &rocky(), Some(&sun), at(400.0, 0.0, 0.0));
     let tail = m.add("Tail", &rocky(), Some(&head), at(0.01, 0.0, 0.0));
     m.change(&head, |body| body.parent = Some(tail));
+    // Man-made things, round a planet of their own.
+    let harbour = m.add("Harbour", &rocky(), Some(&sun), at(450.0, 0.0, 0.0));
+    m.build("Cellar", "base", &harbour, 5100.0, 0.0);
+    m.build("Original", "station", &harbour, 5800.0, 40.0);
+    m.build("Double", "station", &harbour, 5800.0, 40.0);
+    for (name, phase) in [("First hall", 90.0), ("Second hall", 180.0)] {
+        let hall = m.build(name, "station", &harbour, 5900.0, phase);
+        m.change(&hall, |body| {
+            body.content = Some("scene/hall.level".to_owned());
+        });
+    }
+    let adrift = m.build("Adrift", "derelict", &harbour, 8e8, 270.0);
+    m.change(&adrift, |body| {
+        if let Some(path) = &mut body.orbit {
+            path.mode = OrbitMode::Moving;
+        }
+    });
+    m.system
+}
+
+/// One planet and its moon with every kind of structure.
+fn outpost() -> System {
+    let mut m = Maker::new("Outpost", 6);
+    let sun = m.add("Star", &yellow_star(), None, orbit(0.0, 0.0, 0.0, 0.0));
+    let home = m.add(
+        "Tessaly",
+        &earthlike(),
+        Some(&sun),
+        orbit(AU_KM, 0.0, 0.0, 0.0),
+    );
+    let moon = m.add(
+        "Brask",
+        &rocky_moon(),
+        Some(&home),
+        orbit(384_400.0, 0.02, 4.0, 130.0),
+    );
+    let giant = m.add(
+        "Orrun",
+        &gas_giant(),
+        Some(&sun),
+        orbit(5.2 * AU_KM, 0.03, 1.0, 100.0),
+    );
+    let all = [
+        (
+            "Orbital station",
+            "station",
+            &home,
+            1.06,
+            0.0,
+            Facing::Parent,
+        ),
+        ("Ring station", "ring", &home, 1.15, 25.0, Facing::Itself),
+        ("Satellite", "satellite", &home, 1.1, 60.0, Facing::Parent),
+        ("Relay", "relay", &home, 1.8, 120.0, Facing::Parent),
+        ("Telescope", "telescope", &home, 1.5, 180.0, Facing::Star),
+        ("Shipyard", "shipyard", &home, 1.12, 215.0, Facing::Forward),
+        ("Jump gate", "gate", &home, 4.0, 300.0, Facing::Forward),
+        (
+            "Mining platform",
+            "platform",
+            &moon,
+            1.3,
+            40.0,
+            Facing::Parent,
+        ),
+        ("Ground base", "base", &moon, 1.02, 200.0, Facing::Parent),
+        (
+            "Derelict ship",
+            "derelict",
+            &giant,
+            1.9,
+            80.0,
+            Facing::Itself,
+        ),
+    ];
+    for (type_name, shape, parent, radii, phase, facing) in all {
+        let parent_body = &m.system.bodies[parent];
+        let km = radii * parent_body.radius_km.unwrap_or(0.0);
+        let name = format!("{} {type_name}", parent_body.name);
+        let id = m.build(&name, shape, parent, km, phase);
+        m.change(&id, |body| {
+            body.type_name = Some(type_name.to_owned());
+            body.structure = Some(Structure {
+                facing: Some(facing),
+                ..Default::default()
+            });
+        });
+    }
+    // One goes round, to see the difference.
+    let relays = m.system.bodies.values_mut();
+    for relay in relays.filter(|body| body.name.ends_with("Relay")) {
+        if let Some(path) = &mut relay.orbit {
+            path.mode = OrbitMode::Moving;
+        }
+    }
     m.system
 }
 
@@ -561,7 +683,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         "twin_suns" => twin_suns(),
         "broken" => broken(),
         "crowded" => crowded(),
-        _ => return Err("name one: halcyon, real_sun, twin_suns, broken or crowded".into()),
+        "outpost" => outpost(),
+        _ => {
+            return Err("name one: halcyon, real_sun, twin_suns, broken, crowded or outpost".into())
+        }
     };
     print!("{}", to_text(&system)?);
     Ok(())

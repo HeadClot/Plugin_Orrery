@@ -4,6 +4,8 @@
 
 use crate::chart::Reach;
 use crate::picture::body_color;
+use crate::sign::{sign, Mark};
+use glam::DVec2;
 use orrery_core::model::{FieldShape, SurfaceClass};
 use orrery_core::{Body, Kind, System};
 use std::f32::consts::TAU;
@@ -136,6 +138,7 @@ pub fn body(body: &Body, size: u32) -> Tile {
         Some(field) if field.shape == FieldShape::Ring => paper.ring(middle, s * 0.2, color, None),
         Some(_) => paper.belt(middle, s * 0.42, color),
         None if body.star.is_some() => paper.sun(middle, s * 0.28, 1.75, color),
+        None if body.kind == Kind::Structure => paper.sign(middle, s * 0.46, body),
         None => paper.planet(middle, s * 0.42, body, LIGHT, None),
     }
     paper.tile()
@@ -214,6 +217,51 @@ impl Paper {
             }
             let (color, solid) = color(dx / radius, dy / radius);
             Some((color, solid * cover.min(1.0)))
+        });
+    }
+
+    fn sign(&mut self, middle: [f32; 2], radius: f32, body: &Body) {
+        let place = |at: DVec2| {
+            let at = at.as_vec2() * radius;
+            [middle[0] + at.x, middle[1] + at.y]
+        };
+        for (mark, color) in sign(body) {
+            match mark {
+                Mark::Bar { from, to, width } => {
+                    let half = (0.5 * width as f32 * radius).max(0.5);
+                    self.bar(place(from), place(to), half, color);
+                }
+                Mark::Disc { at, radius: r } => {
+                    self.disc(place(at), r as f32 * radius, |_, _| (color, 1.0));
+                }
+                Mark::Hoop {
+                    at,
+                    radius: r,
+                    width,
+                } => {
+                    let (r, half) = (r as f32 * radius, 0.5 * width as f32 * radius);
+                    self.near(place(at), [r + half + 1.0; 2], |dx, dy| {
+                        let cover = half.max(0.5) - (dx.hypot(dy) - r).abs() + 0.5;
+                        (cover > 0.0).then_some((color, cover.min(1.0)))
+                    });
+                }
+            }
+        }
+    }
+
+    /// A straight bar, a little darker towards its lower side.
+    fn bar(&mut self, from: [f32; 2], to: [f32; 2], half: f32, color: [f32; 3]) {
+        let along = [to[0] - from[0], to[1] - from[1]];
+        let long = along[0].hypot(along[1]).max(0.001);
+        let ahead = [along[0] / long, along[1] / long];
+        let middle = [0.5 * (from[0] + to[0]), 0.5 * (from[1] + to[1])];
+        let reach = [0, 1].map(|k| 0.5 * along[k].abs() + half + 1.0);
+        self.near(middle, reach, |dx, dy| {
+            let on = (dx * ahead[0] + dy * ahead[1]).abs();
+            let off = dx * ahead[1] - dy * ahead[0];
+            let cover = (0.5 * long - on + 0.5).min(half - off.abs() + 0.5);
+            let shade = 1.0 - 0.18 * (dy / half).clamp(-1.0, 1.0);
+            (cover > 0.0).then_some((color.map(|part| part * shade), cover.min(1.0)))
         });
     }
 

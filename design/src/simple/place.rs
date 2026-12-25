@@ -62,7 +62,7 @@ fn others<'a>(system: &'a System, body: &Body) -> Vec<(&'a Body, f64)> {
     let children = system.children(body.parent.as_ref());
     let mut others: Vec<(&Body, f64)> = children
         .into_iter()
-        .filter(|other| other.id != body.id && other.kind != Kind::Field)
+        .filter(|other| other.id != body.id && other.kind.takes_up_room())
         .map(|other| (other, Reach::of(other).average_km))
         .collect();
     others.sort_by(|a, b| a.1.total_cmp(&b.1));

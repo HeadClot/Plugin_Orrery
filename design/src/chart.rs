@@ -202,6 +202,13 @@ impl Chart {
         &self.curves
     }
 
+    #[cfg(test)]
+    fn curves_without(&self, id: &BodyId) -> Curves {
+        let mut curves = self.curves.clone();
+        curves.0.remove(id);
+        curves
+    }
+
     pub fn set_curves(&mut self, curves: Curves) {
         self.curves = curves;
     }
@@ -354,10 +361,12 @@ impl Chart {
         self.curves.0.insert(body.id.clone(), curve);
     }
 
+    /// Without structures: a station in a low orbit must not push the moons outwards.
     fn reaches(&self, system: &System, parent: &BodyId) -> Vec<Reach> {
         let children = self.children(parent).iter();
         children
             .filter_map(|id| system.body(id))
+            .filter(|body| body.kind != Kind::Structure)
             .map(Reach::of)
             .collect()
     }
@@ -372,7 +381,7 @@ impl Chart {
             .iter()
             .filter(|id| **id != body.id)
             .filter_map(|id| system.body(id))
-            .filter(|other| other.kind != Kind::Field && other.pair_with.is_none())
+            .filter(|other| other.kind.takes_up_room() && other.pair_with.is_none())
             .map(|other| (at(other) - here).abs())
             .filter(|gap| *gap > here * 0.02)
             .fold(here * 0.8, f64::min)
@@ -454,6 +463,22 @@ mod tests {
                 body.name
             );
         }
+    }
+
+    #[test]
+    fn a_station_moves_nothing_else_on_the_map() {
+        let system = halcyon();
+        let planet = system.bodies.values().find(|b| b.name == "Veyra").unwrap();
+        let mut with = system.clone();
+        let mut station = Body::new(BodyId::new("station0"), "Station", Kind::Structure);
+        station.parent = Some(planet.id.clone());
+        station.orbit = Some(Orbit::circle(1.06 * planet.radius_km.unwrap(), 0.0));
+        with.insert(station);
+        let (before, after) = (Chart::new(&system, 0.0), Chart::new(&with, 0.0));
+        assert_eq!(
+            before.curves,
+            after.curves_without(&BodyId::new("station0"))
+        );
     }
 
     #[test]

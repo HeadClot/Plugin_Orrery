@@ -7,6 +7,7 @@
 //! - [`models`]: how large the models are that bodies wear, read in the background.
 //! - [`parts`]: the sphere or model, the light and the linked content of a body.
 //! - [`ball`]: the sphere of a body without a model, as one mesh for all.
+//! - [`shapes`]: the stations and ships that come with the tool, as meshes.
 //! - [`belts`]: the rocks of a belt or ring as one mesh.
 //! - [`easy`]: sizes and places for looking at a system while editing.
 //! - [`ask`]: where a body is, how fast it goes and what it is, for Rust.
@@ -23,6 +24,7 @@ pub mod library;
 pub mod models;
 pub mod parts;
 pub mod scripts;
+pub mod shapes;
 pub mod sync;
 pub mod wanted;
 

@@ -33,10 +33,15 @@ impl StarSystemEditor {
         }
         let has = |key: &str| own.iter().any(|row| row.field.key == key && !row.idle);
         let can_centre = has("move_x");
+        let is_built = rows.iter().any(|row| row.field.key == "facing");
         if has("model") {
             let note = div()
                 .text_color(cx.theme().muted_foreground)
-                .child(t!("Orrery.Own.Size").to_string());
+                .child(if is_built {
+                    t!("Orrery.Own.SizeBuilt").to_string()
+                } else {
+                    t!("Orrery.Own.Size").to_string()
+                });
             page.push(note.into_any_element());
         }
         page.extend(own.iter().map(|row| self.row(row, cx).into_any_element()));
@@ -106,7 +111,7 @@ impl StarSystemEditor {
 }
 
 /// The files that fit, wherever in the project they are.
-fn queries(kind: Asset) -> Vec<AssetQuery> {
+pub(crate) fn queries(kind: Asset) -> Vec<AssetQuery> {
     match kind {
         Asset::Model => vec![AssetQuery::extension("mesh")],
         Asset::Material => vec![

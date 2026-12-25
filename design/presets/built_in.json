@@ -944,5 +944,267 @@
         "brightness_suns": 0.0
       }
     }
+  },
+  {
+    "name": "Orbital station",
+    "description": "Low orbit, one side to the ground",
+    "group": "small",
+    "body": {
+      "kind": "structure",
+      "orbit": {
+        "mode": "held",
+        "average_distance_km": 1.0,
+        "roundness": 0.0,
+        "tilt_deg": 0.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 0.0
+      },
+      "color": "#cbd5e1",
+      "type_name": "Orbital station",
+      "look": {
+        "shape": "station"
+      },
+      "structure": {
+        "facing": "parent",
+        "height_radii": 0.06
+      }
+    }
+  },
+  {
+    "name": "Ring station",
+    "description": "Turns, so that people have weight",
+    "group": "small",
+    "body": {
+      "kind": "structure",
+      "orbit": {
+        "mode": "held",
+        "average_distance_km": 1.0,
+        "roundness": 0.0,
+        "tilt_deg": 0.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 0.0
+      },
+      "color": "#e2e8f0",
+      "type_name": "Ring station",
+      "look": {
+        "shape": "ring"
+      },
+      "structure": {
+        "facing": "itself",
+        "turn_seconds": 60.0,
+        "height_radii": 0.15
+      }
+    }
+  },
+  {
+    "name": "Satellite",
+    "description": "Small, looks down at its planet",
+    "group": "small",
+    "body": {
+      "kind": "structure",
+      "orbit": {
+        "mode": "held",
+        "average_distance_km": 1.0,
+        "roundness": 0.0,
+        "tilt_deg": 0.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 0.0
+      },
+      "color": "#d4af6a",
+      "type_name": "Satellite",
+      "look": {
+        "shape": "satellite"
+      },
+      "structure": {
+        "facing": "parent",
+        "height_radii": 0.1
+      }
+    }
+  },
+  {
+    "name": "Relay",
+    "description": "A large dish that passes messages on",
+    "group": "small",
+    "body": {
+      "kind": "structure",
+      "orbit": {
+        "mode": "held",
+        "average_distance_km": 1.0,
+        "roundness": 0.0,
+        "tilt_deg": 0.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 0.0
+      },
+      "color": "#e5e7eb",
+      "type_name": "Relay",
+      "look": {
+        "shape": "relay"
+      },
+      "structure": {
+        "facing": "parent",
+        "height_radii": 0.8
+      }
+    }
+  },
+  {
+    "name": "Telescope",
+    "description": "Away from the busy low orbits",
+    "group": "small",
+    "body": {
+      "kind": "structure",
+      "orbit": {
+        "mode": "held",
+        "average_distance_km": 1.0,
+        "roundness": 0.0,
+        "tilt_deg": 0.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 0.0
+      },
+      "color": "#c7d2e0",
+      "type_name": "Telescope",
+      "look": {
+        "shape": "telescope"
+      },
+      "structure": {
+        "facing": "star",
+        "height_radii": 0.5
+      }
+    }
+  },
+  {
+    "name": "Shipyard",
+    "description": "An open dock with a ship in it",
+    "group": "small",
+    "body": {
+      "kind": "structure",
+      "orbit": {
+        "mode": "held",
+        "average_distance_km": 1.0,
+        "roundness": 0.0,
+        "tilt_deg": 0.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 0.0
+      },
+      "color": "#a8b3c2",
+      "type_name": "Shipyard",
+      "look": {
+        "shape": "shipyard"
+      },
+      "structure": {
+        "facing": "forward",
+        "height_radii": 0.12
+      }
+    }
+  },
+  {
+    "name": "Jump gate",
+    "description": "A ring to fly through",
+    "group": "small",
+    "body": {
+      "kind": "structure",
+      "orbit": {
+        "mode": "held",
+        "average_distance_km": 1.0,
+        "roundness": 0.0,
+        "tilt_deg": 0.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 0.0
+      },
+      "color": "#9fb4d6",
+      "type_name": "Jump gate",
+      "look": {
+        "shape": "gate"
+      },
+      "structure": {
+        "facing": "forward",
+        "height_radii": 3.0
+      }
+    }
+  },
+  {
+    "name": "Mining platform",
+    "description": "For moons, asteroids and comets",
+    "group": "small",
+    "body": {
+      "kind": "structure",
+      "orbit": {
+        "mode": "held",
+        "average_distance_km": 1.0,
+        "roundness": 0.0,
+        "tilt_deg": 0.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 0.0
+      },
+      "color": "#d9a441",
+      "type_name": "Mining platform",
+      "look": {
+        "shape": "platform"
+      },
+      "structure": {
+        "facing": "parent",
+        "height_radii": 0.3
+      }
+    }
+  },
+  {
+    "name": "Derelict ship",
+    "description": "Broken and turning slowly",
+    "group": "small",
+    "body": {
+      "kind": "structure",
+      "orbit": {
+        "mode": "held",
+        "average_distance_km": 1.0,
+        "roundness": 0.0,
+        "tilt_deg": 0.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 0.0
+      },
+      "color": "#8b8078",
+      "type_name": "Derelict ship",
+      "look": {
+        "shape": "derelict"
+      },
+      "structure": {
+        "facing": "itself",
+        "turn_seconds": 240.0,
+        "height_radii": 0.9
+      }
+    }
+  },
+  {
+    "name": "Ground base",
+    "description": "Domes that stay low above the ground",
+    "group": "small",
+    "body": {
+      "kind": "structure",
+      "orbit": {
+        "mode": "held",
+        "average_distance_km": 1.0,
+        "roundness": 0.0,
+        "tilt_deg": 0.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 0.0
+      },
+      "color": "#e7ddd0",
+      "type_name": "Ground base",
+      "look": {
+        "shape": "base"
+      },
+      "structure": {
+        "facing": "parent",
+        "height_radii": 0.02
+      }
+    }
   }
 ]

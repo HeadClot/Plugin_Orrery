@@ -5,7 +5,9 @@ use crate::actions;
 use crate::StarSystemEditor;
 use gpui::*;
 use orrery_core::BodyId;
+use orrery_design::edits::build::can_become_structure;
 use orrery_design::edits::fill::Fill;
+use orrery_design::edits::spread::Spread;
 use rust_i18n::t;
 use ui::menu::popup_menu::PopupMenu;
 
@@ -23,7 +25,11 @@ struct About {
     /// Something goes round at least one of them.
     children: bool,
     fill: bool,
+    /// Copies of a structure along its orbit.
+    spread: bool,
     pair: bool,
+    /// A marker is selected, which can become a structure.
+    build: bool,
     /// Exactly one, which can be kept as a preset.
     preset: bool,
 }
@@ -58,6 +64,17 @@ impl StarSystemEditor {
                 None => menu.separator(),
             })
         });
+        self.show_menu(at, menu, window, cx);
+    }
+
+    /// Shows a menu at a place in the window until it is done with.
+    pub(crate) fn show_menu(
+        &mut self,
+        at: Point<Pixels>,
+        menu: Entity<PopupMenu>,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
         let closes = cx.subscribe(&menu, |this, _, _: &DismissEvent, cx| {
             this.menu = None;
             cx.notify();
@@ -82,6 +99,11 @@ impl StarSystemEditor {
                 selected.any(|id| !system.children(Some(id)).is_empty())
             },
             fill: only && Fill::around(system, id).is_some(),
+            spread: only && Spread::can(system, id),
+            build: {
+                let mut selected = map.marks.selected.iter();
+                selected.any(|id| system.body(id).is_some_and(can_become_structure))
+            },
             pair: self.can_pair_selected(),
             preset: only && body.kind != orrery_core::Kind::Barycentre,
         })
@@ -108,11 +130,13 @@ impl StarSystemEditor {
         add(movable, "Orrery.Menu.Copy", Box::new(actions::Copy));
         add(true, "Orrery.Menu.Paste", Box::new(actions::Paste));
         add(about.fill, "Orrery.Menu.Fill", Box::new(actions::Fill));
+        add(about.spread, "Orrery.Menu.Spread", Box::new(actions::Fill));
         add(
             about.fill,
             "Orrery.Menu.GenerateAround",
             Box::new(actions::Generate),
         );
+        add(about.build, "Orrery.Menu.Build", Box::new(actions::Build));
         add(about.pair, "Orrery.Menu.Pair", Box::new(actions::MakePair));
         add(movable, "Orrery.Menu.Parent", Box::new(actions::NewParent));
         add(

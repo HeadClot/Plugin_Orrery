@@ -167,7 +167,7 @@ impl Picture {
 
     /// How far a body can hold on to moons.
     fn add_capture(&mut self, view: &View, body: &Body) {
-        let has_weight = body.field.is_none() && !matches!(body.kind, Kind::Marker | Kind::Cloud);
+        let has_weight = body.field.is_none() && !body.kind.is_loose();
         let hold = hold_distance_km(view.system, body).filter(|_| has_weight);
         let Some(km) = hold.filter(|km| self.is_readable(view, body, *km)) else {
             return;

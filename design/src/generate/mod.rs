@@ -116,11 +116,24 @@ impl Generate {
         (below - stay, stay - 1)
     }
 
+    /// The structures that go when bodies are made. Somebody put them there by hand.
+    pub fn replaced_structures(&self, system: &System) -> Vec<BodyId> {
+        let Some(middle) = self.middle(system).map(|middle| middle.id.clone()) else {
+            return Vec::new();
+        };
+        let mut left = system.clone();
+        clear(&mut left, &middle, &mut Aside::new());
+        let bodies = system.bodies.values();
+        let gone =
+            bodies.filter(|body| body.kind == Kind::Structure && left.body(&body.id).is_none());
+        gone.map(|body| body.id.clone()).collect()
+    }
+
     /// Makes the bodies. `None`, with nothing changed, when nothing can go round
     /// the body that was asked for.
     pub fn apply(&self, system: &mut System) -> Option<Made> {
         let middle = match self.middle(system) {
-            Some(middle) => can_hold(middle).then(|| middle.id.clone())?,
+            Some(middle) => can_hold(middle, &Kind::Planet).then(|| middle.id.clone())?,
             None => self.first_star(system)?,
         };
         if self.can_change_star(system) {
@@ -172,7 +185,7 @@ impl Generate {
 
 /// What moons go round.
 fn is_ground(kind: &Kind) -> bool {
-    matches!(kind, Kind::Planet | Kind::Moon)
+    kind.has_ground()
 }
 
 struct Maker<'a> {

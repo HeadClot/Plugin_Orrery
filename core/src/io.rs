@@ -153,5 +153,15 @@ fn numbers_of(body: &crate::Body) -> Vec<f64> {
     if let Some(cloud) = &body.cloud {
         all.extend([cloud.size_km, cloud.density]);
     }
+    if let Some(structure) = &body.structure {
+        all.extend(structure.turn_seconds);
+        all.extend(structure.longest_side_m);
+        all.extend(structure.height_radii);
+        all.extend(structure.seen_within_km);
+        if let Some(ground) = &structure.ground {
+            all.extend([ground.latitude_deg, ground.longitude_deg]);
+            all.extend([ground.height_m, ground.heading_deg]);
+        }
+    }
     all
 }

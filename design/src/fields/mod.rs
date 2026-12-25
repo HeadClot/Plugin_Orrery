@@ -4,6 +4,7 @@
 //! `locales/en.yml`).
 //!
 //! - `orbit`, `body`, `own`, `other`: the rows for bodies.
+//! - `structure`: the rows for what is man-made, and the type name.
 //! - `system`: the rows for the system itself.
 //! - [`write`]: typing, dragging and setting a value.
 //! - [`text`]: values that are lists, as text.
@@ -12,11 +13,13 @@ mod body;
 mod orbit;
 mod other;
 mod own;
+mod structure;
 mod system;
 mod text;
 mod write;
 
 pub use own::centre;
+pub use structure::{height_km, length_m};
 
 use crate::words;
 use orrery_core::constants::{AU_KM, MAX_DISTANCE_KM};
@@ -353,7 +356,10 @@ fn into_text(value: Value) -> String {
 pub fn all() -> impl Iterator<Item = &'static Field> {
     let bodies = [
         other::NAME,
+        structure::PLACE,
         orbit::FIELDS,
+        structure::ORBIT,
+        structure::FIELDS,
         body::FIELDS,
         own::FIELDS,
         other::FIELDS,
@@ -492,6 +498,12 @@ pub fn rows(system: &System, ids: &[BodyId]) -> Vec<Row> {
         })
         // Several bodies never share one name.
         .filter(|field| field.group != Group::Identity || bodies.len() == 1)
+        // What stands on the ground has no orbit to set.
+        .filter(|field| {
+            field.group != Group::Orbit
+                || structure::GROUND_KEYS.contains(&field.key)
+                || bodies.iter().all(|body| body.ground().is_none())
+        })
         .map(|field| field.row(system, &bodies))
         .collect()
 }

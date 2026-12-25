@@ -47,6 +47,7 @@ pub mod pick;
 pub mod picture;
 pub mod presets;
 pub mod shape;
+pub mod sign;
 pub mod simple;
 pub mod starts;
 pub mod tile;

@@ -8,7 +8,6 @@ use crate::StarSystemEditor;
 use glam::DVec2;
 use gpui::*;
 use orrery_core::System;
-use orrery_design::edits::parent::can_hold;
 use orrery_design::grab::{self, Drag, Landing, Moved};
 use orrery_design::presets::Preset;
 use orrery_design::Hit;
@@ -421,7 +420,7 @@ impl StarSystemEditor {
                 let first = map.borrow().system().bodies.is_empty();
                 let over = map.borrow().holds(at);
                 match landing {
-                    Some(landing) if over => self.drop_preset(*landing, cx),
+                    Some(landing) if over => self.drop_preset(*landing, &preset, cx),
                     // The first body of all goes in the middle.
                     None if over && first => self.add_preset(&preset, cx),
                     _ => self.card_after_change(),
@@ -500,8 +499,12 @@ impl StarSystemEditor {
         let mut zone = None;
         if let (Some(Card::Parent(card)), Some(hit)) = (&self.card, &hit) {
             let may = self.may_move_to(&card.ids, hit.id());
-            zone = Some((hit.id().clone(), may.is_ok()))
-                .filter(|(id, _)| map.borrow().system().body(id).is_some_and(can_hold));
+            zone = Some((hit.id().clone(), may.is_ok())).filter(|(id, _)| {
+                map.borrow()
+                    .system()
+                    .body(id)
+                    .is_some_and(|body| body.kind.holds_anything())
+            });
             if let Err(why) = may {
                 lines = vec![why];
             }

@@ -46,6 +46,8 @@ actions!(
         MakePair,
         /// Gives the selected bodies another parent.
         NewParent,
+        /// Makes structures out of the selected markers.
+        Build,
         /// Locks the selected bodies, or unlocks them.
         Lock,
         /// Hides the selected bodies in this editor.
@@ -158,6 +160,7 @@ pub(crate) fn full_menu(menu: PopupMenu, focus: FocusHandle) -> PopupMenu {
             ("Orrery.Menu.Generate", Box::new(Generate)),
             ("Orrery.Menu.Pair", Box::new(MakePair)),
             ("Orrery.Menu.Parent", Box::new(NewParent)),
+            ("Orrery.Menu.Build", Box::new(Build)),
             ("Orrery.Menu.LockOrUnlock", Box::new(Lock)),
             ("Orrery.Menu.Hide", Box::new(Hide)),
             ("Orrery.Menu.ShowHidden", Box::new(ShowHidden)),
@@ -240,6 +243,7 @@ impl StarSystemEditor {
             Generate => |this, window, cx| this.open_generate(window, cx),
             MakePair => |this, window, cx| this.open_pair(window, cx),
             NewParent => |this, _, cx| this.open_parent(cx),
+            Build => |this, _, cx| this.build_selected(cx),
             Lock => |this, _, cx| this.lock_or_unlock(cx),
             Hide => |this, _, cx| this.hide(cx),
             ShowHidden => |this, _, cx| this.show_hidden(cx),

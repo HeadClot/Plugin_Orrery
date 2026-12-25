@@ -1,6 +1,7 @@
 //! Where the map looks, and smooth flights from one view to another.
 
 use crate::chart::{Chart, Reach};
+use crate::picture::GATHERED_PX;
 use crate::View;
 use glam::{DVec2, DVec3};
 use orrery_core::constants::AU_KM;
@@ -162,11 +163,17 @@ impl Motion {
         let goal = self.goal().clone();
         self.camera.focus = body.id.clone();
         self.camera.offset_km += moved;
-        let far = extent_km(system, chart, body, goal.spread, 1.12);
+        let mut far = extent_km(system, chart, body, goal.spread, 1.12);
+        // Already there: go on to what is close to it, which the moons keep small.
+        let is_there = goal.focus == body.id && goal.offset_km.length() * goal.scale < 1.0;
+        let scale = |far: f64| limit_scale(0.46 * size.min_element().max(1.0) / far);
+        if is_there && (scale(far) / goal.scale - 1.0).abs() < 1e-3 {
+            far = low_km(system, chart, body, &goal).map_or(far, |low| low.min(far));
+        }
         self.fly(Camera {
             focus: body.id.clone(),
             offset_km: DVec3::ZERO,
-            scale: limit_scale(0.46 * size.min_element().max(1.0) / far),
+            scale: scale(far),
             ..goal
         });
     }
@@ -300,9 +307,29 @@ fn limit_scale(scale: f64) -> f64 {
     scale.clamp(SCALES[0], SCALES[1])
 }
 
+/// How far from `body` the map must reach to show the structures round it that are
+/// only a number `now`.
+fn low_km(system: &System, chart: &Chart, body: &Body, now: &Camera) -> Option<f64> {
+    let children = chart.children(&body.id).iter();
+    let structures = children
+        .filter_map(|id| system.body(id))
+        .filter(|child| child.kind == Kind::Structure);
+    structures
+        .map(|child| chart.shown_km(Some(&body.id), Reach::of(child).outer_km, now.spread))
+        .filter(|shown| shown * now.scale < GATHERED_PX)
+        .map(|shown| shown * 1.4)
+        .reduce(f64::max)
+}
+
 /// How far from `body` the map must reach to show it and its children.
 fn extent_km(system: &System, chart: &Chart, body: &Body, spread: f64, room: f64) -> f64 {
-    let size = body.radius_km.filter(|km| *km > 0.0).unwrap_or(POINT_KM);
+    let mut size = body.radius_km.filter(|km| *km > 0.0).unwrap_or(POINT_KM);
+    if body.kind == Kind::Structure {
+        // A point says nothing without what it goes round.
+        let parent = body.parent.as_ref();
+        let away = chart.shown_km(parent, Reach::of(body).average_km, spread);
+        size = (0.3 * away).max(0.2);
+    }
     chart
         .children(&body.id)
         .iter()

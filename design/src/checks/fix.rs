@@ -5,8 +5,9 @@ use super::{is_solid, is_well_placed, misplaced, usual_density, Check, Finding};
 use crate::chart::Reach;
 use crate::edits::pair::{make_pair, Partner};
 use crate::edits::{delete, names, room};
-use crate::fields::round_to;
+use crate::fields::{length_m, round_to};
 use orrery_core::constants::{MAX_DISTANCE_KM, MOON_RADIUS_KM, SUN_RADIUS_KM};
+use orrery_core::orbit::wrap_degrees;
 use orrery_core::{Body, BodyId, Kind, Orbit, OrbitMode, Random, System};
 use std::f64::consts::PI;
 
@@ -18,6 +19,11 @@ const TRIES: i32 = 90;
 const DIGITS: usize = 4;
 /// Nearly a circle: for when no place is good for a longer orbit.
 const ROUND: f64 = 0.02;
+/// How high above the ground a structure is put, in radii.
+const UP: f64 = 0.06;
+/// How far it is turned to make room for another one, and how often.
+const ASIDE_DEG: f64 = 12.0;
+const ASIDE_TRIES: i32 = 29;
 /// The longest orbit that a value beyond all sense is turned into.
 const LONG: f64 = 0.9;
 
@@ -38,6 +44,10 @@ pub enum Fix {
     In,
     /// Moves it away from its parent.
     Out,
+    /// Moves a structure up, just above the ground.
+    Up,
+    /// Moves a structure a little further along its orbit.
+    Aside,
     /// Moves two neighbours apart.
     Apart,
     /// Makes the two go round each other.
@@ -91,6 +101,8 @@ pub fn fix(system: &mut System, finding: &Finding, random: &mut Random) -> Resul
             settle(&mut next, id, start)
         }
         Fix::Out => out(&mut next, finding),
+        Fix::Up => up(&mut next, finding),
+        Fix::Aside => aside(&mut next, finding),
         Fix::Apart => apart(&mut next, finding, &mover),
     };
     if !done {
@@ -191,6 +203,43 @@ fn out(system: &mut System, finding: &Finding) -> bool {
     // So long an orbit would end up far from where it was.
     set_round(system, id, ROUND);
     settle(system, id, start)
+}
+
+fn up(system: &mut System, finding: &Finding) -> bool {
+    let id = &finding.body;
+    let Some(reach) = system.body(id).map(Reach::of) else {
+        return false;
+    };
+    let round = reach.inner_km / reach.average_km.max(1e-9);
+    settle(system, id, (1.0 + UP) * finding.km / round.max(0.05))
+}
+
+/// Turns it along its orbit, or shifts it when it is fixed, until it is free.
+fn aside(system: &mut System, finding: &Finding) -> bool {
+    let id = &finding.body;
+    let Some(was) = system.body(id).cloned() else {
+        return false;
+    };
+    let size_km = length_m(&was).unwrap_or(1000.0) / 1000.0 / system.distance_scale;
+    for step in 1..=ASIDE_TRIES {
+        let mut body = was.clone();
+        let Some(orbit) = &mut body.orbit else {
+            return false;
+        };
+        if orbit.mode == OrbitMode::Fixed {
+            let place = orbit.fixed_position_km.get_or_insert_default();
+            place[0] += 2.0 * size_km * f64::from(step);
+        } else {
+            let turned = orbit.phase_deg + ASIDE_DEG * f64::from(step);
+            orbit.phase_deg = wrap_degrees(turned);
+        }
+        system.insert(body);
+        if is_well_placed(system, id) {
+            return true;
+        }
+    }
+    system.insert(was);
+    false
 }
 
 fn apart(system: &mut System, finding: &Finding, mover: &BodyId) -> bool {

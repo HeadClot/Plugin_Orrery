@@ -9,7 +9,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use glam::DVec3;
 use orrery_core::constants::AU_KM;
 use orrery_core::model::FieldShape;
-use orrery_core::{Body, BodyId, System};
+use orrery_core::{Body, BodyId, Kind, System};
 
 use crate::wanted::TIME_ZERO;
 
@@ -20,6 +20,9 @@ const EARTH_M: f64 = 50.0;
 const EARTH_KM: f64 = 6371.0;
 /// Metres from the middle of a cluster of rocks to its outermost one.
 pub const CLUSTER_M: f64 = 40.0;
+/// Metres from the middle of a structure to the end of its longest side: small, but
+/// large enough to click.
+pub const STRUCTURE_M: f64 = 4.0;
 /// How much of the difference in size is left. 1 would be all of it.
 const SIZE_LEFT: f64 = 0.36;
 /// The smallest and largest sphere, in metres.
@@ -56,7 +59,36 @@ impl Easy {
                 easy.places.insert(id, place);
             }
         }
+        easy.place_structures(system);
         easy
+    }
+
+    /// Puts structures close to what they go round, in the room that is left free
+    /// before its nearest moon. They come after everything else, so that they push
+    /// nothing outwards.
+    fn place_structures(&mut self, system: &System) {
+        let structures = system.bodies.values();
+        for body in structures.filter(|body| body.kind == Kind::Structure) {
+            let parent = body.parent.as_ref().and_then(|id| system.body(id));
+            let Some((parent, middle)) =
+                parent.and_then(|parent| Some((parent, self.place(&parent.id)?)))
+            else {
+                // A structure in the middle of everything.
+                self.places.entry(body.id.clone()).or_insert(DVec3::ZERO);
+                continue;
+            };
+            let own = parent.radius_km.map_or(0.0, |_| radius_m(parent));
+            // On the ground: on the easy sphere, at the same place.
+            if let Some((place, radius)) = system.ground_offset_km(body).zip(parent.radius_km) {
+                let place = middle + place / radius * own;
+                self.places.insert(body.id.clone(), place);
+                continue;
+            }
+            let near = own + 0.5 * GAP * own.max(EARTH_M);
+            let far = near.max(wished_m(parent, body));
+            let place = middle + direction(system, parent, body) * far;
+            self.places.insert(body.id.clone(), place);
+        }
     }
 
     /// Metres from the middle of the system.
@@ -84,6 +116,7 @@ impl Easy {
         };
         let gap = GAP * own.max(EARTH_M);
         let mut children = system.children(Some(&middle.id));
+        children.retain(|child| child.kind != Kind::Structure);
         children.sort_by(|a, b| distance_km(a).total_cmp(&distance_km(b)));
         // How far out there is something already.
         let mut taken = own;

@@ -1,8 +1,9 @@
 //! Distances, free orbits and balanced pairs.
 
 use crate::chart::{hold_distance_km, Reach};
+use crate::fields::round_to;
 use orrery_core::constants::MAX_DISTANCE_KM;
-use orrery_core::model::FieldShape;
+use orrery_core::model::{FieldShape, Structure};
 use orrery_core::orbit::wrap_degrees;
 use orrery_core::{Body, BodyId, Kind, Orbit, OrbitMode, System};
 use std::f64::consts::TAU;
@@ -30,6 +31,26 @@ pub fn is_too_far_out(system: &System, body: &Body) -> bool {
     parent
         .and_then(|parent| safe_distance_km(system, parent, backwards))
         .is_some_and(|safe| Reach::of(body).outer_km > safe)
+}
+
+/// The lowest orbit something new gets, in radii of what it goes round: just above
+/// the ground for a structure.
+pub fn lowest_km(parent: &Body, kind: &Kind) -> f64 {
+    let radius = parent.radius_km.unwrap_or(0.0);
+    if *kind == Kind::Structure {
+        (1.02 * radius).max(1.0)
+    } else {
+        (1.5 * radius).max(100.0)
+    }
+}
+
+/// Where a structure from a preset starts, from the middle of `parent`.
+pub fn start_km(parent: &Body, preset: &Body) -> f64 {
+    let structure = preset.structure.as_ref();
+    let height = structure.and_then(|structure| structure.height_radii);
+    let radii = 1.0 + height.unwrap_or(Structure::HEIGHT_RADII);
+    let km = radii * parent.radius_km.unwrap_or(0.0);
+    round_to(km, 5).max(lowest_km(parent, &preset.kind))
 }
 
 /// Moves a body in or out and keeps its shape.
@@ -60,7 +81,7 @@ pub fn set_average_km(body: &mut Body, km: f64) {
 /// belt leaves room for planets.
 fn taken_km(system: &System, parent: &BodyId) -> Vec<f64> {
     let children = system.children(Some(parent));
-    let solid = children.iter().filter(|child| child.kind != Kind::Field);
+    let solid = children.iter().filter(|child| child.kind.takes_up_room());
     let mut taken: Vec<f64> = solid.map(|child| Reach::of(child).average_km).collect();
     taken.sort_by(f64::total_cmp);
     taken

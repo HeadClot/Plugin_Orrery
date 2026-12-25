@@ -30,6 +30,7 @@ Orrery.Panel.IsOpen: "%{panel} is open already"
 
 Orrery.Level.NewName: "Solar System %{number}"
 Orrery.Level.Open: Open in Orrery
+Orrery.Level.GroundSpeed: "The planets turn: the ground of %{name} moves at %{speed}."
 Orrery.Level.OpenTip: "Change this solar system on the map"
 Orrery.Level.SelectFirst: "Select a solar system or one of its planets first."
 Orrery.Level.CannotCreate: "The solar system could not be made: %{why}"
@@ -96,8 +97,24 @@ Orrery.Simple.TwoSuns: Two suns
 Orrery.SimpleTip.TwoSuns: "Gives the sun a smaller companion. The planets go round both"
 Orrery.Simple.Travel: Trips
 Orrery.SimpleTip.Travel: "How fast ships cruise in this system, and so how long every trip takes"
+Orrery.SimpleTip.Shape: What it looks like. You can also use your own model or object, below
+Orrery.SimpleTip.Facing: Where its front points. The map shows it with a small arrow
+Orrery.SimpleTip.GoesRound: Whether it keeps its place beside its planet, or circles it as time passes
 Orrery.Simple.Misplaced: "%{name} has the look \"%{look}\", but it is %{now} out here."
 Orrery.Simple.MoveTo: "Move to a %{climate} orbit"
+Orrery.Simple.Shape: Shape
+Orrery.Simple.Facing: Facing
+Orrery.Simple.GoesRound: Along its orbit
+Orrery.Simple.Held: Stays put
+Orrery.Simple.Moving: Goes round
+Orrery.Simple.HeldNote: "It keeps its place beside %{parent} and travels with it, so players can reach it."
+Orrery.Simple.FixedNote: "It has a fixed place beside %{parent}."
+Orrery.Simple.RoundTakes: "Once round takes %{time} in a new level, where a day (%{day}) lasts one second."
+Orrery.Simple.TooFast: "That is too fast to reach or dock with. Choose Stays put for a place players visit."
+Orrery.Simple.GroundNote: "It stands upright on the ground and turns with its planet, when the level lets planets turn."
+Orrery.Simple.OwnShape: "It shows what you chose under My own look."
+Orrery.Simple.MarkerNote: "A place without a shape. Nothing is seen here in the level."
+Orrery.Simple.BuildTip: "Puts something real here. Its name, place, colour and notes stay."
 Orrery.Size.Small: Small
 Orrery.Size.Medium: Medium
 Orrery.Size.Large: Large
@@ -121,6 +138,7 @@ Orrery.Map.Empty: "This system has no bodies yet. Drag a star from Presets onto 
 Orrery.Map.Hint: "Drag a body, its orbit or a handle to change it.  Drag empty space: pan.  Wheel: zoom.  Right-drag: tilt.  Right-click: more."
 Orrery.Map.Reach: "%{from} to %{to}"
 Orrery.Map.FirstHint: "Drag a planet from Presets and drop it anywhere around the star."
+Orrery.Map.High: "%{km} above the ground"
 Orrery.Map.Locked: Locked
 
 
@@ -194,10 +212,10 @@ Orrery.Preset.Around: "%{name}, round %{parent}"
 Orrery.Preset.Middle: "%{name}, in the middle of the system"
 Orrery.Preset.Planets: Planets
 Orrery.Preset.Moons: Moons
+Orrery.Preset.ManMade: Man-made
 Orrery.Preset.Fields: Belts and rings
 Orrery.Preset.Small: Small bodies and markers
 Orrery.Preset.Stars: Stars
-Orrery.Preset.Project: This project
 Orrery.Preset.Search: Search presets
 Orrery.Preset.NothingFound: No preset has these words.
 Orrery.Preset.Broken: "%{file} could not be read: %{why}"
@@ -219,6 +237,7 @@ Orrery.Kind.Field: Belt or ring
 Orrery.Kind.Marker: Marker
 Orrery.Kind.Cloud: Gas cloud
 Orrery.Kind.Barycentre: Balance point
+Orrery.Kind.Structure: Structure
 
 Orrery.Handle.Closest: Closest point
 Orrery.Handle.Farthest: Farthest point
@@ -271,6 +290,7 @@ Orrery.Menu.Paste: "Paste"
 Orrery.Menu.Fill: Fill around it...
 Orrery.Menu.Generate: Generate...
 Orrery.Menu.GenerateAround: Generate around it...
+Orrery.Menu.Spread: Fill its orbit...
 Orrery.Menu.FillMiddle: Fill around the middle...
 Orrery.Menu.Pair: Make pair...
 Orrery.Menu.Parent: Give it a new parent...
@@ -288,6 +308,7 @@ Orrery.Menu.Cut: Cut
 Orrery.Menu.Find: Find a body
 Orrery.Menu.FillAround: Fill...
 Orrery.Menu.LockOrUnlock: Lock or unlock
+Orrery.Menu.Build: Turn into a structure
 Orrery.Menu.SaveAsPreset: Save as preset...
 Orrery.Menu.Snap: Snap on or off
 Orrery.Menu.Tilt: Tilted or from above
@@ -304,6 +325,10 @@ Orrery.Menu.ResetLayout: Reset layout
 Orrery.Card.Cancel: Cancel
 Orrery.Card.NotPositive: This must be more than 0.
 
+Orrery.Spread.Heading: "Fill with %{name}"
+Orrery.Spread.Orbits: "Orbits: %{count}"
+Orrery.Spread.Note: "Copies of it are spread evenly. Several orbits lean, and cross each other."
+Orrery.Spread.Many: "%{count} are %{count} more objects in every level with this system, and as many to draw. Numbers this large were not tried."
 Orrery.Fill.Heading: "Fill around %{name}"
 Orrery.Fill.Count: "How many: %{count}"
 Orrery.Fill.What: What
@@ -336,6 +361,9 @@ Orrery.Generate.Seed: Seed
 Orrery.Generate.NoSeed: The seed is a whole number, such as 42.
 Orrery.Generate.Replaces: "Bodies this replaces: %{gone}."
 Orrery.Generate.Stay: "Bodies that stay, because something is locked: %{stay}."
+Orrery.Generate.Built: "Structures among them: %{count}."
+Orrery.Generate.LockBuilt: Keep the structures
+Orrery.Generate.LockBuiltTip: Locks them. What they go round stays with them
 Orrery.Generate.Close: Close
 Orrery.Generate.CloseTip: Keep what is there
 Orrery.Generate.Reroll: Reroll
@@ -385,6 +413,10 @@ Orrery.Problem.crowded: "%{name} and %{other} are so close that they pull each o
 Orrery.Problem.heavy: "%{name} is heavier than %{other}, so neither would stay in the middle. Make them a pair, or make %{name} lighter than %{mass} kg."
 Orrery.Problem.close: "%{name} and %{other} are fairly close, as Jupiter and Saturn are. They pull at each other a little, and that is fine."
 Orrery.Problem.name: "%{name} has the same name as another body with the same parent. A game that looks for it by name may find the wrong one."
+Orrery.Problem.inside: "%{name} is inside %{other}, so nobody can see it. It stays clear from %{km} from the middle."
+Orrery.Problem.same_place: "%{name} and %{other} are in the same place, so they would be in each other."
+Orrery.Problem.shared_level: "%{name} and %{other} both show %{what}. The engine shows a level only once, so one of them stays empty. Make it a class instead: a class can be shown many times."
+Orrery.Problem.loose: "%{name} is so far out that %{other} could not hold it. The game shows it all the same. It would hold up to %{km}."
 
 # The errors as one line, for the editor's own list of problems.
 Orrery.Short.value: "%{name}: a value makes no sense"
@@ -395,6 +427,7 @@ Orrery.Short.content: "%{name}: its level or object is missing"
 Orrery.Short.look: "%{name}: its model or material is missing"
 Orrery.Short.hit: "%{name} passes through %{other}"
 Orrery.Short.touch: "%{name} touches %{other}"
+Orrery.Short.inside: "%{name} is inside %{other}"
 
 Orrery.Fix.Value: Correct it
 Orrery.Fix.Parent: Give it a parent
@@ -406,6 +439,8 @@ Orrery.Fix.Out: Move it out
 Orrery.Fix.Apart: Separate them
 Orrery.Fix.Pair: Make pair
 Orrery.Fix.Rename: Rename it
+Orrery.Fix.Up: Move it up
+Orrery.Fix.Aside: Move it aside
 Orrery.FixTip.Value: Replace it with a usual value
 Orrery.FixTip.Parent: Let it go round the middle of the system
 Orrery.FixTip.EndPair: "It takes the place of the pair"
@@ -416,6 +451,8 @@ Orrery.FixTip.Out: Move it to a good place farther out
 Orrery.FixTip.Apart: Move one of them to a good place
 Orrery.FixTip.Pair: Let both go round their shared balance point
 Orrery.FixTip.Rename: Give it a name that nothing else has
+Orrery.FixTip.Up: Put it just above the ground
+Orrery.FixTip.Aside: Move it a little further along, to where nothing else is
 
 Orrery.Pair.Heading: "Make %{name} part of a pair"
 Orrery.Pair.About: "Both go round a shared balance point. Whatever is far enough out goes round both."
@@ -444,6 +481,7 @@ Orrery.Undo.Reparent: "New parent for %{name}"
 Orrery.Undo.Fill: "Fill around %{name}"
 Orrery.Undo.Pair: "Make pair with %{name}"
 Orrery.Undo.Lock: "Lock or unlock %{name}"
+Orrery.Undo.Build: "Turn %{name} into a structure"
 Orrery.Undo.Hide: "Hide or show %{name}"
 Orrery.Undo.Repair: "Fix %{name}"
 Orrery.Undo.Intend: "Mark problem of %{name}"
@@ -451,6 +489,29 @@ Orrery.Undo.Generate: "Generate %{name}"
 Orrery.Undo.Assist: "Assistant: change %{name}"
 Orrery.Undo.LockValue: "Lock or unlock a value of %{name}"
 Orrery.Undo.Centre: "Centre the model of %{name}"
+Orrery.Undo.OwnValue: "Change own values of %{name}"
+
+Orrery.Simple.OwnValues: Own values
+Orrery.OwnValue.None: "Numbers, texts or yes/no that your game can ask for."
+Orrery.OwnValue.Add: Add a value
+Orrery.OwnValue.AddHeading: New value
+Orrery.OwnValue.ChangeHeading: Change the value
+Orrery.OwnValue.ChangeTip: Change this value
+Orrery.OwnValue.RemoveTip: Take this value away
+Orrery.OwnValue.Name: Name
+Orrery.OwnValue.NameHint: such as faction
+Orrery.OwnValue.Sort: Sort
+Orrery.OwnValue.Value: Value
+Orrery.OwnValue.Text: Text
+Orrery.OwnValue.Number: Number
+Orrery.OwnValue.Flag: Yes or no
+Orrery.OwnValue.Yes: "yes"
+Orrery.OwnValue.No: "no"
+Orrery.OwnValue.Save: Save value
+Orrery.OwnValue.NotNumber: That is not a number.
+Orrery.OwnValue.Letters: "Use up to 32 lower case letters, digits and underscores."
+Orrery.OwnValue.Taken: "Orrery uses that name itself. Pick another."
+Orrery.OwnValue.TooMany: A body can have 32 values.
 Orrery.Undo.Value: "Change %{value} of %{name}"
 Orrery.Undo.Start: "Start from %{name}"
 Orrery.Undo.Load: "Load %{name} again"
@@ -468,6 +529,40 @@ Orrery.SavePreset.Problem: "This could not be saved: %{why}"
 Orrery.SavePreset.NoName: A name is needed.
 Orrery.SavePreset.NoProject: Presets belong to a project. Open one first.
 Orrery.SavePreset.SelectOne: Select one body to save as a preset.
+Orrery.SavePreset.Group: Group
+Orrery.SavePreset.GroupHint: Or a group of your own
+Orrery.SavePreset.Family: "With everything round it (%{count})"
+
+Orrery.ChangePreset.Heading: Change the preset
+Orrery.ChangePreset.Save: Save changes
+
+Orrery.DeletePreset.Heading: "Delete %{name}?"
+Orrery.DeletePreset.Explained: "Bodies you placed with it stay. Its file moves to %{folder} in the project."
+Orrery.DeletePreset.Delete: Delete preset
+Orrery.DeletePreset.Done: "%{name} is gone. Its file is in %{folder}."
+
+Orrery.Preset.With: "With %{count} more round it"
+Orrery.Preset.Missing: "Missing: %{files}"
+Orrery.Preset.Menu: "Right-click for more"
+Orrery.Preset.Change: Rename and describe
+Orrery.Preset.Replace: "Replace with %{name}"
+Orrery.Preset.Duplicate: Duplicate
+Orrery.Preset.Delete: "Delete..."
+Orrery.Preset.Replaced: "%{name} is now like the selected body."
+Orrery.Preset.New: New custom body
+Orrery.Preset.MakeOwn: Make my own from this
+
+Orrery.NewBody.Heading: New custom body
+Orrery.NewBody.ManMade: Man-made
+Orrery.NewBody.Natural: Natural
+Orrery.NewBody.Look: Look
+Orrery.NewBody.BuiltIn: Built-in look
+Orrery.NewBody.Clear: Built-in
+Orrery.NewBody.StartsAs: Starts as
+Orrery.NewBody.Later: Everything else is changed in the inspector later.
+Orrery.NewBody.Create: Create
+Orrery.NewBody.CreatePlace: Create and place
+Orrery.NewBody.From: "Your own, from %{name}"
 
 Orrery.Group.Identity: Name
 Orrery.Group.Orbit: Orbit
@@ -478,6 +573,7 @@ Orrery.Group.Own: My own look
 
 # A model, material or object of the project instead of the look above.
 Orrery.Own.Size: "The model is made as large as the body."
+Orrery.Own.SizeBuilt: "A model keeps its own size, unless you type how long its longest side is."
 Orrery.Own.Clear: Take it away
 Orrery.Own.Centre: Centre
 Orrery.Own.CentreTip: "Put the middle of the model in the middle of the body"
@@ -543,6 +639,18 @@ Orrery.Field.gaps: "Gaps"
 Orrery.Field.materials: "Materials"
 Orrery.Field.seed: "Seed"
 Orrery.Field.icon: "Icon"
+Orrery.Field.type_name: "What it is"
+Orrery.Field.shape: "Shape"
+Orrery.Field.longest_side: "Longest side"
+Orrery.Field.height: "Height"
+Orrery.Field.where: "Where"
+Orrery.Field.latitude: "Latitude"
+Orrery.Field.longitude: "Longitude"
+Orrery.Field.ground_height: "Height above ground"
+Orrery.Field.heading: "Heading"
+Orrery.Field.seen_within: "Only shown within"
+Orrery.Field.facing: "Facing"
+Orrery.Field.turn_seconds: "One turn takes"
 Orrery.Field.capture_radius: "Arrival distance"
 Orrery.Field.cloud_size: "Size"
 Orrery.Field.cloud_density: "Thickness of gas"
@@ -613,6 +721,18 @@ Orrery.About.gaps: "Bands without rocks, such as 2.4 AU to 2.5 AU. Put ; between
 Orrery.About.materials: "What the rocks are made of and how much of each, such as rock 80%, ice 20%."
 Orrery.About.seed: "A number that decides where each rock is. The same one always gives the same rocks."
 Orrery.About.icon: "How it is shown on the map."
+Orrery.About.type_name: "Your own word for it, such as Fuel depot. Lists and the game show it."
+Orrery.About.shape: "Which of the shapes that come with this tool it has. Your own model or object takes its place."
+Orrery.About.longest_side: "How long its longest side is in the game, in metres. The size scale of the system does not change it."
+Orrery.About.height: "How far above the ground of its parent it is."
+Orrery.About.where: "In orbit, or standing on the ground of what it goes round. The ground has no collision: a class on it can bring its own floor."
+Orrery.About.latitude: "How far north of the equator it stands, in degrees. -90 is the south pole."
+Orrery.About.longitude: "How far east it stands, in degrees from where the map of the planet has its middle."
+Orrery.About.ground_height: "From the ground to the middle of the model, in metres of the game. On a planet with its own model or object it counts from the exact ball, so it is typed by hand."
+Orrery.About.heading: "Where its front points: 0 is north and 90 is east."
+Orrery.About.seen_within: "In a running game its model or object is left out until the camera is this near. An object starts anew each time. 0 shows it always."
+Orrery.About.facing: "Where its front points."
+Orrery.About.turn_seconds: "How many seconds of play one turn takes. Below zero it turns the other way."
 Orrery.About.capture_radius: "How near a ship must come to arrive here, in km."
 Orrery.About.cloud_size: "How far the gas reaches from its middle, in km or AU."
 Orrery.About.cloud_density: "How hard it is to see through: 0 is clear and 1 is solid."
@@ -661,9 +781,24 @@ Orrery.Choice.dwarf: "Dwarf"
 Orrery.Choice.belt: "Belt"
 Orrery.Choice.ring: "Ring"
 Orrery.Choice.station: "Station"
+Orrery.Choice.satellite: "Satellite"
+Orrery.Choice.relay: "Relay"
+Orrery.Choice.telescope: "Telescope"
+Orrery.Choice.shipyard: "Shipyard"
+Orrery.Choice.gate: "Jump gate"
+Orrery.Choice.platform: "Platform"
+Orrery.Choice.derelict: "Wreck"
+Orrery.Choice.box: "Box"
+Orrery.Choice.base: "Base"
+Orrery.Choice.parent: "To its planet"
+Orrery.Choice.star: "To the star"
+Orrery.Choice.forward: "Forward"
+Orrery.Choice.itself: "Turns by itself"
 Orrery.Choice.beacon: "Beacon"
 Orrery.Choice.jump_point: "Jump point"
 Orrery.Choice.custom: "Custom"
 Orrery.Choice.moving: "Goes round"
+Orrery.Choice.in_orbit: "In orbit"
+Orrery.Choice.on_ground: "On the ground"
 Orrery.Choice.held: "Stays on its orbit"
 Orrery.Choice.fixed: "Fixed place"

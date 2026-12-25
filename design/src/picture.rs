@@ -1,18 +1,19 @@
 //! Everything the map shows, as plain shapes and names in pixels. The editor
 //! turns them into one draw on the graphics card.
 
-use crate::chart::{field_directions, orbit_directions, Reach};
+use crate::chart::{field_directions, map_axes, orbit_directions, Reach};
 use crate::cut::cut;
 use crate::grab::{Handle, HandleSpot};
 pub use crate::shape::{Color, Name, Shape, Spot};
 use crate::shape::{Dashes, Stroke};
+use crate::sign::{sign, Mark};
 use crate::zones::Overlays;
 use crate::{words, View};
 use glam::{DVec2, DVec3};
 pub use orrery_core::color::body_color;
 use orrery_core::constants::AU_KM;
-use orrery_core::{Body, BodyId, Kind, Orbit, OrbitMode};
-use std::collections::BTreeSet;
+use orrery_core::{Body, BodyId, Facing, Kind, Orbit, OrbitMode};
+use std::collections::{BTreeMap, BTreeSet};
 use std::f64::consts::TAU;
 
 pub(crate) const SELECTED: Color = [0.376, 0.647, 0.98, 1.0];
@@ -21,6 +22,10 @@ const RING: Color = [1.0, 1.0, 1.0, 0.06];
 const RING_NAME: Color = [0.486, 0.522, 0.58, 1.0];
 const NAME: Color = [0.788, 0.808, 0.847, 1.0];
 const SELECTED_NAME: Color = [1.0, 1.0, 1.0, 1.0];
+/// Where the front of a structure points.
+const FRONT: Color = [0.98, 0.75, 0.14, 1.0];
+/// The number of structures round a body.
+const COUNT: Color = [0.78, 0.81, 0.86, 1.0];
 
 /// An orbit smaller than this is not drawn: it would be a blot.
 pub(crate) const SMALLEST_ORBIT_PX: f64 = 7.0;
@@ -28,6 +33,8 @@ pub(crate) const SMALLEST_ORBIT_PX: f64 = 7.0;
 const SMALLEST_SHOWN_PX: f64 = 9.0;
 /// The nearest two distance rings may be.
 const RING_GAP_PX: f64 = 70.0;
+/// A structure nearer to its parent than this is counted in one mark beside it.
+pub(crate) const GATHERED_PX: f64 = 22.0;
 /// The least a body can be clicked at, from its middle.
 const CLICK_PX: f64 = 12.0;
 /// A disc bigger than this has the camera inside the body, or far too near it.
@@ -97,12 +104,25 @@ pub fn picture(
         picture.add_ghost(view, ghost);
     }
     // Big ones first, so that small ones stay visible.
-    let mut bodies: Vec<&Body> = shown().filter(|body| body.field.is_none()).collect();
+    let mut gathered: BTreeMap<&BodyId, usize> = BTreeMap::new();
+    let mut bodies: Vec<&Body> = Vec::new();
+    for body in shown().filter(|body| body.field.is_none()) {
+        match body.parent.as_ref().filter(|_| is_gathered(view, body)) {
+            Some(parent) if !highlight.is_selected(body) => {
+                *gathered.entry(parent).or_default() += 1;
+            }
+            _ => bodies.push(body),
+        }
+    }
     bodies.sort_by_key(|body| rank(&body.kind));
     let mut named = Vec::new();
+    let mut counts = Vec::new();
     for body in bodies {
         let selected = highlight.is_selected(body);
         if let Some((at, radius)) = picture.add_body(view, body, selected) {
+            if let Some(count) = gathered.get(&body.id) {
+                counts.push((body, at, radius, *count));
+            }
             let rank = if selected { 0 } else { 1 + rank(&body.kind) };
             named.push((rank, body, at, radius));
         }
@@ -113,6 +133,9 @@ pub fn picture(
     picture.add_handles(view, highlight);
     named.sort_by_key(|(rank, ..)| *rank);
     let mut taken = Vec::new();
+    for (body, at, radius, count) in counts {
+        taken.push(picture.add_count(body, at, radius, count, text_width));
+    }
     for (rank, body, at, radius) in named {
         // What is selected or pointed at always says what it is.
         if !highlight.overlays.names && rank > 0 && !highlight.is_hovered(body) {
@@ -147,8 +170,25 @@ fn rank(kind: &Kind) -> u8 {
         Kind::Barycentre => 2,
         Kind::Planet => 3,
         Kind::Moon => 5,
+        Kind::Structure => 6,
         _ => 4,
     }
+}
+
+/// Whether a structure is so near its parent on the map that a number stands for it.
+/// Thirty satellites would cover a planet seen from far away.
+pub(crate) fn is_gathered(view: &View, body: &Body) -> bool {
+    if body.kind != Kind::Structure {
+        return false;
+    }
+    let Some(parent) = &body.parent else {
+        return false;
+    };
+    let away = view.pixels(Some(parent), Reach::of(body).average_km);
+    // Something built round its parent is as large as that.
+    let radius = view.system.body(parent).and_then(|parent| parent.radius_km);
+    let radius = radius.unwrap_or(0.0) * view.camera.scale;
+    away.max(radius) < GATHERED_PX
 }
 
 /// How big a body is drawn when its true size would be smaller.
@@ -161,6 +201,7 @@ pub(crate) fn marker_px(body: &Body) -> f64 {
             5.0 + ((radius / 3000.0).log10() * 2.4).clamp(-1.0, 4.0)
         }
         Kind::Marker => 6.0,
+        Kind::Structure => 9.0,
         _ => 3.0,
     }
 }
@@ -269,12 +310,17 @@ impl Picture {
     }
 
     fn add_orbit(&mut self, view: &View, body: &Body, highlight: Highlight) {
+        if body.ground().is_some() {
+            return;
+        }
         let (Some(orbit), Some(parent)) = (&body.orbit, body.parent.as_ref()) else {
             return;
         };
         let pixels = view.pixels(Some(parent), orbit.average_distance_km);
         let fixed = orbit.mode == OrbitMode::Fixed;
-        if fixed || pixels < SMALLEST_ORBIT_PX || !(0.0..1.0).contains(&orbit.roundness) {
+        let gathered = is_gathered(view, body) && !highlight.is_selected(body);
+        if gathered || fixed || pixels < SMALLEST_ORBIT_PX || !(0.0..1.0).contains(&orbit.roundness)
+        {
             return;
         }
         let selected = highlight.is_selected(body);
@@ -283,7 +329,9 @@ impl Picture {
         } else if highlight.is_hovered(body) {
             HOVERED
         } else {
-            solid(body_color(body), 0.44)
+            // Many of them can share one low orbit.
+            let faint = body.kind == Kind::Structure;
+            solid(body_color(body), if faint { 0.22 } else { 0.44 })
         };
         let thick = if selected { 2.0 } else { 1.1 };
         self.add_orbit_line(view, parent, orbit, Stroke::solid(thick, color));
@@ -375,6 +423,10 @@ impl Picture {
             }),
             Kind::Marker => self.shapes.push(Shape::Diamond { at, radius, color }),
             Kind::Barycentre => self.add_balance_point(at, radius, color),
+            Kind::Structure => {
+                self.add_sign(body, at, radius);
+                self.add_facing(view, body, at, radius);
+            }
             _ => {
                 let sun = view.screen(view.place(view.chart.root()));
                 self.shapes.push(Shape::Ball {
@@ -399,6 +451,112 @@ impl Picture {
             radius: radius.max(CLICK_PX),
         });
         Some((at, radius))
+    }
+
+    /// Something man-made, drawn from its own parts.
+    pub(crate) fn add_sign(&mut self, body: &Body, at: DVec2, radius: f64) {
+        for (mark, color) in sign(body) {
+            let color = solid(color, 1.0);
+            self.shapes.push(match mark {
+                Mark::Bar { from, to, width } => Shape::Line {
+                    from: at + from * radius,
+                    to: at + to * radius,
+                    width: (width * radius).max(1.0),
+                    color,
+                },
+                Mark::Disc { at: off, radius: r } => Shape::Ball {
+                    at: at + off * radius,
+                    radius: (r * radius).max(0.8),
+                    color,
+                    light: DVec2::ZERO,
+                },
+                Mark::Hoop {
+                    at: off,
+                    radius: r,
+                    width,
+                } => Shape::Ring {
+                    at: at + off * radius,
+                    radius: r * radius,
+                    width: (width * radius).max(1.0),
+                    color,
+                },
+            });
+        }
+    }
+
+    /// A tick towards where its front points. One that turns by itself gets a curved
+    /// arrow: the time of the map counts days, and it turns by seconds.
+    fn add_facing(&mut self, view: &View, body: &Body, at: DVec2, radius: f64) {
+        if body.facing() == Facing::Itself {
+            self.add_turning(at, radius + 5.0);
+            return;
+        }
+        let turn = view.system.facing(body, view.chart.days(), 0.0);
+        let front = view.direction(map_axes(turn * DVec3::NEG_Z));
+        // Seen from its front or back there is no way to point.
+        if front.length() < 0.15 {
+            return;
+        }
+        let front = front.normalize();
+        let tip = at + front * (radius + 8.0);
+        self.add_piece(at + front * (radius + 2.0), tip, 1.4, FRONT);
+        for side in [front.perp(), -front.perp()] {
+            self.add_piece(tip, tip - front * 2.6 + side * 2.2, 1.2, FRONT);
+        }
+    }
+
+    /// A curved arrow round the lower right.
+    fn add_turning(&mut self, at: DVec2, radius: f64) {
+        const STEPS: i32 = 9;
+        let place = |k: i32| {
+            let angle = -0.35 + f64::from(k) / f64::from(STEPS) * 1.9;
+            at + DVec2::from_angle(angle) * radius
+        };
+        for k in 0..STEPS {
+            self.add_piece(place(k), place(k + 1), 1.3, FRONT);
+        }
+        let tip = place(STEPS);
+        let back = (place(STEPS - 2) - tip).normalize_or_zero();
+        for side in [back.perp(), -back.perp()] {
+            self.add_piece(tip, tip + back * 3.4 + side * 2.6, 1.3, FRONT);
+        }
+    }
+
+    /// How many structures are round a body that is seen from too far away to show
+    /// them. Returns the room it takes.
+    fn add_count(
+        &mut self,
+        body: &Body,
+        at: DVec2,
+        radius: f64,
+        count: usize,
+        text_width: &mut dyn FnMut(&str) -> f64,
+    ) -> (DVec2, DVec2) {
+        let mark = at + DVec2::new(0.0, -radius - 12.0);
+        self.shapes.push(Shape::Square {
+            at: mark,
+            radius: 4.0,
+            color: COUNT,
+        });
+        self.shapes.push(Shape::Square {
+            at: mark,
+            radius: 2.0,
+            color: [0.043, 0.071, 0.125, 1.0],
+        });
+        let text = count.to_string();
+        let start = mark + DVec2::new(8.0, 0.0);
+        let end = start + DVec2::new(text_width(&text), 0.5 * NAME_HEIGHT);
+        self.names.push(Name {
+            at: start,
+            text,
+            color: COUNT,
+        });
+        self.spots.push(Spot {
+            id: body.id.clone(),
+            at: mark,
+            radius: 7.0,
+        });
+        (mark - DVec2::new(4.0, 0.5 * NAME_HEIGHT), end)
     }
 
     /// A small circle with a cross through it.
@@ -482,6 +640,37 @@ mod tests {
                 body.name
             );
         }
+    }
+
+    #[test]
+    fn many_satellites_are_one_mark_from_far_and_all_there_from_near() {
+        let (mut system, _) = open(include_str!("../../samples/halcyon.starsystem"));
+        let planet = system.bodies.values().find(|b| b.name == "Veyra").unwrap();
+        let (planet, radius) = (planet.id.clone(), planet.radius_km.unwrap());
+        for k in 0..12 {
+            let id = BodyId::new(format!("sat{k:05}"));
+            let mut body = Body::new(id, format!("Sat {k}"), Kind::Structure);
+            body.parent = Some(planet.clone());
+            body.orbit = Some(Orbit::circle(1.1 * radius, 30.0 * f64::from(k)));
+            system.insert(body);
+        }
+        let chart = Chart::new(&system, 0.0);
+        let mut motion = Motion::new(&system, &chart, SIZE).unwrap();
+        motion.smooth = false;
+        let count = |motion: &Motion| {
+            let picture = draw(&system, &chart, motion);
+            let is_sat = |spot: &&Spot| spot.id.as_str().starts_with("sat");
+            let mark = picture.names.iter().any(|name| name.text == "12");
+            (picture.spots.iter().filter(is_sat).count(), mark)
+        };
+        assert_eq!(count(&motion), (0, true));
+        // The first flight shows the moons too, the second one goes near.
+        motion.fly_to(&system, &chart, &planet, SIZE);
+        motion.fly_to(&system, &chart, &planet, SIZE);
+        assert_eq!(count(&motion), (12, false));
+        motion.fly_to(&system, &chart, &BodyId::new("sat00003"), SIZE);
+        let picture = draw(&system, &chart, &motion);
+        assert!(picture.spots.iter().any(|spot| spot.id == planet));
     }
 
     #[test]

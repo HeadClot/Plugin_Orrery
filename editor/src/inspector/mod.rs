@@ -3,6 +3,7 @@
 //! `orrery_design::fields`.
 //!
 //! - `simple`: the page of choices with a name, shown first.
+//! - `structure`: the same for something man-made.
 //! - `rows`: the exact numbers below it, under "Advanced".
 //! - `own`: the body's own model, material or object, picked from lists.
 //! - `drag`: changing a number by its label.
@@ -12,9 +13,11 @@
 //! bodies that were selected when the typing began.
 
 pub(crate) mod drag;
-mod own;
+pub(crate) mod own;
 mod rows;
 mod simple;
+mod structure;
+pub(crate) mod values;
 
 use crate::{speak, StarSystemEditor};
 use gpui::*;

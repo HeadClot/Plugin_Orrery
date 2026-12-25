@@ -14,6 +14,8 @@ fn write(folder: &Path, name: &str, tile: &Tile) -> std::io::Result<()> {
         let solid = f32::from(pixel[3]) / 255.0;
         bytes.extend((0..3).map(|k| (f32::from(pixel[k]) * solid + 30.0 * (1.0 - solid)) as u8));
     }
+    // A developer's tool: the folder is not part of a project.
+    #[allow(clippy::disallowed_methods)]
     std::fs::write(folder.join(format!("{name}.ppm")), bytes)
 }
 

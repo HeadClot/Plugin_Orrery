@@ -61,7 +61,7 @@ pub fn lines(system: &System, folded: &BTreeSet<BodyId>, search: &str) -> Vec<Li
 
 fn matches(body: &Body, search: &str) -> bool {
     let has = |text: &String| text.to_lowercase().contains(search);
-    has(&body.name) || body.tags.iter().any(has)
+    has(&body.name) || body.type_name.as_ref().is_some_and(has) || body.tags.iter().any(has)
 }
 
 /// The children of a body, farthest first: the last one is taken first.

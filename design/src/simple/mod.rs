@@ -151,7 +151,7 @@ impl Size {
 
 /// Whether the simple choices are about this kind of body.
 pub fn has_look(body: &Body) -> bool {
-    matches!(body.kind, Kind::Planet | Kind::Moon)
+    body.kind.has_ground()
 }
 
 /// Gives a body another look. A small body stays a small one.

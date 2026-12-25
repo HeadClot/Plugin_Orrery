@@ -4,17 +4,18 @@
 //! What they read and change is in `orrery_design::assist`. A call comes in on a
 //! thread of its own and waits for the thread that draws, where the tab lives.
 
-use crate::StarSystemEditor;
+use crate::{library, StarSystemEditor};
 use gpui::*;
 use orrery_core::{BodyId, Random, System, EXTENSION};
 use orrery_design::assist::{self, Wanted};
 use orrery_design::checks::Level;
 use orrery_design::edits::What;
-use orrery_design::presets;
+use orrery_design::presets::{self, Preset};
 use plugin_editor_api::AiToolDefinition;
 use rust_i18n::t;
 use serde_json::{json, Map, Value};
 use std::path::{Path, PathBuf};
+use std::sync::Arc;
 use std::time::{Duration, Instant};
 use ui_common::ui_call;
 
@@ -30,6 +31,8 @@ const EDIT: &str = "orrery_edit_body";
 const DELETE: &str = "orrery_delete_body";
 const CHECK: &str = "orrery_check";
 const SAVE: &str = "orrery_save";
+const PRESETS: &str = "orrery_list_presets";
+const KEEP: &str = "orrery_save_preset";
 
 /// The tabs that were opened. Closed ones are let go of when the next one opens.
 #[derive(Default)]
@@ -60,6 +63,10 @@ pub(crate) fn tools() -> Vec<AiToolDefinition> {
         .iter()
         .map(|p| p.name.as_str())
         .collect();
+    let presets = format!(
+        "Name of a preset: one of the project's own (see orrery_list_presets), or of these: {}.",
+        presets.join(", ")
+    );
     let values = json!({
         "type": "object",
         "description": "New values by key, such as {\"average_distance\": \"1.2 AU\", \"roundness\": 0.05}. The keys are those that orrery_list_bodies shows for one body. Text may have a unit (km, AU, earth, jupiter, sun, h, days, years) or change the old value (*1.2). A plain JSON number is in km, kg, days or degrees. null goes back to the worked-out value. All values are taken, or none."
@@ -73,9 +80,9 @@ pub(crate) fn tools() -> Vec<AiToolDefinition> {
         ),
         tool(
             ADD,
-            "Adds a body to the open solar system from a preset, on the next free orbit unless `values` say otherwise. One step to undo. Answers with the new body and what is wrong with it.",
+            "Adds a body to the open solar system from a preset, with everything the preset keeps round it, on the next free orbit unless `values` say otherwise. Stations, satellites and bases are presets too. One step to undo. Answers with the new body and what is wrong with it.",
             json!({
-                "preset": { "type": "string", "enum": presets },
+                "preset": { "type": "string", "description": presets },
                 "around": { "type": "string", "description": "Id or name of the body it goes round. Leave it out for the middle of the system." },
                 "values": values
             }),
@@ -107,6 +114,25 @@ pub(crate) fn tools() -> Vec<AiToolDefinition> {
             json!([]),
         ),
         tool(
+            PRESETS,
+            "Lists the presets: those that come with Orrery and the project's own, with their kind, group, how many bodies they bring along and which of their files are missing.",
+            json!({}),
+            json!([]),
+        ),
+        tool(
+            KEEP,
+            "Keeps a body of the open solar system as a preset of the project, a file in assets/body_presets.",
+            json!({
+                "body": { "type": "string", "description": "Id or name." },
+                "name": { "type": "string", "description": "Name of the preset." },
+                "about": { "type": "string", "description": "One line, shown as a tooltip." },
+                "group": { "type": "string", "description": "Heading in the palette. Leave it out to go by its kind." },
+                "with_family": { "type": "boolean", "description": "false: without what goes round it. Default: true." },
+                "replace": { "type": "boolean", "description": "true: write over the project's preset of this name. Default: false." }
+            }),
+            json!(["body", "name"]),
+        ),
+        tool(
             SAVE,
             "Saves the open solar system to its file.",
             json!({}),
@@ -129,6 +155,8 @@ pub(crate) fn run(file: &Path, tool: &str, arguments: Value) -> Result<Value, St
             Ok(json!({ "problems": tab.problems_as_json(None, cx) }))
         }),
         SAVE => save(file),
+        PRESETS => in_tab(file, |tab, _| Ok(tab.presets_as_json())),
+        KEEP => keep_preset(file, asked),
         _ => Err(format!("There is no tool \"{tool}\".")),
     }
 }
@@ -200,6 +228,49 @@ fn find_tab(file: Option<&Path>, cx: &mut App) -> Result<Entity<StarSystemEditor
     }
 }
 
+/// Keeps a body as a preset. The file is written here, on the call's own thread,
+/// so that the editor does not wait for the disk.
+fn keep_preset(file: Option<PathBuf>, asked: Asked) -> Result<Value, String> {
+    let family = !matches!(asked.0.get("with_family"), Some(Value::Bool(false)));
+    let replace = asked.flag("replace")?;
+    let body = asked
+        .text("body")
+        .ok_or("Say which body to keep.")?
+        .to_owned();
+    let name = asked
+        .text("name")
+        .ok_or("Give the preset a name.")?
+        .trim()
+        .to_owned();
+    let about = asked.text("about").unwrap_or_default().to_owned();
+    let group = asked.text("group").map(str::to_owned);
+    let (project, preset) = in_tab(file.clone(), move |tab, _| {
+        let mut preset = tab.with_system(|system| {
+            let id = assist::find(system, &body)?;
+            Preset::of(system, &id, &name, &about, family)
+                .ok_or("That body cannot be a preset.".to_owned())
+        })?;
+        preset.palette_group = group;
+        let project = tab.project.clone().ok_or("Open a project first.")?;
+        Ok((project, preset))
+    })?;
+    let written = presets::file_name(&preset.name);
+    let old = library::read(Some(&project));
+    let old = old
+        .file(&written)
+        .filter(|_| replace)
+        .map(|_| written.as_str());
+    if !library::write(&project, &preset, old)? {
+        return Err("There is a preset with this name already.".to_owned());
+    }
+    let library = library::read(Some(&project));
+    in_tab(file, move |tab, cx| {
+        tab.library = library;
+        cx.notify();
+        Ok(json!({ "saved": format!("assets/body_presets/{written}") }))
+    })
+}
+
 /// Saves, and waits until it is known how that went.
 fn save(file: Option<PathBuf>) -> Result<Value, String> {
     in_tab(file.clone(), |tab, cx| {
@@ -238,6 +309,33 @@ impl StarSystemEditor {
         })
     }
 
+    fn presets_as_json(&self) -> Value {
+        let one = |preset: &Preset, own: bool, missing: &[String]| {
+            json!({
+                "name": preset.name,
+                "about": preset.description,
+                "kind": preset.body.kind,
+                "group": preset.palette_group,
+                "bodies_along": preset.others.len(),
+                "of_the_project": own,
+                "missing_files": missing,
+            })
+        };
+        let ours = self.library.presets.iter();
+        let ours = ours.map(|own| one(&own.preset, true, &own.missing));
+        let shipped = presets::built_in()
+            .iter()
+            .map(|preset| one(preset, false, &[]));
+        json!({ "presets": ours.chain(shipped).collect::<Vec<_>>() })
+    }
+
+    /// The preset called `name`: the project's own come first.
+    fn preset_named(&self, name: &str) -> Option<Arc<Preset>> {
+        let ours = self.library.presets.iter().map(|own| &own.preset);
+        let mut all = ours.chain(presets::built_in());
+        all.find(|preset| preset.name == name).cloned()
+    }
+
     fn with_system<R>(&self, does: impl FnOnce(&System) -> Result<R, String>) -> Result<R, String> {
         let map = self.map().ok_or("No solar system is open.")?;
         let map = map.borrow();
@@ -251,11 +349,13 @@ impl StarSystemEditor {
     ) -> Result<Value, String> {
         self.finish_typing(cx);
         let name = asked.text("preset").unwrap_or_default();
-        let preset = presets::named(name).ok_or(format!("There is no preset \"{name}\"."))?;
+        let preset = self
+            .preset_named(name)
+            .ok_or(format!("There is no preset \"{name}\"."))?;
         let values = asked.values()?;
         let days = self.map().map_or(0.0, |map| map.borrow().days());
         let wanted = Wanted {
-            preset,
+            preset: &preset,
             around: asked.text("around"),
             values: &values,
         };

@@ -31,14 +31,11 @@ const CLASSES: &[&str] = &[
 
 /// Has a size and a mass of its own.
 pub(super) fn has_substance(body: &Body) -> bool {
-    matches!(
-        body.kind,
-        Kind::Star | Kind::Planet | Kind::Moon | Kind::Asteroid | Kind::Comet
-    )
+    body.kind.has_substance()
 }
 
 pub(super) fn has_ground(body: &Body) -> bool {
-    matches!(body.kind, Kind::Planet | Kind::Moon)
+    body.kind.has_ground()
 }
 
 pub(super) fn surface(body: &mut Body) -> &mut Surface {

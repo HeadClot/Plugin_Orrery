@@ -33,6 +33,25 @@
       }
     },
     {
+      "id": "bosb9kq8",
+      "name": "Adrift",
+      "kind": "structure",
+      "parent": "f3dyq8q7",
+      "order": 34.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 800000000.0,
+        "roundness": 0.0,
+        "tilt_deg": 0.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 270.0
+      },
+      "look": {
+        "shape": "derelict"
+      }
+    },
+    {
       "id": "chtzqvq6",
       "name": "Widow",
       "kind": "planet",
@@ -181,6 +200,51 @@
       }
     },
     {
+      "id": "f3dyq8q7",
+      "name": "Harbour",
+      "kind": "planet",
+      "parent": "uhae9scq",
+      "order": 28.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 67319041814.99999,
+        "roundness": 0.0,
+        "tilt_deg": 0.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 0.0
+      },
+      "radius_km": 5200.0,
+      "mass_kg": 2.9e+24,
+      "color": "#b08d74",
+      "surface": {
+        "class": "rocky",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "foybgtff",
+      "name": "Original",
+      "kind": "structure",
+      "parent": "f3dyq8q7",
+      "order": 30.0,
+      "orbit": {
+        "mode": "held",
+        "average_distance_km": 5800.0,
+        "roundness": 0.0,
+        "tilt_deg": 0.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 40.0
+      },
+      "look": {
+        "shape": "station"
+      }
+    },
+    {
       "id": "gatlqvfd",
       "name": "Weft",
       "kind": "planet",
@@ -231,6 +295,26 @@
         "reflectivity": 0.3,
         "cloud_cover": 0.0,
         "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "gra1wcvs",
+      "name": "First hall",
+      "kind": "structure",
+      "parent": "f3dyq8q7",
+      "order": 32.0,
+      "orbit": {
+        "mode": "held",
+        "average_distance_km": 5900.0,
+        "roundness": 0.0,
+        "tilt_deg": 0.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 90.0
+      },
+      "content": "scene/hall.level",
+      "look": {
+        "shape": "station"
       }
     },
     {
@@ -390,6 +474,25 @@
       }
     },
     {
+      "id": "kiig5bs5",
+      "name": "Cellar",
+      "kind": "structure",
+      "parent": "f3dyq8q7",
+      "order": 29.0,
+      "orbit": {
+        "mode": "held",
+        "average_distance_km": 5100.0,
+        "roundness": 0.0,
+        "tilt_deg": 0.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 0.0
+      },
+      "look": {
+        "shape": "base"
+      }
+    },
+    {
       "id": "kry9vccu",
       "name": "Rub",
       "kind": "moon",
@@ -517,6 +620,25 @@
         "reflectivity": 0.3,
         "cloud_cover": 0.0,
         "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "qpphlt6y",
+      "name": "Double",
+      "kind": "structure",
+      "parent": "f3dyq8q7",
+      "order": 31.0,
+      "orbit": {
+        "mode": "held",
+        "average_distance_km": 5800.0,
+        "roundness": 0.0,
+        "tilt_deg": 0.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 40.0
+      },
+      "look": {
+        "shape": "station"
       }
     },
     {
@@ -691,6 +813,26 @@
       },
       "look": {
         "mesh_asset": "assets/not_there.mesh"
+      }
+    },
+    {
+      "id": "z4tr0w48",
+      "name": "Second hall",
+      "kind": "structure",
+      "parent": "f3dyq8q7",
+      "order": 33.0,
+      "orbit": {
+        "mode": "held",
+        "average_distance_km": 5900.0,
+        "roundness": 0.0,
+        "tilt_deg": 0.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 180.0
+      },
+      "content": "scene/hall.level",
+      "look": {
+        "shape": "station"
       }
     }
   ]

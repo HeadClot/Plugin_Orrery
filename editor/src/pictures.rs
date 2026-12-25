@@ -62,8 +62,10 @@ fn frame(tile: Tile) -> Option<image::Frame> {
 pub(crate) fn of_body(name: &str, body: &Body, size: u32) -> Option<Img> {
     // A project's own preset can change while the editor runs.
     let look = body.surface.as_ref().map_or("", |s| s.class.as_str());
+    let own = body.look.as_ref();
+    let shape = own.and_then(|own| own.shape.as_deref()).unwrap_or_default();
     let color = body.color.as_deref().unwrap_or_default();
-    let key = format!("{name}/{look}/{color}/{size}");
+    let key = format!("{name}/{look}/{shape}/{color}/{size}");
     let image = picture(key, || Some(tile::body(body, size * FINE)))?;
     Some(image.flex_none().size(px(size as f32)))
 }

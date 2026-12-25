@@ -7,6 +7,8 @@
 //! - [`io`]: reading and writing the file.
 //! - [`orbit`]: where one orbit puts its body at a time.
 //! - [`place`]: where bodies are, seen from any other body.
+//! - [`craft`]: the shapes of stations and ships that come with the tool.
+//! - [`facing`]: how structures are turned at a time.
 //! - [`links`]: values that follow from others (gravity, density, orbit time).
 //! - [`units`]: typed numbers such as `1.5 AU` or `*1.2`.
 //! - [`belt`]: belts, rings and clusters, made from a seed.
@@ -21,6 +23,9 @@
 pub mod belt;
 pub mod color;
 pub mod constants;
+pub mod craft;
+pub mod facing;
+pub mod ground;
 pub mod id;
 pub mod io;
 pub mod links;
@@ -29,13 +34,15 @@ pub mod orbit;
 pub mod place;
 pub mod scale;
 pub mod units;
+pub mod values;
 
 mod random;
 
 pub use id::BodyId;
 pub use io::{from_text, to_text, FileError, FileNote, Loaded};
-pub use model::{Body, Kind, Orbit, OrbitMode, OwnLook, System};
+pub use model::{Body, Ground, Structure, Facing, Kind, Orbit, OrbitMode, OwnLook, System};
 pub use random::Random;
+pub use values::OwnValue;
 
 /// The file extension of a solar system.
 pub const EXTENSION: &str = "starsystem";

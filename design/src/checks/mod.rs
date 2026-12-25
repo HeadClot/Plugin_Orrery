@@ -4,6 +4,7 @@
 //! - `sense`: values and links that make no sense.
 //! - `parent`: a body and what it goes round.
 //! - `neighbours`: bodies round the same parent.
+//! - `structures`: what is man-made.
 //! - `intended`: warnings the designer wants to keep.
 //! - `fix`: putting a finding right.
 //!
@@ -15,6 +16,7 @@ mod intended;
 mod neighbours;
 mod parent;
 mod sense;
+mod structures;
 #[cfg(test)]
 mod tests;
 
@@ -80,6 +82,14 @@ pub enum Check {
     Close,
     /// Has the name of a neighbour.
     Name,
+    /// A structure inside what it goes round.
+    Inside,
+    /// Two structures in one place.
+    SamePlace,
+    /// A level that another body has too.
+    SharedLevel,
+    /// A structure too far out for its parent to hold it.
+    Loose,
 }
 
 impl Check {
@@ -103,6 +113,10 @@ impl Check {
             Self::Heavy => "heavy",
             Self::Close => "close",
             Self::Name => "name",
+            Self::Inside => "inside",
+            Self::SamePlace => "same_place",
+            Self::SharedLevel => "shared_level",
+            Self::Loose => "loose",
         }
     }
 
@@ -115,15 +129,18 @@ impl Check {
             | Self::Content
             | Self::Look
             | Self::Hit
-            | Self::Touch => Level::Error,
+            | Self::Touch
+            | Self::Inside => Level::Error,
             Self::Far
             | Self::Near
             | Self::OneOfPair
             | Self::BothOfPair
             | Self::Cross
             | Self::Crowded
-            | Self::Heavy => Level::Warning,
-            Self::Close | Self::Name => Level::Info,
+            | Self::Heavy
+            | Self::SamePlace
+            | Self::SharedLevel => Level::Warning,
+            Self::Close | Self::Name | Self::Loose => Level::Info,
         }
     }
 
@@ -139,6 +156,9 @@ impl Check {
                 | Self::BothOfPair
                 | Self::Cross
                 | Self::Crowded
+                | Self::Inside
+                | Self::SamePlace
+                | Self::Loose
         )
     }
 }
@@ -246,9 +266,15 @@ pub fn check(system: &System, missing: &BTreeSet<String>) -> Vec<Finding> {
     let mut found = Vec::new();
     sense::check(&family, missing, &mut found);
     for body in system.bodies.values() {
-        found.extend(parent::check(&family, body));
+        found.extend(if body.kind == Kind::Structure {
+            structures::check(&family, body)
+        } else {
+            parent::check(&family, body)
+        });
         neighbours::check(&family, body, &mut found);
+        structures::same_place(system, family.children(&body.id), &mut found);
     }
+    structures::shared_levels(system, &mut found);
     for finding in &mut found {
         finding.intended = intended::reason(system, finding);
     }
@@ -277,10 +303,7 @@ pub(crate) fn is_well_placed(system: &System, id: &BodyId) -> bool {
 
 /// Has a size and a mass of its own.
 fn is_solid(body: &Body) -> bool {
-    matches!(
-        body.kind,
-        Kind::Star | Kind::Planet | Kind::Moon | Kind::Asteroid | Kind::Comet
-    )
+    body.kind.has_substance()
 }
 
 /// Goes round as time passes, or is a belt or ring, whose rocks do.

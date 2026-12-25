@@ -212,7 +212,8 @@ fn shown(belt: &Belt) -> Field {
 
 /// Twelve corners, and the three corners of each of the twenty faces.
 fn ball() -> ([Vec3; 12], [u32; 60]) {
-    let g = 1.618_034;
+    // The golden ratio.
+    let g = (1.0 + 5.0_f32.sqrt()) / 2.0;
     let corners = [
         [-1.0, g, 0.0],
         [1.0, g, 0.0],

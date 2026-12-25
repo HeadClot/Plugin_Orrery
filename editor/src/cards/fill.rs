@@ -5,6 +5,7 @@ use crate::StarSystemEditor;
 use gpui::*;
 use orrery_core::{Random, System};
 use orrery_design::edits::fill::{Fill, Spacing, MOST};
+use orrery_design::edits::spread::Spread;
 use orrery_design::edits::What;
 use orrery_design::presets::built_in;
 use rust_i18n::t;
@@ -37,6 +38,16 @@ impl StarSystemEditor {
         let Some(map) = self.map().cloned() else {
             return;
         };
+        // A structure is copied along its orbit instead.
+        let structure = {
+            let map = map.borrow();
+            let selected = map.marks.only_selected().cloned();
+            selected.filter(|id| Spread::can(map.system(), id))
+        };
+        if let Some(structure) = structure {
+            self.open_spread(structure, cx);
+            return;
+        }
         let fill = {
             let map = map.borrow();
             let around = |id| Fill::around(map.system(), id);

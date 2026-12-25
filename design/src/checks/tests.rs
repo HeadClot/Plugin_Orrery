@@ -50,6 +50,10 @@ fn every_planted_problem_is_found_once() {
         (Check::Heavy, "Bully"),
         (Check::Close, "Cosy"),
         (Check::Name, "Twin"),
+        (Check::Inside, "Cellar"),
+        (Check::SamePlace, "Double"),
+        (Check::SharedLevel, "Second hall"),
+        (Check::Loose, "Adrift"),
     ];
     planted.sort_unstable();
     assert_eq!(found, planted);

@@ -87,7 +87,9 @@ fn neighbours(view: &View, parent: &BodyId, body: &Body, ratios: bool) -> Vec<(f
     };
     let mut offers = Vec::new();
     for other in system.children(Some(parent)) {
-        let skipped = other.id == body.id || other.kind == Kind::Field || other.pair_with.is_some();
+        let skipped = other.id == body.id
+            || matches!(other.kind, Kind::Field | Kind::Structure)
+            || other.pair_with.is_some();
         if skipped || other.hidden_in_editor {
             continue;
         }

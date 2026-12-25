@@ -40,9 +40,11 @@ pub struct Fill {
 impl Fill {
     /// Values to start from: outside what is there already.
     pub fn around(system: &System, parent: &BodyId) -> Option<Self> {
-        let body = system.body(parent).filter(|body| can_hold(body))?;
+        let body = system
+            .body(parent)
+            .filter(|body| can_hold(body, &Kind::Moon))?;
         let children = system.children(Some(parent));
-        let solid = children.iter().filter(|child| child.kind != Kind::Field);
+        let solid = children.iter().filter(|child| child.kind.takes_up_room());
         let last = solid
             .map(|child| Reach::of(child).average_km)
             .fold(0.0, f64::max)

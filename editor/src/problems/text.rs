@@ -78,6 +78,8 @@ pub(super) fn fix(fix: Fix) -> (String, String) {
         Fix::Undress => "Undress",
         Fix::In => "In",
         Fix::Out => "Out",
+        Fix::Up => "Up",
+        Fix::Aside => "Aside",
         Fix::Apart => "Apart",
         Fix::Pair => "Pair",
         Fix::Rename => "Rename",

@@ -1,7 +1,6 @@
 //! The look a body has of its own: a model, a material, or a level or object of the
 //! project in its place.
 
-use super::body::has_substance;
 use super::{
     as_number, degrees, field, into_text, number, write, Asset, Control, Field, Group, Number,
     Problem, Value,
@@ -12,6 +11,10 @@ use orrery_core::{Body, BodyId, System};
 
 const METRE_KM: f64 = 0.001;
 
+fn can_have_look(body: &Body) -> bool {
+    body.kind.can_have_look()
+}
+
 /// Changes the look, and leaves none behind that says nothing.
 fn set(body: &mut Body, change: impl FnOnce(&mut OwnLook)) {
     let mut look = body.look.take().unwrap_or_default();
@@ -21,12 +24,12 @@ fn set(body: &mut Body, change: impl FnOnce(&mut OwnLook)) {
 
 fn has_model(body: &Body) -> bool {
     let model = body.look.as_ref().and_then(|look| look.mesh_asset.as_ref());
-    has_substance(body) && model.is_some_and(|model| !model.trim().is_empty())
+    can_have_look(body) && model.is_some_and(|model| !model.trim().is_empty())
 }
 
 fn has_turn(body: &Body) -> bool {
     let has_look = body.look.as_ref().is_some_and(|look| !look.is_empty());
-    has_substance(body) && (has_look || body.has_content())
+    can_have_look(body) && (has_look || body.has_content())
 }
 
 fn turn(body: &Body, axis: usize) -> Option<Value> {
@@ -86,6 +89,13 @@ pub(super) static FIELDS: &[Field] = &[
         },
         |_, body, value| {
             let model = into_text(value).trim().to_owned();
+            let old = body.look.as_ref().and_then(|look| look.mesh_asset.clone());
+            // Its size was that of the look that was there.
+            if let Some(structure) = body.structure.as_mut() {
+                if old.unwrap_or_default() != model {
+                    structure.longest_side_m = None;
+                }
+            }
             set(body, |look| {
                 let model = Some(model).filter(|model| !model.is_empty());
                 if look.mesh_asset != model {
@@ -98,7 +108,7 @@ pub(super) static FIELDS: &[Field] = &[
             Ok(())
         },
     )
-    .only(has_substance)
+    .only(can_have_look)
     .idle_when(Body::has_content)
     .free(),
     field(
@@ -123,7 +133,7 @@ pub(super) static FIELDS: &[Field] = &[
             Ok(())
         },
     )
-    .only(has_substance)
+    .only(can_have_look)
     .idle_when(Body::has_content)
     .free(),
     field(
@@ -137,7 +147,7 @@ pub(super) static FIELDS: &[Field] = &[
             Ok(())
         },
     )
-    .only(has_substance)
+    .only(can_have_look)
     .free(),
     field(
         "turn_x",

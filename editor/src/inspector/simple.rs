@@ -6,6 +6,7 @@ use crate::file::notices::warning;
 use crate::{pictures, speak, StarSystemEditor};
 use gpui::*;
 use orrery_core::{Body, BodyId, Kind, Random, System};
+use orrery_design::edits::build::can_become_structure;
 use orrery_design::edits::What;
 use orrery_design::simple::around::{self, Sun};
 use orrery_design::simple::place::{self, Climate, Travel, Trip};
@@ -55,15 +56,15 @@ impl Default for Simple {
     }
 }
 
-fn text(key: &str) -> String {
+pub(super) fn text(key: &str) -> String {
     t!(key).to_string()
 }
 
 /// One of the buttons of a row of choices.
-struct Choice {
-    name: String,
-    chosen: bool,
-    choose: fn(&mut StarSystemEditor, usize, &mut Context<StarSystemEditor>),
+pub(super) struct Choice {
+    pub name: String,
+    pub chosen: bool,
+    pub choose: fn(&mut StarSystemEditor, usize, &mut Context<StarSystemEditor>),
 }
 
 impl StarSystemEditor {
@@ -84,6 +85,12 @@ impl StarSystemEditor {
                 let body = system.body(id)?;
                 if around::main_sun(system).is_some_and(|star| star.id == *id) {
                     return Some(v_flex().gap_1().child(self.suns(system, cx)));
+                }
+                if body.kind == Kind::Structure {
+                    return Some(self.structure_page(system, body, cx));
+                }
+                if can_become_structure(body) {
+                    return Some(self.marker_page(cx));
                 }
                 simple::has_look(body).then(|| self.body_page(system, body, window, cx))
             }
@@ -555,7 +562,7 @@ fn titled(title: String, key: &'static str, value: Option<String>, cx: &App) -> 
         .tooltip(move |window, cx| Tooltip::new(tip.clone()).build(window, cx))
 }
 
-fn heading(key: &'static str, value: Option<String>, cx: &App) -> impl IntoElement {
+pub(super) fn heading(key: &'static str, value: Option<String>, cx: &App) -> impl IntoElement {
     titled(speak::simple(key), key, value, cx)
 }
 
@@ -582,7 +589,7 @@ fn switch(
 }
 
 /// A row of buttons, one of them chosen.
-fn choices<const N: usize>(
+pub(super) fn choices<const N: usize>(
     id: &'static str,
     choices: [Choice; N],
     cx: &mut Context<StarSystemEditor>,

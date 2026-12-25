@@ -18,7 +18,11 @@ pub enum What {
     Fill,
     Pair,
     Lock,
+    /// Made a structure out of a marker.
+    Build,
     Hide,
+    /// Set or took away one of the designer's own values.
+    OwnValue,
     /// Put right what a check found.
     Repair,
     /// Accepted a warning, or took that back.

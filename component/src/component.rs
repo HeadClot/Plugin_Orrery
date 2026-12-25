@@ -63,6 +63,17 @@ pub struct StarSystemComponent {
     /// go round the Sun. Lower it when ships have trouble catching up with planets.
     #[property(min = 0.0, max = 1000.0, step = 0.01, category = "Time")]
     pub days_per_second: f32,
+    /// Whether planets, moons and rocks turn round their own axis in the game.
+    /// What stands on their ground turns with them. A body with a linked level or
+    /// class, or with objects of your own under it, does not turn. Physics on
+    /// turning ground has not been tried.
+    #[property(category = "Time")]
+    pub planets_turn: bool,
+    /// How many hours of a body's own day go by in one second of the game. The
+    /// Earth's day has 24: at 0.01 it turns once in 40 minutes, and its ground
+    /// moves 17 km a second. In real time it is 0.00028.
+    #[property(min = 0.0, max = 24.0, step = 0.001, category = "Time")]
+    pub turn_hours_per_second: f32,
     /// Every star lights the bodies around it, in its own colour. This light
     /// casts no shadows. Turn it off to light the level yourself.
     #[property(category = "Light")]
@@ -86,6 +97,8 @@ impl Default for StarSystemComponent {
             easy_to_see_in_editor: false,
             planets_move: false,
             days_per_second: 1.0,
+            planets_turn: false,
+            turn_hours_per_second: 0.01,
             star_light: true,
             light_strength: 2.0,
         }

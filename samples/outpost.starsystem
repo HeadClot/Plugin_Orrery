@@ -1,0 +1,331 @@
+{
+  "format": 1,
+  "name": "Outpost",
+  "epoch": "2950-01-01",
+  "size_scale": 1.0,
+  "distance_scale": 1.0,
+  "cruise_speed_km_s": 50000.0,
+  "bodies": [
+    {
+      "id": "de4k2hc2",
+      "name": "Tessaly Telescope",
+      "kind": "structure",
+      "parent": "v8o92g3k",
+      "order": 9.0,
+      "orbit": {
+        "mode": "held",
+        "average_distance_km": 9556.5,
+        "roundness": 0.0,
+        "tilt_deg": 0.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 180.0
+      },
+      "structure": {
+        "facing": "star"
+      },
+      "type_name": "Telescope",
+      "look": {
+        "shape": "telescope"
+      }
+    },
+    {
+      "id": "dl556p3x",
+      "name": "Orrun Derelict ship",
+      "kind": "structure",
+      "parent": "k5ifygkg",
+      "order": 14.0,
+      "orbit": {
+        "mode": "held",
+        "average_distance_km": 129200.0,
+        "roundness": 0.0,
+        "tilt_deg": 0.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 80.0
+      },
+      "structure": {
+        "facing": "itself"
+      },
+      "type_name": "Derelict ship",
+      "look": {
+        "shape": "derelict"
+      }
+    },
+    {
+      "id": "ec1ybp72",
+      "name": "Tessaly Ring station",
+      "kind": "structure",
+      "parent": "v8o92g3k",
+      "order": 6.0,
+      "orbit": {
+        "mode": "held",
+        "average_distance_km": 7326.65,
+        "roundness": 0.0,
+        "tilt_deg": 0.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 25.0
+      },
+      "structure": {
+        "facing": "itself"
+      },
+      "type_name": "Ring station",
+      "look": {
+        "shape": "ring"
+      }
+    },
+    {
+      "id": "jp5sk7fp",
+      "name": "Tessaly Orbital station",
+      "kind": "structure",
+      "parent": "v8o92g3k",
+      "order": 5.0,
+      "orbit": {
+        "mode": "held",
+        "average_distance_km": 6753.26,
+        "roundness": 0.0,
+        "tilt_deg": 0.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 0.0
+      },
+      "structure": {
+        "facing": "parent"
+      },
+      "type_name": "Orbital station",
+      "look": {
+        "shape": "station"
+      }
+    },
+    {
+      "id": "k5ifygkg",
+      "name": "Orrun",
+      "kind": "planet",
+      "parent": "s5rf7fta",
+      "order": 4.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 777908927.64,
+        "roundness": 0.03,
+        "tilt_deg": 1.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 100.0
+      },
+      "radius_km": 68000.0,
+      "mass_kg": 1.6e+27,
+      "color": "#d9b88a",
+      "surface": {
+        "class": "gas_giant",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "ofqkcxsz",
+      "name": "Tessaly Relay",
+      "kind": "structure",
+      "parent": "v8o92g3k",
+      "order": 8.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 11467.800000000001,
+        "roundness": 0.0,
+        "tilt_deg": 0.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 120.0
+      },
+      "structure": {
+        "facing": "parent"
+      },
+      "type_name": "Relay",
+      "look": {
+        "shape": "relay"
+      }
+    },
+    {
+      "id": "qdqn4bq5",
+      "name": "Tessaly Shipyard",
+      "kind": "structure",
+      "parent": "v8o92g3k",
+      "order": 10.0,
+      "orbit": {
+        "mode": "held",
+        "average_distance_km": 7135.52,
+        "roundness": 0.0,
+        "tilt_deg": 0.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 215.0
+      },
+      "structure": {
+        "facing": "forward"
+      },
+      "type_name": "Shipyard",
+      "look": {
+        "shape": "shipyard"
+      }
+    },
+    {
+      "id": "s5rf7fta",
+      "name": "Star",
+      "kind": "star",
+      "order": 1.0,
+      "radius_km": 695700.0,
+      "mass_kg": 1.989e+30,
+      "color": "#ffd27a",
+      "star": {
+        "temperature_k": 5772.0,
+        "brightness_suns": 1.0
+      }
+    },
+    {
+      "id": "sve8dmug",
+      "name": "Tessaly Satellite",
+      "kind": "structure",
+      "parent": "v8o92g3k",
+      "order": 7.0,
+      "orbit": {
+        "mode": "held",
+        "average_distance_km": 7008.1,
+        "roundness": 0.0,
+        "tilt_deg": 0.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 60.0
+      },
+      "structure": {
+        "facing": "parent"
+      },
+      "type_name": "Satellite",
+      "look": {
+        "shape": "satellite"
+      }
+    },
+    {
+      "id": "ttqt0gni",
+      "name": "Brask Mining platform",
+      "kind": "structure",
+      "parent": "yd69c198",
+      "order": 12.0,
+      "orbit": {
+        "mode": "held",
+        "average_distance_km": 2210.0,
+        "roundness": 0.0,
+        "tilt_deg": 0.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 40.0
+      },
+      "structure": {
+        "facing": "parent"
+      },
+      "type_name": "Mining platform",
+      "look": {
+        "shape": "platform"
+      }
+    },
+    {
+      "id": "v8o92g3k",
+      "name": "Tessaly",
+      "kind": "planet",
+      "parent": "s5rf7fta",
+      "order": 2.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 149597870.7,
+        "roundness": 0.0,
+        "tilt_deg": 0.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 0.0
+      },
+      "radius_km": 6371.0,
+      "mass_kg": 5.97e+24,
+      "color": "#5b9ee0",
+      "surface": {
+        "class": "earthlike",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "vk772e8m",
+      "name": "Tessaly Jump gate",
+      "kind": "structure",
+      "parent": "v8o92g3k",
+      "order": 11.0,
+      "orbit": {
+        "mode": "held",
+        "average_distance_km": 25484.0,
+        "roundness": 0.0,
+        "tilt_deg": 0.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 300.0
+      },
+      "structure": {
+        "facing": "forward"
+      },
+      "type_name": "Jump gate",
+      "look": {
+        "shape": "gate"
+      }
+    },
+    {
+      "id": "yd69c198",
+      "name": "Brask",
+      "kind": "moon",
+      "parent": "v8o92g3k",
+      "order": 3.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 384400.0,
+        "roundness": 0.02,
+        "tilt_deg": 4.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 130.0
+      },
+      "radius_km": 1700.0,
+      "mass_kg": 7e+22,
+      "color": "#b4b2ae",
+      "surface": {
+        "class": "rocky",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "ygqrexg2",
+      "name": "Brask Ground base",
+      "kind": "structure",
+      "parent": "yd69c198",
+      "order": 13.0,
+      "orbit": {
+        "mode": "held",
+        "average_distance_km": 1734.0,
+        "roundness": 0.0,
+        "tilt_deg": 0.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 200.0
+      },
+      "structure": {
+        "facing": "parent"
+      },
+      "type_name": "Ground base",
+      "look": {
+        "shape": "base"
+      }
+    }
+  ]
+}

@@ -19,6 +19,7 @@ pub fn body_color(body: &Body) -> [f32; 3] {
         .unwrap_or(match body.kind {
             Kind::Star => [1.0, 0.82, 0.48],
             Kind::Planet => [0.36, 0.62, 0.88],
+            Kind::Structure => [0.78, 0.81, 0.86],
             _ => [0.66, 0.65, 0.63],
         })
 }

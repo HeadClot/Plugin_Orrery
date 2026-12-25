@@ -85,7 +85,7 @@ fn halves_hit(system: &System, one: &Body, other: &Body) -> Option<Finding> {
 /// Round one or both halves of a pair, where only some places last. The two
 /// formulas are fits by Holman and Wiegert (1999).
 fn in_a_pair(family: &Family, parent: &Body, body: &Body) -> Option<Finding> {
-    if !moves(body) || matches!(body.kind, Kind::Marker | Kind::Cloud) {
+    if !moves(body) || body.kind.is_loose() {
         return None;
     }
     let system = family.system;
@@ -154,7 +154,7 @@ impl Pair {
 /// Farther out than its parent can hold it: beyond half the Hill radius, or 0.7 of
 /// it for one that goes round backwards.
 fn far(system: &System, parent: &Body, body: &Body) -> Option<Finding> {
-    let is_place = matches!(body.kind, Kind::Marker | Kind::Cloud);
+    let is_place = body.kind.is_loose();
     if is_place || !moves(body) || !room::is_too_far_out(system, body) {
         return None;
     }

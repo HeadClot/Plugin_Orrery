@@ -2,11 +2,13 @@
 //! come with the tool are in `presets/built_in.json`. A project's own ones are
 //! files with one preset each, written the same way.
 
+use crate::chart::Reach;
 use crate::edits::room;
 use orrery_core::orbit::wrap_degrees;
 use orrery_core::{Body, BodyId, Kind, Orbit, OrbitMode, System};
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
+use std::collections::BTreeMap;
 use std::sync::{Arc, OnceLock};
 
 /// The file extension of a project's own preset.
@@ -21,12 +23,17 @@ pub enum Group {
     Field,
     Small,
     Star,
+    /// Structures. Files say `small` for them: an older version cannot read a file
+    /// with a group it does not know.
+    #[serde(skip)]
+    ManMade,
 }
 
 impl Group {
-    pub const ALL: [Self; 5] = [
+    pub const ALL: [Self; 6] = [
         Self::Planet,
         Self::Moon,
+        Self::ManMade,
         Self::Field,
         Self::Small,
         Self::Star,
@@ -38,6 +45,7 @@ impl Group {
             Kind::Planet => Self::Planet,
             Kind::Moon => Self::Moon,
             Kind::Field => Self::Field,
+            Kind::Structure => Self::ManMade,
             _ => Self::Small,
         }
     }
@@ -49,9 +57,19 @@ pub struct Preset {
     /// One line for the tooltip.
     pub description: String,
     pub group: Group,
+    /// A heading of its own in the palette, such as `Man-made` or one a project
+    /// invents. Without one the group decides.
+    pub palette_group: Option<String>,
     /// The body with everything filled in but its place, id and name.
     pub body: Body,
+    /// What goes round it, if the preset keeps a whole family. Their ids and
+    /// parents only count inside the preset, where the body itself is `preset`.
+    /// Their names start with the preset's where they did with the body's.
+    pub others: Vec<Body>,
 }
+
+/// The id the body of a preset has in its file.
+pub const TOP: &str = "preset";
 
 /// A preset as the file has it: its body has no id and no name of its own.
 #[derive(Serialize, Deserialize)]
@@ -59,19 +77,34 @@ struct Written {
     name: String,
     description: String,
     group: Group,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    palette_group: Option<String>,
     body: Map<String, Value>,
+    /// An older version does not know this and places the body alone.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    others: Vec<Map<String, Value>>,
 }
 
 impl Written {
     fn read(mut self) -> Result<Preset, serde_json::Error> {
-        self.body.insert("id".to_owned(), Value::from("preset"));
+        self.body.insert("id".to_owned(), Value::from(TOP));
         self.body
             .insert("name".to_owned(), Value::from(self.name.as_str()));
+        let body: Body = serde_json::from_value(Value::Object(self.body))?;
         Ok(Preset {
             name: self.name,
             description: self.description,
-            group: self.group,
-            body: serde_json::from_value(Value::Object(self.body))?,
+            group: match Group::of(&body.kind) {
+                Group::ManMade => Group::ManMade,
+                _ => self.group,
+            },
+            palette_group: self.palette_group.filter(|group| !group.trim().is_empty()),
+            body,
+            others: self
+                .others
+                .into_iter()
+                .map(|other| serde_json::from_value(Value::Object(other)))
+                .collect::<Result<_, _>>()?,
         })
     }
 }
@@ -95,11 +128,22 @@ pub fn to_text(preset: &Preset) -> Result<String, serde_json::Error> {
     for part in ["id", "name", "order"] {
         body.remove(part);
     }
+    let mut others = Vec::new();
+    for other in &preset.others {
+        if let Value::Object(other) = serde_json::to_value(other)? {
+            others.push(other);
+        }
+    }
     let mut text = serde_json::to_string_pretty(&Written {
         name: preset.name.clone(),
         description: preset.description.clone(),
-        group: preset.group,
+        group: match preset.group {
+            Group::ManMade => Group::Small,
+            group => group,
+        },
+        palette_group: preset.palette_group.clone(),
         body,
+        others,
     })?;
     text.push('\n');
     Ok(text)
@@ -170,8 +214,69 @@ impl Preset {
             name: name.to_owned(),
             description: description.to_owned(),
             group: Group::of(&body.kind),
+            palette_group: None,
             body,
+            others: Vec::new(),
         })
+    }
+    /// A preset like the body `id` of `system`, with everything round it if
+    /// `family` says so. A structure remembers how high above the ground it was,
+    /// so that it fits a small moon as well as a giant.
+    pub fn of(
+        system: &System,
+        id: &BodyId,
+        name: &str,
+        description: &str,
+        family: bool,
+    ) -> Option<Self> {
+        let original = system.body(id)?;
+        let mut preset = Self::like(original, name, description)?;
+        let above = original.parent.as_ref().and_then(|id| system.body(id));
+        let radius = above
+            .and_then(|above| above.radius_km)
+            .filter(|km| *km > 0.0);
+        let stands = original.orbit.as_ref();
+        let stands = stands.is_some_and(|orbit| orbit.mode == OrbitMode::Fixed);
+        if let (Kind::Structure, Some(radius), false) = (&original.kind, radius, stands) {
+            let structure = preset.body.structure.get_or_insert_with(Default::default);
+            structure.height_radii = Some((Reach::of(original).average_km / radius - 1.0).max(0.0));
+        }
+        if !family {
+            return Some(preset);
+        }
+        let below = room::with_everything_below(system, id);
+        // Short ids of their own, so that the file says nothing about the system.
+        let ids: BTreeMap<&BodyId, BodyId> = below
+            .iter()
+            .enumerate()
+            .map(|(at, old)| {
+                let new = if at == 0 {
+                    TOP.to_owned()
+                } else {
+                    format!("other{at}")
+                };
+                (old, BodyId::new(new))
+            })
+            .collect();
+        for old in below.iter().filter(|old| *old != id) {
+            let Some(mut body) = system.body(old).cloned() else {
+                continue;
+            };
+            if let Some(rest) = body.name.strip_prefix(&original.name) {
+                body.name = format!("{name}{rest}");
+            }
+            body.id = ids.get(old)?.clone();
+            body.parent = body.parent.as_ref().and_then(|old| ids.get(old).cloned());
+            body.pair_with = body
+                .pair_with
+                .as_ref()
+                .and_then(|old| ids.get(old).cloned());
+            body.order = 0.0;
+            body.locked = false;
+            body.hidden_in_editor = false;
+            preset.others.push(body);
+        }
+        Some(preset)
     }
 
     /// The body round `parent`, at a distance and an angle (radians, from above)
@@ -189,6 +294,10 @@ impl Preset {
     ) -> Body {
         let mut body = self.body.clone();
         body.parent = Some(parent.clone());
+        // It has a real height from now on.
+        if let Some(structure) = &mut body.structure {
+            structure.height_radii = None;
+        }
         room::set_average_km(&mut body, km);
         let angle = angle.to_degrees();
         let Some(orbit) = &mut body.orbit else {

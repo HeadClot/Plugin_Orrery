@@ -61,6 +61,9 @@ It does not simulate gravity between bodies (orbits are fixed paths), sculpt pla
 | A solar system in a level: spheres, rings, starlight, linked levels and classes, questions from Rust and Blueprints | New: tried by hand, its tests pass |
 | Starting points to pick from, and simple choices (look, size, climate, moons) above the exact numbers | New: tried by hand, its tests pass |
 | Own models and materials for planets and moons, and rounder balls | New: tried in the editor and in a packaged game, its tests pass |
+| Stations, satellites, gates and other man-made things | New: tried in the editor and in a packaged game, its tests were not all rerun |
+| Bases on the ground, planets that turn, own values | New: tried in Play and in a packaged game, their new rows in the inspector not clicked, tests not all rerun |
+| Filling an orbit with copies of a structure | New: not clicked through, its tests were not all rerun |
 | Map edits show in the level at once; *Easy to see* sizes while editing; planets that move in Play | New: tried by hand, its tests pass |
 
 ## Install
@@ -168,6 +171,31 @@ The plugin is on by default. To turn it off for one project, add this to that pr
 11. **Save** with Ctrl+S. If another program changed the file meanwhile, the tab asks which version should stay. If the
     editor crashes, the tab offers your unsaved work the next time you open the file.
 
+### Stations and other man-made things
+
+Ten ready-made ones are in Presets under *Man-made*: orbital station, ring station, satellite, relay, telescope, shipyard,
+jump gate, mining platform, derelict ship and ground base. Their shapes come with the tool, and your own model or object can
+take their place.
+
+![Stations and satellites round a planet on the map, the ready-made ones in Presets and the inspector of an orbital station](docs/images/stations.png)
+*The "outpost" sample, flown to one of its stations.*
+
+- Drop one on a planet, moon, asteroid or comet. It keeps its place beside it (*Stays put*) unless you choose *Goes round*.
+- The inspector sets its shape, your own word for what it is, its longest side, its height above the ground and where its
+  front points: at its planet, at the star, forward along its orbit, or turning by itself.
+- Its size in the game stays the same at any size scale.
+- Seen from far away, the structures of one planet are one mark with a number.
+- A station marker can be turned into a real structure from its right-click menu. Name, orbit, colour and notes stay.
+- *Generate* says when it would replace structures, and can lock them first.
+- *Where* sets a structure *On the ground*: you give latitude, longitude, height and heading, and it stands upright there.
+  The height is from the ground to the middle of the model (the ready-made ground base stands on its own floor). On a
+  planet with its own model or object the height counts from the exact ball, so set it by hand. The ground has no
+  collision: a class on the base can bring its own floor.
+- *Only shown within* leaves its model or class out of a running game until the camera is this near. A class starts anew
+  each time.
+- *Fill its orbit* (right-click, or A) spreads copies of a structure along its orbit, or along several tilted ones. It is
+  not offered for a base or for one with a linked level.
+
 ### Problems
 
 The list below the map shows what does not work or is not realistic, worst first. It follows every change.
@@ -229,11 +257,40 @@ farthest they get within 30 days to 10,000 years from day 0. Click a day in the 
 ![A line between two planets, and a card with distances and travel times](docs/images/measure.png)
 *From Veyra to Osmund: now, and the closest and farthest within 10 years.*
 
+### Your own presets
+
+*Compiles; its tests have not been run.*
+
+![Making a ring station called Depot with New custom body: a name, what it starts as, then Create and place](docs/images/new-custom-body.gif)
+*A new kind of station, made and placed in one go.*
+
+![Saving a planet and its two moons as a preset, then dragging it onto the map](docs/images/own-preset.gif)
+*A planet saved with its moons comes back as a family.*
+
+- **New custom body**, at the top of *Presets*, asks for a name and, if you like, a model, material, class or level of
+  the project. *Man-made* starts from a station, satellite or base; *Natural* from a planet, moon or asteroid. The rest
+  is changed in the inspector, once one is on the map. A right click on a shipped preset starts from that one.
+- **Save as preset** keeps the selected body, with everything round it if you leave that on. Dropping it again adds the
+  whole family in one step, named after the new body. An older Orrery adds the body alone.
+- Your own presets have a small dot. A right click renames one, moves it to another group or to one you make up, puts
+  the selected body of the same kind in its place, duplicates or deletes it.
+- A deleted preset's file moves to `.pulsar/trash/orrery/` in the project. Bodies placed with it stay.
+- A preset is one `.bodypreset` file in `assets/body_presets/`. A name in yellow means a file it asks for is missing;
+  the tooltip says which.
+
+### Own values
+
+*Asking from a Blueprint is tried in Play and in a packaged game. Adding values by clicking is not.*
+
+At the bottom of a body's settings, *Own values* keeps what your game wants to know: a text, a number or a yes or no, such
+as `faction` or `docks`. A preset saved from the body keeps them. Blueprints ask with *Own Text*, *Own Number* and *Own
+Yes or No*, each with the answer to give when the body does not have the value.
+
 ### AI assistants
 
 With the editor's MCP server on, an assistant can work on an open system: `orrery_list_bodies`, `orrery_add_body`,
-`orrery_edit_body`, `orrery_delete_body`, `orrery_check` and `orrery_save`. They follow the same rules as the inspector,
-and each change is one step to undo.
+`orrery_edit_body`, `orrery_delete_body`, `orrery_check`, `orrery_save`, `orrery_list_presets` and `orrery_save_preset`.
+They follow the same rules as the inspector, and each change to a system is one step to undo.
 
 - Deleting takes along everything that goes round the body, unless `keep_children` is true. Locked bodies and the middle
   of the system stay.
@@ -248,6 +305,10 @@ and each change is one step to undo.
      it is on. Systems from the Create menu start with it on.
    - *Planets Move* lets them go round in the game, *Days Per Second* says how fast. While you edit, everything stays where
      it is on day 0.
+   - *Planets Turn* lets planets, moons and rocks turn round their own axis in the game, with what stands on their ground.
+     *Turn Hours Per Second* says how many hours of their own day pass in a second, and below the system's file you see how
+     fast the ground then moves. It is off unless you switch it on. A body with a linked level or class, or with objects of
+     your own under it, does not turn. Physics on turning ground has not been tried.
    - What should travel with a planet has to be under it in the Hierarchy.
 
    ![A solar system in the level editor, with a sun, planets, a belt and a ringed giant](docs/images/level.png)

@@ -6,7 +6,7 @@
 //! system, and would be off by hundreds of kilometres far out.
 
 use glam::DVec3;
-use orrery_core::Body;
+use orrery_core::{Body, OwnValue};
 use pulsar_scenedb::Entity;
 use pulsar_script_vm::{Host, NativeBuilder, NativeFn, Obj};
 
@@ -21,8 +21,13 @@ pub fn all() -> Vec<NativeFn> {
         day(),
         position(),
         velocity(),
+        front(),
+        type_name(),
         parent(),
         number(),
+        own_number(),
+        own_text(),
+        own_flag(),
         object(),
         center_on(),
     ]
@@ -45,6 +50,76 @@ fn about<T>(
     let star_system = StarSystem::on(host.world(), object)?;
     let body = star_system.body(name)?;
     question(host, &star_system, body)
+}
+
+/// The designer's own value `name` of a body, as `read` takes it.
+fn own_value<T>(
+    host: &Host,
+    object: Entity,
+    body: &str,
+    name: &str,
+    read: impl FnOnce(&OwnValue) -> Option<T>,
+) -> Option<T> {
+    about(host, object, body, |_, star_system, body| {
+        star_system.own(body, name).and_then(read)
+    })
+}
+
+fn own_number() -> NativeFn {
+    node(
+        "orrery::own_number",
+        "Own Number",
+        "Your own number `name` of `body`, or `otherwise` if it has no number by that name.",
+    )
+    .params(["system", "body", "name", "otherwise"])
+    .side_effect_free()
+    .build(
+        |host: &mut Host, system: Entity, body: String, name: String, otherwise: f64| {
+            own_value(host, system, &body, &name, |value| match value {
+                OwnValue::Number(number) => Some(*number),
+                _ => None,
+            })
+            .unwrap_or(otherwise)
+        },
+    )
+}
+
+fn own_text() -> NativeFn {
+    node(
+        "orrery::own_text",
+        "Own Text",
+        "Your own text `name` of `body`, or `otherwise` if it has no text by that name.",
+    )
+    .params(["system", "body", "name", "otherwise"])
+    .side_effect_free()
+    .build(
+        |host: &mut Host, system: Entity, body: String, name: String, otherwise: String| {
+            own_value(host, system, &body, &name, |value| match value {
+                OwnValue::Text(text) => Some(text.clone()),
+                _ => None,
+            })
+            .unwrap_or(otherwise)
+        },
+    )
+}
+
+fn own_flag() -> NativeFn {
+    node(
+        "orrery::own_flag",
+        "Own Yes or No",
+        "Your own yes or no `name` of `body`, or `otherwise` if it has none by that name.",
+    )
+    .params(["system", "body", "name", "otherwise"])
+    .side_effect_free()
+    .build(
+        |host: &mut Host, system: Entity, body: String, name: String, otherwise: bool| {
+            own_value(host, system, &body, &name, |value| match value {
+                OwnValue::Flag(on) => Some(*on),
+                _ => None,
+            })
+            .unwrap_or(otherwise)
+        },
+    )
 }
 
 fn has_body() -> NativeFn {
@@ -108,6 +183,36 @@ fn velocity() -> NativeFn {
     })
 }
 
+fn front() -> NativeFn {
+    node(
+        "orrery::front",
+        "Body Front",
+        "Which way the front of the structure `body` points in the level now, as a \
+         direction one metre long. Zero if there is no such body.",
+    )
+    .params(["system", "body"])
+    .side_effect_free()
+    .build(|host: &mut Host, system: Entity, body: String| {
+        let front = about(host, system, &body, |host, star_system, body| {
+            star_system.front(host.world(), body)
+        });
+        Obj(front.unwrap_or(DVec3::ZERO))
+    })
+}
+
+fn type_name() -> NativeFn {
+    node(
+        "orrery::type_name",
+        "Body Type Name",
+        "Your own word for what `body` is, such as Shipyard. Empty if it has none.",
+    )
+    .params(["system", "body"])
+    .side_effect_free()
+    .build(|host: &mut Host, system: Entity, body: String| {
+        about(host, system, &body, |_, _, body| body.type_name.clone()).unwrap_or_default()
+    })
+}
+
 fn parent() -> NativeFn {
     node(
         "orrery::parent",
@@ -130,8 +235,8 @@ fn number() -> NativeFn {
         "orrery::number",
         "Body Number",
         "A number of `body`: radius_km, game_radius_m, mass_kg, gravity_g, \
-         orbit_days, distance_km, day_seconds, axial_tilt_deg, pressure_bar, \
-         temperature_k or brightness_suns. 0 if it has no such number.",
+         orbit_days, distance_km, day_seconds, axial_tilt_deg, longest_side_m, \
+         pressure_bar, temperature_k or brightness_suns. 0 if it has no such number.",
     )
     .params(["system", "body", "name"])
     .side_effect_free()
