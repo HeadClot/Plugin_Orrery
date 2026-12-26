@@ -433,8 +433,6 @@ The shape of the tunnel cannot be changed, and a point takes no materials or mod
 - **Play the look** in the inspector shows the point opening, its tunnel and the way out in the level, without pressing Play.
 - **Calm Jumps** on the solar system object softens shaking and flashing. **Jump Quality** there (1 to 3) lowers the cost on slower graphics cards.
 
-![The tunnel of a jump, played in the level with Play the look](docs/images/jump-tunnel.png)
-
 ![The entrance of a jump point: a swirl round a glass ball in a blue cloud, then into the tunnel](docs/images/jump-entrance.gif)
 
 ![Travel through the tunnel: its colour turns from blue to the orange of the far point](docs/images/jump-travel.gif)
