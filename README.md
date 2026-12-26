@@ -294,7 +294,7 @@ farthest they get within 30 days to 10,000 years from day 0. Click a day in the 
 
 *Tried in the editor; its tests were not all rerun.*
 
-![Making a ring station called Depot with New custom body: a name, what it starts as, then Create and place](docs/images/new-custom-body.gif)
+![Making a ring station called "depot" with New custom body: a name, what it starts as, then Create and place](docs/images/new-custom-body.gif)
 *A new kind of station, made and placed in one go.*
 
 ![Saving a planet and its two moons as a preset, then dragging it onto the map](docs/images/own-preset.gif)
