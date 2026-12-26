@@ -19,9 +19,10 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  # The engine commit Orrery is built against. Move it on purpose, so a change
-  # in the engine never breaks this build unannounced.
-  ENGINE_REF: 174b2e57c6509d0f6e42cd706b8245edee880e59
+  # Orrery is built against the newest engine code, so a change in the engine
+  # can break this build without any change here. The "Check out the engine"
+  # step's log shows which commit a run used.
+  ENGINE_REF: main
   CARGO_INCREMENTAL: 0
   PACKAGES: -p orrery_core -p orrery_design -p orrery_component -p orrery_editor -p orrery_plugin
   # The libraries the tests load at run time. `cargo test` does not build them,
