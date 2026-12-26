@@ -10,10 +10,18 @@ provides = [
   { id = "pulsar.orrery.classes", kind = "class", members = ["StarSystemComponent"], version = 1 },
 ]
 requires = [
-  # What the spheres and the light of the stars are made of. Without them the
-  # bodies are there, unseen.
+  # What voxel planets are made of, and how their terrain is read.
+  { id = "pulsar.voxel.classes" },
+  { id = "pulsar.voxel.api" },
+  # What the spheres, the belts and the light of the stars are made of. Without
+  # them the bodies are there, unseen.
   { id = "pulsar.meshes.classes", optional = true },
-  { id = "pulsar.lights.api", optional = true },
+  { id = "pulsar.meshes.api", optional = true },
+  { id = "pulsar.lights.classes", optional = true },
+  # Jump sounds, and the speed of a body that goes through a jump point.
+  { id = "pulsar.audio.classes", optional = true },
+  { id = "pulsar.physics.classes", optional = true },
+  { id = "pulsar.physics.api", optional = true },
 ]
 
 # The plugin's root crate (the package in this directory): the one place it
