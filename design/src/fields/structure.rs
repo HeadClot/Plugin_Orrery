@@ -101,15 +101,20 @@ fn ground(body: &mut Body) -> &mut Ground {
     structure(body).ground.get_or_insert_with(Ground::default)
 }
 
+/// Whether it is the ground base that is made in code.
+fn is_plain_base(body: &Body) -> bool {
+    let look = body.look.as_ref();
+    look.is_some_and(|look| look.shape.as_deref() == Some("base") && look.mesh_asset.is_none())
+}
+
+pub(crate) fn floor_is_known(body: &Body) -> bool {
+    is_plain_base(body) || length_m(body).is_some()
+}
+
 /// The height a structure gets when it is set down: the ground base stands on its
 /// own floor, and the middle of everything else is half its length up.
-fn floor_m(body: &Body) -> f64 {
-    let shape = body.look.as_ref().and_then(|look| look.shape.as_deref());
-    let own_model = body
-        .look
-        .as_ref()
-        .is_some_and(|look| look.mesh_asset.is_some());
-    if shape == Some("base") && !own_model {
+pub(crate) fn floor_m(body: &Body) -> f64 {
+    if is_plain_base(body) {
         0.0
     } else {
         0.5 * length_m(body).unwrap_or(0.0)

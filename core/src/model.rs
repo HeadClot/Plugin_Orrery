@@ -125,6 +125,11 @@ impl Kind {
         self.has_substance() || *self == Self::Structure
     }
 
+    /// Can have the ground of a planet file. Stars and man-made things cannot.
+    pub fn can_have_ground(&self) -> bool {
+        self.has_substance() && *self != Self::Star
+    }
+
     /// Is only a place or a thin cloud: the rules about orbits do not apply.
     pub fn is_loose(&self) -> bool {
         matches!(self, Self::Marker | Self::Cloud | Self::Structure)
@@ -191,6 +196,10 @@ fn one() -> f64 {
 
 fn is_off(value: &bool) -> bool {
     !value
+}
+
+fn is_file_seed(seed: &u32) -> bool {
+    *seed == 0
 }
 
 fn is_zero(value: &[f64; 3]) -> bool {
@@ -311,6 +320,14 @@ pub struct OwnLook {
     /// The model that stands in place of the sphere, as large as the body.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub mesh_asset: Option<String>,
+    /// The planet file that gives a planet, moon or rock its ground, in place of
+    /// the sphere. It goes before a model and materials.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub planet_asset: Option<String>,
+    /// Gives the ground of `planet_asset` other land than the file's, so that one
+    /// file serves several bodies. 0 is the file's own.
+    #[serde(default, skip_serializing_if = "is_file_seed")]
+    pub planet_seed: u32,
     /// The materials it wears. One is worn by the whole model, or by the sphere if
     /// there is no model. Several go to the parts of the model in their order, and
     /// an empty one leaves its part as the model has it.
@@ -331,16 +348,30 @@ pub struct OwnLook {
 }
 
 impl OwnLook {
-    /// The files it needs: the model and the materials.
+    /// Whether it names a planet file.
+    pub fn has_planet(&self) -> bool {
+        let planet = self.planet_asset.as_deref();
+        planet.is_some_and(|planet| !planet.trim().is_empty())
+    }
+
+    /// The files it needs: the planet, the model and the materials.
     pub fn files(&self) -> impl Iterator<Item = &str> {
         let materials = self.material_assets.iter();
-        let all = self.mesh_asset.iter().chain(materials);
+        let all = self.planet_asset.iter().chain(&self.mesh_asset);
+        let all = all.chain(materials);
         all.map(|file| file.trim()).filter(|file| !file.is_empty())
     }
 
     /// Takes one file out. The materials of the other parts keep their places.
     pub fn forget(&mut self, file: &str) {
         self.mesh_asset.take_if(|asset| asset.trim() == file);
+        if self
+            .planet_asset
+            .take_if(|asset| asset.trim() == file)
+            .is_some()
+        {
+            self.planet_seed = 0;
+        }
         for material in &mut self.material_assets {
             if material.trim() == file {
                 material.clear();

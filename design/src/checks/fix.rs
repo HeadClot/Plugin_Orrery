@@ -60,6 +60,10 @@ pub enum Fix {
     Pair,
     /// Gives it a name of its own.
     Rename,
+    /// Puts it on the ground of its planet.
+    Land,
+    /// Gives a planet the land of its file.
+    OwnLand,
 }
 
 /// Why nothing was changed.
@@ -108,6 +112,18 @@ pub fn fix(system: &mut System, finding: &Finding, random: &mut Random) -> Resul
             body.look = body.look.take().filter(|look| !look.is_empty());
         }),
         Fix::Rename => rename(&mut next, id),
+        Fix::Land => change(&mut next, id, |body| {
+            let structure = body.structure.as_mut();
+            if let Some(ground) = structure.and_then(|structure| structure.ground.as_mut()) {
+                // To the centimetre.
+                ground.height_m = (finding.km * 100_000.0).round() / 100.0;
+            }
+        }),
+        Fix::OwnLand => change(&mut next, id, |body| {
+            if let Some(look) = &mut body.look {
+                look.planet_seed = 0;
+            }
+        }),
         Fix::Pair => pair(&mut next, finding, random),
         Fix::In => {
             let start = 0.6 * finding.km / longest(&next, id);

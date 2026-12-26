@@ -258,6 +258,29 @@ fn another_model_starts_straight_and_none_leaves_nothing_behind() {
 }
 
 #[test]
+fn a_planet_file_covers_the_model_and_takes_its_seed_with_it() {
+    let mut system = halcyon();
+    let of = |system: &System, kind: Kind| {
+        let found = system.bodies.values().find(|body| body.kind == kind);
+        found.unwrap().id.clone()
+    };
+    let star = of(&system, Kind::Star);
+    assert!(shown(&system, &star, "planet").is_none());
+
+    let ids = [of(&system, Kind::Moon)];
+    assert!(shown(&system, &ids[0], "planet_seed").is_none());
+    type_in(&mut system, &ids, "planet", "assets/veyra.planet").unwrap();
+    type_in(&mut system, &ids, "planet_seed", "12").unwrap();
+    let look = system.bodies[&ids[0]].look.clone().unwrap();
+    assert_eq!(look.planet_asset.as_deref(), Some("assets/veyra.planet"));
+    assert_eq!(look.planet_seed, 12);
+    assert_eq!(look.files().collect::<Vec<_>>(), ["assets/veyra.planet"]);
+
+    type_in(&mut system, &ids, "planet", "").unwrap();
+    assert!(system.bodies[&ids[0]].look.is_none());
+}
+
+#[test]
 fn a_model_is_centred_unless_it_was_changed_meanwhile() {
     let mut system = halcyon();
     let ids = [system

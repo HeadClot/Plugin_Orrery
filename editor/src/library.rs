@@ -45,9 +45,8 @@ fn missing(project: &Path, preset: &Preset) -> Vec<String> {
     let mut missing: Vec<String> = Vec::new();
     for body in std::iter::once(&preset.body).chain(&preset.others) {
         let look = body.look.iter();
-        let look = look.flat_map(|look| look.mesh_asset.iter().chain(&look.material_assets));
-        for path in look.chain(body.content.iter()) {
-            let path = path.trim();
+        let look = look.flat_map(|look| look.files());
+        for path in look.chain(body.content.iter().map(|content| content.trim())) {
             let gone =
                 !path.is_empty() && matches!(virtual_fs::exists(&project.join(path)), Ok(false));
             if gone && !missing.iter().any(|one| one == path) {

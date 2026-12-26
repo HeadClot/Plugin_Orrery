@@ -19,7 +19,7 @@ use ui_common::in_task::InTask as _;
 
 impl StarSystemEditor {
     /// Always in sight, for choosing a model needs none of the numbers.
-    pub(super) fn own_page(&self, rows: &[Row], cx: &mut Context<Self>) -> Vec<AnyElement> {
+    pub(super) fn own_page(&mut self, rows: &[Row], cx: &mut Context<Self>) -> Vec<AnyElement> {
         let own: Vec<&Row> = rows
             .iter()
             .filter(|row| row.field.group == Group::Own)
@@ -44,7 +44,12 @@ impl StarSystemEditor {
                 });
             page.push(note.into_any_element());
         }
-        page.extend(own.iter().map(|row| self.row(row, cx).into_any_element()));
+        for row in own {
+            page.push(self.row(row, cx).into_any_element());
+            if row.field.key == "planet" {
+                page.extend(self.planet_part(cx));
+            }
+        }
         if can_centre {
             let centre = Button::new("orrery-own-centre")
                 .label(t!("Orrery.Own.Centre").to_string())
@@ -113,6 +118,7 @@ impl StarSystemEditor {
 /// The files that fit, wherever in the project they are.
 pub(crate) fn queries(kind: Asset) -> Vec<AssetQuery> {
     match kind {
+        Asset::Planet => vec![AssetQuery::extension("planet")],
         Asset::Model => vec![AssetQuery::extension("mesh")],
         Asset::Sound => ["wav", "ogg", "mp3", "flac", "sound"]
             .into_iter()

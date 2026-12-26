@@ -31,6 +31,11 @@ const BELT_GLOW: f32 = 0.35;
 /// How brightly the lamps of a structure shine.
 const LAMP_GLOW: f32 = 6.0;
 
+/// What spheres, models, shapes and rocks are drawn with.
+const MESH_CLASS: &str = "StaticMeshComponent";
+/// Draws the ground of a planet file. From Gaea, which a project can be without.
+const GROUND_CLASS: &str = "PlanetTerrainComponent";
+
 /// Fills `object`, the still empty object of a body of the solar system on
 /// `owner`.
 pub fn fill(world: &mut World, owner: Entity, object: Entity, id: &str, look: &Look) {
@@ -60,7 +65,15 @@ fn add_ball(world: &mut World, owner: Entity, object: Entity, id: &str, ball: &B
         filled(id, data, ball::fill).map(|mesh| (mesh, ball.radius_m, [0.0; 3], "Sphere"))
     };
     let made = match &ball.worn {
-        Worn::Plain => {
+        Worn::Planet {
+            asset,
+            seed,
+            radius_m,
+        } if pulsar_world_registry::world_component(GROUND_CLASS).is_some() => {
+            let ground = ground_data(asset, *seed, *radius_m);
+            Some((ComponentPayload::Json(ground), 1.0, [0.0; 3], "Ground"))
+        }
+        Worn::Plain | Worn::Planet { .. } => {
             let glow = if ball.glows { STAR_GLOW } else { ball.night };
             sphere(mesh_data(ball.color, glow))
         }
@@ -92,14 +105,19 @@ fn add_ball(world: &mut World, owner: Entity, object: Entity, id: &str, ball: &B
         rotation: ball.turn_deg,
         scale: [scale; 3],
     };
-    add_mesh(
+    let class = if name == "Ground" {
+        GROUND_CLASS
+    } else {
+        MESH_CLASS
+    };
+    add_part(
         world,
         owner,
         object,
         format!("{id}/sphere"),
         name,
         place,
-        mesh,
+        (class, mesh),
     );
 }
 
@@ -113,14 +131,14 @@ fn add_belt(world: &mut World, owner: Entity, object: Entity, id: &str, belt: &B
         scale: [belt.edges_m[1] as f32; 3],
         ..TransformValue::default()
     };
-    add_mesh(
+    add_part(
         world,
         owner,
         object,
         format!("{id}/rocks"),
         "Rocks",
         place,
-        mesh,
+        (MESH_CLASS, mesh),
     );
 }
 
@@ -142,15 +160,15 @@ fn filled(
     }
 }
 
-/// Places an object with `mesh` under the body `parent`.
-fn add_mesh(
+/// Places an object with one component under the body `parent`.
+fn add_part(
     world: &mut World,
     owner: Entity,
     parent: Entity,
     id: String,
     name: &str,
     place: TransformValue,
-    mesh: ComponentPayload,
+    (class, data): (&str, ComponentPayload),
 ) {
     let mut spawn = SpawnObject::new(name).with_id(id.clone());
     spawn.parent = Some(parent);
@@ -158,8 +176,8 @@ fn add_mesh(
     match world.spawn_object(spawn) {
         Ok(object) => {
             mark_member(world, owner, object);
-            let spec = NewInstance::new("StaticMeshComponent");
-            if let Err(error) = attach_component(world, object, spec, mesh) {
+            let spec = NewInstance::new(class);
+            if let Err(error) = attach_component(world, object, spec, data) {
                 tracing::warn!("'{id}' of a solar system stays unseen: {error}");
             }
         }
@@ -211,6 +229,16 @@ fn worn_data(color: [f32; 3], material: &str) -> Value {
     slot["imported_surface"] = surface;
     slot["material_asset"] = json!(material);
     data
+}
+
+/// Its size is in the radius, never in the scale of its object.
+fn ground_data(asset: &str, seed: u32, radius_m: f64) -> Value {
+    json!({
+        "enabled": true,
+        "radius_m": radius_m,
+        "planet_asset": asset,
+        "seed": seed,
+    })
 }
 
 /// A model of the project. Its parts are told apart as the engine does it, and

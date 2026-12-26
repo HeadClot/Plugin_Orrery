@@ -345,6 +345,12 @@ fn arrived(key: Key, system: Option<Arc<System>>) {
     };
 }
 
+/// Where the file is that a system or a level names. Looks on the disk.
+pub fn path_of(asset: &str) -> PathBuf {
+    let project = engine_state::get_project_path().unwrap_or_default();
+    helio_component::subsystems::resolve_asset_path(Path::new(&project), asset)
+}
+
 fn read(key: &Key) -> Option<Arc<System>> {
     profiling::profile_scope!("Orrery::read");
     let (project, asset) = key;

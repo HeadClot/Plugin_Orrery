@@ -14,6 +14,7 @@
 
 pub(crate) mod drag;
 pub(crate) mod own;
+mod planet;
 mod rows;
 mod simple;
 mod structure;
@@ -60,6 +61,7 @@ pub(crate) struct Inspector {
     problem_ids: Vec<BodyId>,
     folded: BTreeSet<Group>,
     simple: simple::Simple,
+    planet: planet::Planet,
     /// Reads the middle of a model for "Centre".
     centring: Option<Task<()>>,
 }

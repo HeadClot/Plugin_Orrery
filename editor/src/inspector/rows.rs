@@ -42,9 +42,10 @@ impl StarSystemEditor {
             .child(self.head(&rows, cx));
         let simple = self.simple_page(window, cx);
         let has_simple = simple.is_some();
+        let own = self.own_page(&rows, cx);
         list = list
             .children(simple)
-            .children(self.own_page(&rows, cx))
+            .children(own)
             .children(self.values_page(cx));
         if has_simple {
             list = list.child(self.advanced_line(cx));

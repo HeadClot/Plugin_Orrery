@@ -294,7 +294,7 @@ farthest they get within 30 days to 10,000 years from day 0. Click a day in the 
 
 *Tried in the editor; its tests were not all rerun.*
 
-![Making a ring station called Depot with New custom body: a name, what it starts as, then Create and place](docs/images/new-custom-body.gif)
+![Making a ring station called "depot" with New custom body: a name, what it starts as, then Create and place](docs/images/new-custom-body.gif)
 *A new kind of station, made and placed in one go.*
 
 ![Saving a planet and its two moons as a preset, then dragging it onto the map](docs/images/own-preset.gif)
@@ -353,12 +353,31 @@ They follow the same rules as the inspector, and each change to a system is one 
 2. **Origin body** puts the body the player is at in the middle of the world, where things are most exact.
 3. **Star light** lights every body from its star. It casts no shadows. *Light strength* starts at 6, and *Night light* (0.05) lets planets and moons glow a little, so that night sides are not black. Set it to 0 for black night sides.
 4. **Your own look.** Select a body on the map and open *My own look* in the inspector:
+   - *Planet* gives the body real ground, with mountains and biomes, from a `.planet` file. It needs the
+     [Gaea](https://github.com/HeadClot/Gaea) plugin. *Planet seed* gives several bodies different land from one file. It
+     goes before a model and material. Without Gaea, and in the large and near view, you see the plain ball.
+     With Gaea there are three buttons: *New planet* makes a file that suits the body, *Edit planet* opens the one it has,
+     and *Climate from the orbit* makes that planet as warm as its stars and its air keep it. If a base hangs in the air or
+     sticks in a mountain, the problem list says so and puts it on the ground. That height is for Gaea's ground: if the
+     plugin is missing later, the base does not touch the plain ball.
+
+     ![Veyra on the map, with the picture of its planet file and the three buttons in the inspector](docs/images/own-planet.png)
+
+     ![New planet gives a lava world a file of its own, and Edit planet opens it](docs/images/new-planet.gif)
+     *A new planet for a lava world. The loading is cut out.*
+
+     ![Veyra moves to a frozen orbit; Climate from the orbit freezes its planet too](docs/images/climate-from-orbit.gif)
+     *Moved to a cold orbit, then the planet takes its climate from there.*
+
+     ![Two bases are off the ground; a click on each line puts them on it](docs/images/on-the-ground.gif)
+     *Two bases are put on the ground from the problem list.*
+
    - *Material* dresses the ball in a material of your project.
    - *Model* shows a model in place of the ball, with the model's own materials. Its longest side becomes the width of the
      body. *Turn* and *Move* set it straight, and *Centre* puts its middle in the middle of the body.
-   - *Level or object* loads a `.level` file or a class there, at its own size. It goes before a model and material.
+   - *Level or object* loads a `.level` file or a class there, at its own size. It goes before a planet, model and material.
 
-   If something chosen here is missing, the problem list says so. For a model or material the plain ball is shown.
+   If something chosen here is missing, the problem list says so. For a planet, model or material the plain ball is shown.
    Link a level to one body only for now: the engine cannot show the same level twice. A class can be used on many.
 5. The map and the level are separate tabs. Changes are made on the map:
    - **From the level to the map:** select the system, or anything of a planet or moon, and press the planet button in the

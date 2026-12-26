@@ -108,13 +108,13 @@ impl System {
     pub fn ground_offset_km(&self, body: &Body) -> Option<DVec3> {
         let parent = self.stands_on(body)?;
         let ground = body.ground()?;
-        // What a model of the project or linked content looks like is not known,
-        // so there the height counts from the exact ball.
+        // What a model, a planet file or linked content of the project looks like is
+        // not known, so there the height counts from the exact ball.
         let own_model = parent.has_content()
             || parent
                 .look
                 .as_ref()
-                .is_some_and(|look| look.mesh_asset.is_some());
+                .is_some_and(|look| look.mesh_asset.is_some() || look.has_planet());
         let face = if own_model {
             1.0
         } else {

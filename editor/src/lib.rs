@@ -16,6 +16,7 @@
 //! - `level`: what the plugin does in the level editor: Create, and the ways to
 //!   the map and back.
 //! - `open`: opens a file in a tab, from anywhere.
+//! - `gaea`: what the plugin that makes planets does for a system, if it is there.
 //! - `file`: saving, changes from outside and the recovery copy.
 //! - `time`: the time bar below the map.
 //! - `pictures`: small pictures of bodies and starting points.
@@ -33,6 +34,7 @@ mod cards;
 mod connections;
 mod editing;
 mod file;
+mod gaea;
 mod galaxy;
 mod inspector;
 mod layout;

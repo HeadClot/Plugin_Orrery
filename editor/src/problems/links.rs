@@ -68,6 +68,8 @@ impl StarSystemEditor {
     /// Files may have been added or deleted meanwhile.
     pub(crate) fn forget_links(&mut self, cx: &mut Context<Self>) {
         self.problems.links.asked.clear();
+        self.problems.planets.forget();
+        self.forget_planet_picture();
         self.check_again(cx);
     }
 }
