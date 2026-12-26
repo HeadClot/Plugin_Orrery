@@ -113,6 +113,7 @@ impl StarSystemEditor {
 /// The files that fit, wherever in the project they are.
 pub(crate) fn queries(kind: Asset) -> Vec<AssetQuery> {
     match kind {
+        Asset::Planet => vec![AssetQuery::extension("planet")],
         Asset::Model => vec![AssetQuery::extension("mesh")],
         Asset::Sound => ["wav", "ogg", "mp3", "flac", "sound"]
             .into_iter()

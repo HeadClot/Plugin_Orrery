@@ -2,8 +2,8 @@
 //! project in its place.
 
 use super::{
-    as_number, degrees, field, into_text, number, write, Asset, Control, Field, Group, Number,
-    Problem, Value,
+    as_number, degrees, field, into_text, number, plain, write, Asset, Control, Field, Group,
+    Number, Problem, Range, Value,
 };
 use orrery_core::model::OwnLook;
 use orrery_core::units::Quantity;
@@ -25,6 +25,23 @@ fn set(body: &mut Body, change: impl FnOnce(&mut OwnLook)) {
 fn has_model(body: &Body) -> bool {
     let model = body.look.as_ref().and_then(|look| look.mesh_asset.as_ref());
     can_have_look(body) && model.is_some_and(|model| !model.trim().is_empty())
+}
+
+fn can_have_ground(body: &Body) -> bool {
+    body.kind.can_have_ground()
+}
+
+fn has_planet(body: &Body) -> bool {
+    let planet = body
+        .look
+        .as_ref()
+        .and_then(|look| look.planet_asset.as_ref());
+    can_have_ground(body) && planet.is_some_and(|planet| !planet.trim().is_empty())
+}
+
+/// Whether something that goes before a model and materials is there.
+fn is_covered(body: &Body) -> bool {
+    body.has_content() || has_planet(body)
 }
 
 fn has_turn(body: &Body) -> bool {
@@ -80,6 +97,50 @@ const fn metres() -> Number {
 // Free: Generate never changes them, so there is nothing to lock.
 pub(super) static FIELDS: &[Field] = &[
     field(
+        "planet",
+        Group::Own,
+        Control::Asset(Asset::Planet),
+        |_, body| {
+            let look = body.look.as_ref();
+            let planet = look.and_then(|look| look.planet_asset.clone());
+            Some(Value::Text(planet.unwrap_or_default()))
+        },
+        |_, body, value| {
+            let planet = into_text(value).trim().to_owned();
+            set(body, |look| {
+                look.planet_asset = Some(planet).filter(|planet| !planet.is_empty());
+                if look.planet_asset.is_none() {
+                    look.planet_seed = 0;
+                }
+            });
+            Ok(())
+        },
+    )
+    .only(can_have_ground)
+    .idle_when(Body::has_content)
+    .free(),
+    field(
+        "planet_seed",
+        Group::Own,
+        Control::Number(
+            number(Quantity::Plain, plain)
+                .within(|_| Range::of(0.0, f64::from(u32::MAX)))
+                .whole(),
+        ),
+        |_, body| {
+            let seed = body.look.as_ref().map_or(0, |look| look.planet_seed);
+            Some(Value::Number(f64::from(seed)))
+        },
+        |_, body, value| {
+            // Whole and in range: the field sees to that.
+            set(body, |look| look.planet_seed = as_number(&value) as u32);
+            Ok(())
+        },
+    )
+    .only(has_planet)
+    .idle_when(Body::has_content)
+    .free(),
+    field(
         "model",
         Group::Own,
         Control::Asset(Asset::Model),
@@ -109,7 +170,7 @@ pub(super) static FIELDS: &[Field] = &[
         },
     )
     .only(can_have_look)
-    .idle_when(Body::has_content)
+    .idle_when(is_covered)
     .free(),
     field(
         "material",
@@ -134,7 +195,7 @@ pub(super) static FIELDS: &[Field] = &[
         },
     )
     .only(can_have_look)
-    .idle_when(Body::has_content)
+    .idle_when(is_covered)
     .free(),
     field(
         "content",
@@ -184,7 +245,7 @@ pub(super) static FIELDS: &[Field] = &[
         |_, body, value| set_move(body, 0, &value),
     )
     .only(has_model)
-    .idle_when(Body::has_content)
+    .idle_when(is_covered)
     .free(),
     field(
         "move_y",
@@ -194,7 +255,7 @@ pub(super) static FIELDS: &[Field] = &[
         |_, body, value| set_move(body, 1, &value),
     )
     .only(has_model)
-    .idle_when(Body::has_content)
+    .idle_when(is_covered)
     .free(),
     field(
         "move_z",
@@ -204,6 +265,6 @@ pub(super) static FIELDS: &[Field] = &[
         |_, body, value| set_move(body, 2, &value),
     )
     .only(has_model)
-    .idle_when(Body::has_content)
+    .idle_when(is_covered)
     .free(),
 ];

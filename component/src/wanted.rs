@@ -92,6 +92,14 @@ pub enum Worn {
     Shape(&'static str),
     /// The sphere with this material.
     Material(String),
+    /// The ground of a planet file. A plain sphere without the plugin that draws
+    /// it.
+    Planet {
+        asset: String,
+        seed: u32,
+        /// Not shortened to 32 bits: the ground must be where the core says it is.
+        radius_m: f64,
+    },
     Model {
         asset: String,
         model: Arc<Model>,
@@ -359,7 +367,13 @@ fn ball(system: &System, body: &Body, easy: bool, model: FindModel<'_>) -> Optio
     let real_m = system.game_radius_km(body).filter(|_| solid)? * 1000.0;
     let radius_m = if easy { easy::radius_m(body) } else { real_m };
     let look = body.look.as_ref();
-    let worn = look.map_or(Worn::Plain, |look| worn(look, model));
+    let worn = match look {
+        // The large and near view shows balls of a few metres, on which mountains
+        // of their real height would be spikes.
+        Some(look) if !easy => planet(body, look, real_m).unwrap_or_else(|| worn(look, model)),
+        Some(look) => worn(look, model),
+        None => Worn::Plain,
+    };
     let turn_deg = match look {
         Some(look) if worn != Worn::Plain => look.turn_deg.map(|part| part as f32),
         _ => [0.0; 3],
@@ -374,6 +388,17 @@ fn ball(system: &System, body: &Body, easy: bool, model: FindModel<'_>) -> Optio
         night: 0.0,
         turn_deg,
         worn,
+    })
+}
+
+/// The ground of its planet file, if it has one.
+fn planet(body: &Body, look: &OwnLook, radius_m: f64) -> Option<Worn> {
+    let asset = look.planet_asset.as_deref()?.trim();
+    let has_ground = body.kind.can_have_ground() && !asset.is_empty();
+    has_ground.then(|| Worn::Planet {
+        asset: asset.to_owned(),
+        seed: look.planet_seed,
+        radius_m,
     })
 }
 

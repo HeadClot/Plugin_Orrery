@@ -234,6 +234,36 @@ fn a_look_replaces_the_plain_sphere() {
 }
 
 #[test]
+fn a_planet_file_gives_a_body_its_ground_at_its_real_size() {
+    let mut system = with_look(OwnLook {
+        planet_asset: Some("Home.planet".into()),
+        planet_seed: 7,
+        mesh_asset: Some("Rock.mesh".into()),
+        ..OwnLook::default()
+    });
+    let worn = |system: &System, choices: &Choices| {
+        let all = bodies(system, choices, &no_model);
+        named(&all, "home").look.ball.clone().expect("a ball").worn
+    };
+    let radius_m = system.game_radius_km(&system.bodies[&id("home")]);
+    let ground = Worn::Planet {
+        asset: "Home.planet".into(),
+        seed: 7,
+        radius_m: radius_m.expect("it is solid") * 1000.0,
+    };
+    assert_eq!(worn(&system, &choices("")), ground);
+
+    // Balls in the large and near view are too small for real mountains.
+    let mut easy = choices("");
+    easy.easy = true;
+    assert_eq!(worn(&system, &easy), Worn::Plain);
+
+    // A star has no ground, whatever the file says.
+    system.bodies.get_mut(&id("home")).expect("there").kind = Kind::Star;
+    assert_eq!(worn(&system, &choices("")), Worn::Plain);
+}
+
+#[test]
 fn a_missing_model_leaves_a_plain_sphere() {
     let system = with_look(OwnLook {
         mesh_asset: Some("Gone.mesh".into()),

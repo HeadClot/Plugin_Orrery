@@ -19,6 +19,8 @@ requires = [
   { id = "pulsar.audio.classes", optional = true },
   { id = "pulsar.physics.classes", optional = true },
   { id = "pulsar.physics.api", optional = true },
+  # The ground of a body that names a planet file. Without it that body is a ball.
+  { id = "pulsar.terrain.classes", optional = true },
 ]
 
 # The plugin's root crate (the package in this directory): the one place it

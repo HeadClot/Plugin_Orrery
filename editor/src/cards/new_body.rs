@@ -101,6 +101,8 @@ fn made(from: &str, name: &str, look: &str) -> Option<Preset> {
         if let Some(structure) = &mut preset.body.structure {
             structure.longest_side_m = None;
         }
+    } else if lower.ends_with(".planet") {
+        own.planet_asset = Some(look.to_owned());
     } else if lower.ends_with(".mat") || folder_of("shader_graph_save.json") {
         own.material_assets = vec![look.to_owned()];
     } else {
@@ -227,6 +229,7 @@ fn look_picker(card: &NewBodyCard, cx: &mut Context<StarSystemEditor>) -> Div {
             kinds.extend(queries(Asset::Object));
             // A structure has materials of its own in its model.
             if !man_made {
+                kinds.extend(queries(Asset::Planet));
                 kinds.extend(queries(Asset::Material));
             }
             let chosen = chosen.clone();

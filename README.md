@@ -353,12 +353,16 @@ They follow the same rules as the inspector, and each change to a system is one 
 2. **Origin body** puts the body the player is at in the middle of the world, where things are most exact.
 3. **Star light** lights every body from its star. It casts no shadows. *Light strength* starts at 6, and *Night light* (0.05) lets planets and moons glow a little, so that night sides are not black. Set it to 0 for black night sides.
 4. **Your own look.** Select a body on the map and open *My own look* in the inspector:
+   - *Planet* gives the body real ground, with mountains and biomes, from a `.planet` file. It needs the
+     [Gaea](https://github.com/HeadClot/Gaea) plugin. *Planet seed* gives several bodies different land from one file. It
+     goes before a model and material. Without Gaea, and in the large and near view, you see the plain ball. What stands on
+     the ground is placed at the body's radius, so it can float over a valley or be inside a mountain.
    - *Material* dresses the ball in a material of your project.
    - *Model* shows a model in place of the ball, with the model's own materials. Its longest side becomes the width of the
      body. *Turn* and *Move* set it straight, and *Centre* puts its middle in the middle of the body.
-   - *Level or object* loads a `.level` file or a class there, at its own size. It goes before a model and material.
+   - *Level or object* loads a `.level` file or a class there, at its own size. It goes before a planet, model and material.
 
-   If something chosen here is missing, the problem list says so. For a model or material the plain ball is shown.
+   If something chosen here is missing, the problem list says so. For a planet, model or material the plain ball is shown.
    Link a level to one body only for now: the engine cannot show the same level twice. A class can be used on many.
 5. The map and the level are separate tabs. Changes are made on the map:
    - **From the level to the map:** select the system, or anything of a planet or moon, and press the planet button in the

@@ -128,6 +128,8 @@ pub struct Number {
 /// Which files of the project a field takes.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Asset {
+    /// The ground of a planet.
+    Planet,
     Model,
     Material,
     /// A level or a class.
