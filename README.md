@@ -110,7 +110,16 @@ hand.
    git clone https://github.com/HeadClot/Plugin_Orrery plugins/vendor/orrery
    ```
 
-2. In the engine's root `Cargo.toml`, add `plugins/vendor/orrery` and its `core`, `component`, `design` and `editor`
+2. Switch the voxel plugin to [HeadClot's fork of Plugin_Voxel](https://github.com/HeadClot/Plugin_Voxel/tree/orrery-contracts).
+   Orrery requires the `pulsar.voxel.classes` and `pulsar.voxel.api` contracts, which the engine's own copy does not
+   offer yet. Without them the engine turns Orrery off. From the engine folder:
+
+   ```
+   git -C plugins/vendor/voxel fetch https://github.com/HeadClot/Plugin_Voxel orrery-contracts
+   git -C plugins/vendor/voxel checkout FETCH_HEAD
+   ```
+
+3. In the engine's root `Cargo.toml`, add `plugins/vendor/orrery` and its `core`, `component`, `design` and `editor`
    folders to `members`, and these lines to `[workspace.dependencies]`:
 
    ```toml
@@ -121,7 +130,7 @@ hand.
    orrery_editor = { path = "plugins/vendor/orrery/editor" }
    ```
 
-3. Add the plugin to the engine's list of installed plugins, in name order.
+4. Add the plugin to the engine's list of installed plugins, in name order.
 
    In `plugins/installed/Cargo.toml`, under `[dependencies]`:
 
@@ -141,7 +150,7 @@ hand.
    pub use orrery_plugin;
    ```
 
-4. Build and start the editor: `just run-linked --project-path <your project>`
+5. Build and start the editor: `just run-linked --project-path <your project>`
 
 Pulsar changes quickly. CI builds Orrery against the engine's latest `main`.
 
