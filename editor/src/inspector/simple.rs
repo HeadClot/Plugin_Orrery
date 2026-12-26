@@ -525,10 +525,15 @@ fn misplaced(body: &Body, now: Climate, cx: &mut Context<StarSystemEditor>) -> O
     let better = look.better_climate(now)?;
     let climate = |climate: Climate| text(&format!("Orrery.ClimateIn.{climate:?}"));
     let class = body.surface.as_ref()?.class.as_str();
+    let mut look = speak::choice(class);
+    // German writes its nouns with a capital inside a sentence too.
+    if !ui_common::locale().starts_with("de") {
+        look = look.to_lowercase();
+    }
     let text = t!(
         "Orrery.Simple.Misplaced",
         name = body.name,
-        look = speak::choice(class).to_lowercase(),
+        look = look,
         now = climate(now)
     );
     let button = Button::new("orrery-better-climate")
