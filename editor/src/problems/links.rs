@@ -9,7 +9,7 @@ use gpui::*;
 use orrery_component::library;
 use orrery_core::model::Jump;
 use orrery_core::{Body, System};
-use orrery_design::checks::{far_end_key, FarEnd};
+use orrery_design::checks::{far_end_key, FarEnd, NO_WAY_IN};
 use std::collections::BTreeSet;
 use std::path::Path;
 use ui_common::in_task::InTask as _;
@@ -36,7 +36,13 @@ impl StarSystemEditor {
     /// Looks for the links of the system in the background, unless they are the
     /// same as the last time.
     pub(super) fn look_for_links(&mut self, system: &System, cx: &mut Context<Self>) {
-        let asked = links_of(system);
+        let mut asked = links_of(system);
+        // A system with no way out may have none in either.
+        if system.bodies.values().all(|body| body.jump.is_none()) {
+            let project = self.project.as_ref();
+            let own = project.and_then(|project| crate::linking::asset_of(project, self.path()));
+            asked.extend(own.map(|own| format!("{WAY_IN}{own}")));
+        }
         let links = &mut self.problems.links;
         if asked == links.asked {
             return;
@@ -64,6 +70,20 @@ impl StarSystemEditor {
         self.problems.links.asked.clear();
         self.check_again(cx);
     }
+}
+
+/// The line of the set of links that asks whether any link leads to a system.
+const WAY_IN: char = '\u{2}';
+
+/// Whether there are links in the project and none leads to the file `asset`.
+fn no_way_in(project: &Path, asset: &str) -> bool {
+    let own = System::with_one_star("", orrery_core::BodyId::new("star0000"));
+    // It has no way out, so what is in it does not matter here.
+    let own = library::now(asset)
+        .map(|system| System::clone(&system))
+        .or_else(|| crate::linking::read(project, asset))
+        .unwrap_or(own);
+    crate::linking::network_now(project, asset, &own).no_way_in(asset)
 }
 
 /// What a jump point asks about its far end, as one line of the set of links. The
@@ -98,6 +118,12 @@ fn missing(project: &Path, links: BTreeSet<String>) -> BTreeSet<String> {
         links.into_iter().partition(|line| line.starts_with(JUMP));
     let wrong = jumps.iter().filter_map(|line| far_end(project, line));
     let mut wrong: BTreeSet<String> = wrong.collect();
+    let (ways, links): (BTreeSet<String>, BTreeSet<String>) =
+        links.into_iter().partition(|line| line.starts_with(WAY_IN));
+    let mut ways = ways.iter().filter_map(|line| line.strip_prefix(WAY_IN));
+    if ways.any(|asset| no_way_in(project, asset)) {
+        wrong.insert(NO_WAY_IN.to_owned());
+    }
     let mut classes = None;
     let mut is_there = |link: &String| {
         let path = link.replace('\\', "/");

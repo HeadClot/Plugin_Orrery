@@ -132,7 +132,11 @@ impl StarSystemEditor {
                         this.report_when_ready();
                         this.follow_moved(cx);
                         if let Some(body) = this.to_pick.take() {
-                            this.pick_when_open(body, cx);
+                            if std::mem::take(&mut this.to_relink) {
+                                this.pick_again(body, cx);
+                            } else {
+                                this.pick_when_open(body, cx);
+                            }
                         }
                     }
                     Err(reason) => this.content = Content::Broken(reason),

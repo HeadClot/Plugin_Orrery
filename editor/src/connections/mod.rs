@@ -334,6 +334,17 @@ impl StarSystemEditor {
         }
     }
 
+    /// Chooses again where a broken link leads, on the map of its system.
+    fn pick_again_from(&mut self, asset: String, body: BodyId, cx: &mut Context<Self>) {
+        let own = self.project.as_ref();
+        let own = own.and_then(|project| linking::asset_of(project, self.path()));
+        if own.as_deref() == Some(asset.as_str()) {
+            self.pick_again(body, cx);
+        } else {
+            crate::open::pick_again(asset, body);
+        }
+    }
+
     /// Chooses a system and brings it to the middle.
     fn go_to_system(&mut self, asset: &str, cx: &mut Context<Self>) {
         let view = &mut self.connections;

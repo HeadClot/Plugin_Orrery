@@ -61,6 +61,10 @@ pub struct StarSystemEditor {
     pub(crate) random: Random,
     /// The body to pick once the file is read: somebody asked for it in the level.
     pub(crate) to_pick: Option<BodyId>,
+    /// The body to pick also gets the card that chooses where it leads.
+    pub(crate) to_relink: bool,
+    /// The links are being looked for before a delete.
+    pub(crate) deleting: Option<Task<()>>,
     /// Where the system was at the last look: in a level or not.
     pub(crate) place: Place,
     /// What the levels were last given: the edit, and whether it is unsaved.
@@ -168,6 +172,8 @@ impl StarSystemEditor {
             history,
             random: new_random(),
             to_pick: None,
+            to_relink: false,
+            deleting: None,
             place: Place::NoLevel,
             shared: None,
             held: None,

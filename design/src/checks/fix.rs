@@ -40,6 +40,10 @@ pub enum Fix {
     Unlink,
     /// Takes a jump point's missing far end away.
     Unjump,
+    /// Keeps a jump point where it is.
+    Hold,
+    /// Moves a jump point out of what it goes round.
+    MoveOut,
     /// Do without the missing model or material.
     Undress,
     /// Moves it nearer to its parent.
@@ -91,6 +95,12 @@ pub fn fix(system: &mut System, finding: &Finding, random: &mut Random) -> Resul
         Fix::EndPair => end_pair(&mut next, id),
         Fix::Unlink => change(&mut next, id, |body| body.content = None),
         Fix::Unjump => change(&mut next, id, |body| body.jump = None),
+        Fix::Hold => change(&mut next, id, |body| {
+            if let Some(orbit) = &mut body.orbit {
+                orbit.mode = OrbitMode::Held;
+            }
+        }),
+        Fix::MoveOut => move_out(&mut next, finding),
         Fix::Undress => change(&mut next, id, |body| {
             if let Some(look) = &mut body.look {
                 look.forget(&finding.what);
@@ -151,6 +161,28 @@ fn set_round(system: &mut System, id: &BodyId, roundness: f64) {
     if let Some(orbit) = system.bodies.get_mut(id).and_then(|b| b.orbit.as_mut()) {
         orbit.roundness = roundness;
     }
+}
+
+/// Moves a jump point outward to the first good place that is well clear of
+/// what it is inside: from 1.3 times that radius.
+fn move_out(system: &mut System, finding: &Finding) -> bool {
+    let id = &finding.body;
+    let problems = misplaced(system).len();
+    let mut km = 1.3 * finding.km;
+    for _ in 0..=TRIES {
+        if km > MAX_DISTANCE_KM {
+            break;
+        }
+        if let Some(body) = system.bodies.get_mut(id) {
+            room::set_average_km(body, round_to(km, DIGITS));
+        }
+        room::balance(system, id);
+        if is_well_placed(system, id) && misplaced(system).len() < problems {
+            return true;
+        }
+        km *= STEP;
+    }
+    false
 }
 
 /// Moves a body to the good place that is nearest to `km`. Nothing else about it

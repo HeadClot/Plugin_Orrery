@@ -601,6 +601,18 @@ impl StarSystemEditor {
                         this.connections.picked = Some(picked.clone());
                         cx.notify();
                     }));
+                if let Trouble::Gone { line } = trouble {
+                    let line = &lines[line];
+                    let asset = network.nodes[line.from.node].asset.clone();
+                    let body = line.from.point.clone();
+                    let label = t!("Orrery.Jump.PickAgain").to_string();
+                    shown = shown.child(button(id("again", &row_id), label).on_click(cx.listener(
+                        move |this, _, _, cx| {
+                            cx.stop_propagation();
+                            this.pick_again_from(asset.clone(), body.clone(), cx);
+                        },
+                    )));
+                }
                 if let Some((label, request)) = fix {
                     shown = shown.child(button(id("fix", &row_id), label.to_string()).on_click(
                         cx.listener(move |this, _, _, cx| {

@@ -70,6 +70,7 @@ fn every_planted_problem_is_found_once() {
         (Check::JumpGone, "Nowhere"),
         (Check::JumpOneWay, "No return"),
         (Check::JumpInside, "Sunken"),
+        (Check::JumpMoving, "Drifter"),
     ];
     planted.sort_unstable();
     assert_eq!(found, planted);

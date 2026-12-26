@@ -161,6 +161,41 @@ impl Network {
         moved
     }
 
+    /// There are links elsewhere in the project, and none leads to `asset`.
+    /// Whether it has a way out itself is for the caller, who has the system as
+    /// it is now.
+    pub fn no_way_in(&self, asset: &str) -> bool {
+        let own = self.node_of(asset);
+        let others = self.nodes.iter().enumerate();
+        let mut jumps = others
+            .filter(|(at, _)| Some(*at) != own)
+            .flat_map(|(_, node)| node.points.iter())
+            .filter_map(|point| point.jump.as_ref())
+            .peekable();
+        jumps.peek().is_some() && !jumps.any(|jump| own.is_some() && self.target(jump) == own)
+    }
+
+    /// The names of the systems with a link to one of the bodies of `asset` that
+    /// are about to go, sorted. A link from a body that goes too does not count.
+    pub fn leading_to(&self, asset: &str, gone: &[BodyId]) -> Vec<String> {
+        let Some(own) = self.node_of(asset) else {
+            return Vec::new();
+        };
+        let leads = |at: usize, point: &Point| {
+            let goes = at == own && gone.contains(&point.id);
+            let jump = point.jump.as_ref().filter(|_| !goes);
+            jump.is_some_and(|jump| gone.contains(&jump.to_body) && self.target(jump) == Some(own))
+        };
+        let names = self
+            .nodes
+            .iter()
+            .enumerate()
+            .filter(|(at, node)| node.points.iter().any(|point| leads(*at, point)))
+            .map(|(_, node)| node.name.clone());
+        let names: std::collections::BTreeSet<String> = names.collect();
+        names.into_iter().collect()
+    }
+
     /// Every connection, each two-way pair once.
     pub fn lines(&self) -> Vec<Line> {
         let mut lines = Vec::new();
@@ -350,6 +385,25 @@ mod tests {
             unsaved: false,
             points,
         }
+    }
+
+    #[test]
+    fn links_into_a_system_are_known() {
+        let network = Network::new(vec![
+            node("a", vec![point("p", Some(("b", "q", false)))]),
+            node(
+                "b",
+                vec![point("q", None), point("u", Some(("b", "q", false)))],
+            ),
+            node("c", vec![point("r", Some(("b", "q", true)))]),
+        ]);
+        let gone = [BodyId::new("q"), BodyId::new("u")];
+        assert_eq!(network.leading_to("b", &gone), ["a", "c"]);
+        assert_eq!(network.leading_to("b", &gone[..1]), ["a", "b", "c"]);
+        assert!(network.no_way_in("a"));
+        assert!(!network.no_way_in("b"));
+        let alone = Network::new(vec![node("a", vec![]), node("b", vec![])]);
+        assert!(!alone.no_way_in("a"));
     }
 
     #[test]

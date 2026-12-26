@@ -3,7 +3,7 @@
 
 use super::{Check, Finding, Fix};
 use orrery_core::model::Jump;
-use orrery_core::{Body, Kind, System};
+use orrery_core::{Body, Kind, OrbitMode, System};
 use std::collections::BTreeSet;
 
 /// What is wrong with the far end of a jump point.
@@ -40,7 +40,16 @@ impl FarEnd {
     }
 }
 
+/// The name under which `missing` says that no other system has a link to this
+/// one, while there are links elsewhere in the project.
+pub const NO_WAY_IN: &str = "jump no way in";
+
 pub(super) fn check(system: &System, missing: &BTreeSet<String>, found: &mut Vec<Finding>) {
+    let has_way_out = system.bodies.values().any(|body| body.jump.is_some());
+    let middle = system.bodies.values().find(|body| body.parent.is_none());
+    if let Some(middle) = middle.filter(|_| !has_way_out && missing.contains(NO_WAY_IN)) {
+        found.push(Finding::new(Check::JumpAlone, middle));
+    }
     for body in system.bodies.values() {
         let Some(jump) = &body.jump else { continue };
         // Both ends in this system: what is on screen counts, not the file.
@@ -63,6 +72,10 @@ pub(super) fn check(system: &System, missing: &BTreeSet<String>, found: &mut Vec
             }
             None => {}
         }
+        let moving = body.orbit.as_ref();
+        if moving.is_some_and(|orbit| orbit.mode == OrbitMode::Moving) {
+            found.push(Finding::new(Check::JumpMoving, body).fixed_by(Fix::Hold));
+        }
         let parent = body.parent.as_ref().and_then(|id| system.body(id));
         // A structure inside its parent is already reported as one.
         let parent = parent.filter(|_| body.kind != Kind::Structure);
@@ -73,7 +86,8 @@ pub(super) fn check(system: &System, missing: &BTreeSet<String>, found: &mut Vec
         });
         if let Some((parent, distance, radius)) = inside {
             let finding = Finding::new(Check::JumpInside, body);
-            found.push(finding.with(parent).at(distance, radius));
+            let finding = finding.with(parent).at(distance, radius);
+            found.push(finding.fixed_by(Fix::MoveOut));
         }
     }
 }

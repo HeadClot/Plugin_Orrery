@@ -116,7 +116,7 @@ pub(crate) fn tools() -> Vec<AiToolDefinition> {
         ),
         tool(
             DELETE,
-            "Deletes one body of the open solar system, together with everything that goes round it. One step to undo. Answers with the bodies that were deleted and those that got a new parent. Refuses locked bodies and the middle of the system.",
+            "Deletes one body of the open solar system, together with everything that goes round it. One step to undo. Answers with the bodies that were deleted and those that got a new parent, and in links_broken_from the systems whose links now lead nowhere. Refuses locked bodies and the middle of the system.",
             json!({
                 "body": { "type": "string", "description": "Id or name." },
                 "keep_children": { "type": "boolean", "description": "true: what goes round it stays, and goes round its parent instead. Default: false." }
@@ -206,7 +206,7 @@ pub(crate) fn run(file: &Path, tool: &str, arguments: Value) -> Result<Value, St
         LIST => in_tab(file, move |tab, _| tab.told_bodies(&asked)),
         ADD => in_tab(file, move |tab, cx| tab.add_for_assistant(&asked, cx)),
         EDIT => in_tab(file, move |tab, cx| tab.edit_for_assistant(&asked, cx)),
-        DELETE => in_tab(file, move |tab, cx| tab.delete_for_assistant(&asked, cx)),
+        DELETE => delete(file, asked),
         CHECK => in_tab(file, |tab, cx| {
             Ok(json!({ "problems": tab.problems_as_json(None, cx) }))
         }),
@@ -299,6 +299,21 @@ fn find_tab(file: Option<&Path>, cx: &mut App) -> Result<Entity<StarSystemEditor
             ))
         }
     }
+}
+
+/// What is needed to tell which links a delete broke: the project, the file, the
+/// system as it was, and the bodies that are gone.
+type Broke = (PathBuf, String, System, Vec<BodyId>);
+
+/// Deletes a body and names the systems whose links that broke. The other files
+/// are read here, on the call's own thread.
+fn delete(file: Option<PathBuf>, asked: Asked) -> Result<Value, String> {
+    let (mut answer, broke) = in_tab(file, move |tab, cx| tab.delete_for_assistant(&asked, cx))?;
+    if let Some((project, asset, before, gone)) = broke {
+        let network = linking::network_now(&project, &asset, &before);
+        answer["links_broken_from"] = json!(network.leading_to(&asset, &gone));
+    }
+    Ok(answer)
 }
 
 /// Keeps a body as a preset. The file is written here, on the call's own thread,
@@ -644,16 +659,24 @@ impl StarSystemEditor {
         &mut self,
         asked: &Asked,
         cx: &mut Context<Self>,
-    ) -> Result<Value, String> {
+    ) -> Result<(Value, Option<Broke>), String> {
         self.finish_typing(cx);
         let keep_children = asked.flag("keep_children")?;
         let body = asked.text("body").ok_or("Say which body to delete.")?;
         let id = self.with_system(|system| assist::find(system, body))?;
         let name = self.name_of(std::slice::from_ref(&id));
+        let before = self.with_system(|system| Ok(system.clone()))?;
         let delete =
             |system: &mut System, _: &mut Random| assist::remove(system, &id, keep_children);
-        self.edit(What::Delete, name, delete, cx)
-            .ok_or("No solar system is open.")?
+        let answer = self
+            .edit(What::Delete, name, delete, cx)
+            .ok_or("No solar system is open.")??;
+        let gone = crate::editing::goes(&before, std::slice::from_ref(&id), keep_children);
+        let broke = self.project.clone().and_then(|project| {
+            let asset = linking::asset_of(&project, self.path())?;
+            Some((project, asset, before, gone))
+        });
+        Ok((answer, broke))
     }
 
     /// The body as it is now, with its problems. Without a body, the system.
