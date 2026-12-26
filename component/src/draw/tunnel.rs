@@ -49,7 +49,13 @@ impl TunnelPass {
             device,
             concat!(include_str!("common.wgsl"), include_str!("tunnel.wgsl")),
         );
-        let kit = parts::Kit::new(device, &shader, format, "ride_fs", std::mem::size_of::<Uniforms>() as u64);
+        let kit = parts::Kit::new(
+            device,
+            &shader,
+            format,
+            "ride_fs",
+            std::mem::size_of::<Uniforms>() as u64,
+        );
         Self {
             kit,
             picture: parts::Picture::default(),

@@ -558,7 +558,10 @@ pub struct Jump {
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub unstable: bool,
     /// How unstable, 0 to 100: how much comes at a ship, and how hard it hits.
-    #[serde(default = "Jump::instability", skip_serializing_if = "Jump::is_instability")]
+    #[serde(
+        default = "Jump::instability",
+        skip_serializing_if = "Jump::is_instability"
+    )]
     pub instability: f64,
     /// How long it stays open, and then shut.
     #[serde(default = "Jump::open", skip_serializing_if = "Jump::is_open")]

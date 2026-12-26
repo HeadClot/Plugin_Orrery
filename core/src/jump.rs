@@ -524,6 +524,8 @@ mod tests {
             locked: false,
             hidden: false,
             far_ready: true,
+            unstable: false,
+            shut: false,
         }
     }
 

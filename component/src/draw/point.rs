@@ -59,7 +59,13 @@ impl PointPass {
             concat!(include_str!("common.wgsl"), include_str!("point.wgsl")),
         );
         Self {
-            kit: parts::Kit::new(device, &shader, format, "point_fs", std::mem::size_of::<Uniforms>() as u64),
+            kit: parts::Kit::new(
+                device,
+                &shader,
+                format,
+                "point_fs",
+                std::mem::size_of::<Uniforms>() as u64,
+            ),
             picture: parts::Picture::default(),
             size: (1, 1),
             linear: format.is_srgb(),
