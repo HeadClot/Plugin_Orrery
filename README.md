@@ -398,9 +398,21 @@ Where each system sits is kept in one file of the project, `assets/galaxy.galaxy
 only: links stay in the system files, so the two cannot disagree. Moving a system writes it at once, and *Undo* in
 *Connections* takes the move back. Until the first move there is no file.
 
+![Dragging Sol in the Connections view: the distances on its links change as it moves, and the inspector shows its place](docs/images/galaxy-move.gif)
+
 - The distance is shown on each link (*Distances*), over a light year grid (*Grid*).
 - Choose a system to type its place, or to see the nearest ones. Shift-click a second system to measure to it.
+
+  ![A dashed line from Twin suns to Outpost, with 7.38 light years on it and in the inspector](docs/images/galaxy-measure.png)
+
 - *Arrange* asks first once there is a file, because it changes every distance.
+
+  ![Arrange asks, moves every system, and Undo takes it back](docs/images/galaxy-arrange.gif)
+
+- A system file that is gone leaves a broken link and a place in the galaxy file, each with a button to clear it.
+
+  ![The problem list after a system file was deleted: Unlink for the link and Remove for its place](docs/images/galaxy-missing.png)
+
 - In a game, the nodes *Get Star System Place*, *Is Star System Placed* and *Get Distance Between Systems* read the
   file. From Rust: `orrery_component::galaxy`.
 

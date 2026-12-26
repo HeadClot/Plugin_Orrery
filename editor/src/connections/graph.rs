@@ -556,13 +556,26 @@ impl StarSystemEditor {
                 .text_color(tone)
                 .child(text)
         };
+        // A distance sits on its line, so it covers what is behind it.
+        let tag = |at: DVec2, text: String, tone: Rgba| {
+            div()
+                .absolute()
+                .left(px((at.x - 90.0) as f32))
+                .top(px(at.y as f32))
+                .w(px(180.0))
+                .flex()
+                .justify_center()
+                .text_xs()
+                .text_color(tone)
+                .child(div().px_1().rounded_sm().bg(rgb(BACKGROUND)).child(text))
+        };
         let search = view.search.read(cx).value().to_lowercase();
         let mut labels = Vec::new();
         if let Some((from, to, far)) = self.measured() {
             let middle = (self.place(&from) + self.place(&to)) * 0.5;
             let at = self.screen(middle) - DVec2::new(0.0, 8.0);
             let text = t!("Orrery.Net.Ly", far = format!("{far:.2}")).to_string();
-            labels.push(label(at, text, rgb(YELLOW)));
+            labels.push(tag(at, text, rgb(YELLOW)));
         }
         for node in &view.network.nodes {
             let chosen = view.picked == Some(Picked::System(node.asset.clone()));
@@ -603,9 +616,15 @@ impl StarSystemEditor {
                 if view.distances || near {
                     let to = &view.network.nodes[to.node].asset;
                     let far = distance(self.place_of(from), self.place_of(to));
-                    let at = self.screen(drawn.middle().0) - DVec2::new(0.0, 8.0);
+                    // The arrow of a one-way link has the middle.
+                    let spot = if drawn.line.two_way {
+                        drawn.middle().0
+                    } else {
+                        drawn.points[drawn.points.len() / 4]
+                    };
+                    let at = self.screen(spot) - DVec2::new(0.0, 8.0);
                     let text = t!("Orrery.Net.Ly", far = format!("{far:.2}")).to_string();
-                    labels.push(label(at, text, rgb(if near { 0x93c5fd } else { 0x94a3b8 })));
+                    labels.push(tag(at, text, rgb(if near { 0x93c5fd } else { 0x94a3b8 })));
                 }
             }
             if drawn.line.hidden {
