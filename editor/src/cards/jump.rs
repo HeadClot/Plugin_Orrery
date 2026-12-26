@@ -1,19 +1,17 @@
-//! "Leads to": the other end of a jump point. The open system is edited as
-//! always, as one step to undo. The other system is another file, which is
-//! changed on the disk, and only when nothing there waits to be saved.
+//! "Leads to": the other end of a jump point. Both ends are changed by
+//! `crate::linking`, which also serves the *Connections* view.
 
 use super::{answers, frame, problem, row, Card};
-use crate::StarSystemEditor;
+use crate::{linking, StarSystemEditor};
 use editor_task_queue::{TaskDescription, TaskDuration};
-use engine_fs::virtual_fs;
 use gpui::*;
 use orrery_component::library;
-use orrery_core::model::Jump;
 use orrery_core::{BodyId, Random, System};
-use orrery_design::edits::jump::{can_link, make_point, set};
+use orrery_design::edits::jump::{can_link, set};
 use orrery_design::edits::What;
+use orrery_design::linking::{End, Request};
 use rust_i18n::t;
-use std::path::{Path, PathBuf};
+use std::path::Path;
 use ui::button::{Button, ButtonVariants as _};
 use ui::menu::PopupMenuItem;
 use ui::{h_flex, v_flex, ActiveTheme as _, Sizable as _};
@@ -51,14 +49,6 @@ impl JumpCard {
     }
 }
 
-/// The text of a system file, as it is read.
-pub(crate) fn read(project: &Path, asset: &str) -> Option<System> {
-    let path = project.join(asset);
-    let text = virtual_fs::read_to_string(&path).ok()?;
-    let system = orrery_core::from_text(&text).ok()?.system;
-    Some(system)
-}
-
 fn points(system: &System) -> Vec<(BodyId, String)> {
     let linkable = system.bodies.values().filter(|body| can_link(body));
     linkable
@@ -67,111 +57,17 @@ fn points(system: &System) -> Vec<(BodyId, String)> {
 }
 
 /// Every system file of the project, by name.
-fn all_systems(project: &Path) -> Vec<Far> {
-    let mut folders = vec![project.to_path_buf()];
-    let mut found = Vec::new();
-    while let Some(folder) = folders.pop() {
-        for entry in virtual_fs::list_dir(&folder).into_iter().flatten() {
-            let path = folder.join(&entry.name);
-            let name = entry.name;
-            if entry.is_dir {
-                // Build output and the engine's own folders hold copies.
-                if !name.starts_with('.') && name != "target" {
-                    folders.push(path);
-                }
-            } else if library::is_system_file(&path) {
-                let Some(asset) = asset_of(project, &path) else {
-                    continue;
-                };
-                if let Some(system) = read(project, &asset) {
-                    found.push(Far {
-                        points: points(&system),
-                        name: system.name,
-                        asset,
-                    });
-                }
-            }
-        }
-    }
+fn by_name(project: &Path) -> Vec<Far> {
+    let mut found: Vec<Far> = linking::all_systems(project)
+        .into_iter()
+        .map(|(asset, system)| Far {
+            points: points(&system),
+            name: system.name,
+            asset,
+        })
+        .collect();
     found.sort_by(|a, b| a.name.cmp(&b.name).then_with(|| a.asset.cmp(&b.asset)));
     found
-}
-
-/// The path of a file as a project writes it.
-fn asset_of(project: &Path, path: &Path) -> Option<String> {
-    let rest = path.strip_prefix(project).unwrap_or(path);
-    rest.is_relative()
-        .then(|| rest.to_string_lossy().replace('\\', "/"))
-}
-
-/// Writes a whole file or nothing.
-fn write(path: &Path, system: &System) -> Result<(), String> {
-    let text = orrery_core::to_text(system).map_err(|error| error.to_string())?;
-    virtual_fs::write_file_atomically(path, text.as_bytes()).map_err(|error| error.to_string())
-}
-
-/// What the far end needs to know about the near one.
-struct Near {
-    system_id: String,
-    asset: String,
-    system_name: String,
-    body: BodyId,
-}
-
-/// Gives the far end its point and its way back, in its own file. Returns the
-/// link for the near end.
-fn link_far_end(
-    project: &Path,
-    asset: &str,
-    point: Option<BodyId>,
-    two_way: bool,
-    near: &Near,
-) -> Result<Jump, String> {
-    let path: PathBuf = project.join(asset);
-    if library::is_unsaved(&path) {
-        return Err(t!("Orrery.Jump.Unsaved", file = asset).to_string());
-    }
-    let mut far = read(project, asset).ok_or_else(|| t!("Orrery.Jump.Unreadable").to_string())?;
-    let before = far.clone();
-    let id = match point {
-        Some(id) => id,
-        None => make_point(
-            &mut far,
-            &near.system_name,
-            &mut crate::editing::new_random(),
-        )
-        .ok_or_else(|| t!("Orrery.Jump.Unreadable").to_string())?,
-    };
-    let body = far.body(&id);
-    let body = body.ok_or_else(|| t!("Orrery.Jump.Gone").to_string())?;
-    if two_way {
-        let elsewhere = body
-            .jump
-            .as_ref()
-            .is_some_and(|back| back.to_body != near.body || back.to_system_asset != near.asset);
-        if elsewhere {
-            return Err(t!("Orrery.Jump.Taken", name = body.name).to_string());
-        }
-        let back = Jump {
-            to_system_id: near.system_id.clone(),
-            to_system_asset: near.asset.clone(),
-            to_body: near.body.clone(),
-            two_way: true,
-            ..Default::default()
-        };
-        set(&mut far, &id, Some(back));
-    }
-    if far != before {
-        write(&path, &far)?;
-        library::changed(&path);
-    }
-    Ok(Jump {
-        to_system_id: far.id,
-        to_system_asset: asset.to_owned(),
-        to_body: id,
-        two_way,
-        ..Default::default()
-    })
 }
 
 impl StarSystemEditor {
@@ -187,7 +83,7 @@ impl StarSystemEditor {
         let about = TaskDescription::new("Find star systems", "orrery", TaskDuration::Short);
         let reading = cx.in_task(
             about,
-            move |_| all_systems(&project),
+            move |_| by_name(&project),
             |this, systems, cx| {
                 if let Some(Card::Jump(card)) = &mut this.card {
                     card.systems = Some(systems);
@@ -220,37 +116,28 @@ impl StarSystemEditor {
             card.point.clone(),
             card.two_way,
         );
-        let (Some(project), Some(map)) = (self.project.clone(), self.map().cloned()) else {
+        let Some(project) = self.project.clone() else {
             return;
         };
-        let Some(own) = asset_of(&project, self.path()) else {
+        let Some(own) = linking::asset_of(&project, self.path()) else {
             return;
         };
-        let near = {
-            let map = map.borrow();
-            Near {
-                system_id: map.system().id.clone(),
+        let request = Request::Link {
+            from: End {
                 asset: own,
-                system_name: map.system().name.clone(),
-                body: id.clone(),
-            }
+                body: Some(id),
+            },
+            to: End { asset, body: point },
+            two_way,
         };
-        if library::is_same_file(&project.join(&asset), self.path()) {
-            self.close_card(cx);
-            self.link_within(near, point, two_way, cx);
-            return;
-        }
-        let about = TaskDescription::new("Link jump point", "orrery", TaskDuration::Short);
-        cx.in_task(
-            about,
-            move |_| link_far_end(&project, &asset, point, two_way, &near),
-            move |this, done, cx| match done {
-                Ok(jump) => {
+        self.change_links(
+            vec![request],
+            |this, outcome, cx| match outcome {
+                Ok(others) => {
                     this.close_card(cx);
-                    let name = this.name_of(std::slice::from_ref(&id));
-                    let link = |system: &mut System, _: &mut Random| set(system, &id, Some(jump));
-                    this.edit(What::Jump, name, link, cx);
-                    this.forget_links(cx);
+                    if others > 0 {
+                        this.say(t!("Orrery.Jump.OtherUnsaved").to_string(), cx);
+                    }
                 }
                 Err(why) => {
                     if let Some(Card::Jump(card)) = &mut this.card {
@@ -259,40 +146,8 @@ impl StarSystemEditor {
                     }
                 }
             },
-        )
-        .detach();
-    }
-
-    /// A shortcut inside this system: both ends are one step to undo.
-    fn link_within(
-        &mut self,
-        near: Near,
-        point: Option<BodyId>,
-        two_way: bool,
-        cx: &mut Context<Self>,
-    ) {
-        let name = self.name_of(std::slice::from_ref(&near.body));
-        let link = |system: &mut System, random: &mut Random| {
-            let to = match point {
-                Some(to) => Some(to),
-                None => make_point(system, &near.system_name, random),
-            };
-            let Some(to) = to.filter(|to| *to != near.body) else {
-                return;
-            };
-            let jump = |to_body: BodyId, two_way| Jump {
-                to_system_id: near.system_id.clone(),
-                to_system_asset: near.asset.clone(),
-                to_body,
-                two_way,
-                ..Default::default()
-            };
-            set(system, &near.body, Some(jump(to.clone(), two_way)));
-            if two_way {
-                set(system, &to, Some(jump(near.body.clone(), true)));
-            }
-        };
-        self.edit(What::Jump, name, link, cx);
+            cx,
+        );
     }
 
     /// Takes the link away at this end. The problem list of the other system
@@ -368,10 +223,21 @@ impl StarSystemEditor {
                 this.unlink_jump(body_id.clone(), cx);
             }));
         let change = choose(t!("Orrery.Jump.Change").to_string(), cx);
+        let point = id.clone();
+        let play = Button::new("orrery-jump-play")
+            .label(t!("Orrery.Jump.Play").to_string())
+            .small()
+            .outline()
+            .tooltip(t!("Orrery.Jump.PlayTip").to_string())
+            .on_click(cx.listener(move |this, _, _, cx| {
+                this.finish_typing(cx);
+                this.play_look(point.clone());
+            }));
         Some(
             section
                 .child(div().child(to))
-                .child(h_flex().gap_1().child(go).child(change).child(unlink)),
+                .child(h_flex().gap_1().child(go).child(change).child(unlink))
+                .child(h_flex().child(play)),
         )
     }
 }

@@ -1,0 +1,313 @@
+//! *Connections*: every system of the project as a node and every link as a line.
+//! It takes the place of the map in the same panels, so saved layouts stay as
+//! they are.
+//!
+//! - [`graph`]: the graph in the middle, and the card that makes a link.
+//! - [`panels`]: the list, the inspector and the problems beside it.
+//! - [`places`]: where the designer put the nodes, kept in the editor's settings.
+//!
+//! The network is plain data from `orrery_design::network`, read in a task from
+//! every system file. Changes go through `crate::linking`.
+
+mod graph;
+mod panels;
+mod places;
+
+use crate::{linking, StarSystemEditor};
+use editor_task_queue::{TaskDescription, TaskDuration};
+use glam::DVec2;
+use gpui::*;
+use orrery_core::BodyId;
+use orrery_design::linking::Request;
+use orrery_design::network::{self, Network};
+use rust_i18n::t;
+use std::cell::Cell;
+use std::collections::{BTreeMap, BTreeSet};
+use std::rc::Rc;
+use ui::input::InputState;
+use ui_common::in_task::InTask as _;
+
+/// What is chosen in the view.
+#[derive(Clone, Debug, PartialEq)]
+pub(crate) enum Picked {
+    System(String),
+    /// A line, by the file and point it starts at.
+    Line(String, BodyId),
+}
+
+/// What the mouse is doing while a button is down.
+enum Pull {
+    Pan(DVec2),
+    Node {
+        asset: String,
+        /// From the pointer to the node, in the graph.
+        offset: DVec2,
+        moved: bool,
+    },
+    Link {
+        from: String,
+        /// Where the pointer is, in the graph.
+        to: DVec2,
+    },
+}
+
+/// The card that comes up when a link was dragged.
+struct LinkCard {
+    from: String,
+    to: String,
+    /// `None` makes a new point.
+    from_point: Option<BodyId>,
+    to_point: Option<BodyId>,
+    two_way: bool,
+    /// Where the drag ended, from the corner of the graph.
+    at: DVec2,
+}
+
+pub(crate) struct Connections {
+    pub(crate) on: bool,
+    network: Network,
+    /// The network has been read at least once.
+    loaded: bool,
+    places: BTreeMap<String, [f64; 2]>,
+    pan: DVec2,
+    zoom: f64,
+    /// All of it has been brought into view once.
+    fitted: bool,
+    picked: Option<Picked>,
+    pull: Option<Pull>,
+    card: Option<LinkCard>,
+    pub(crate) search: Entity<InputState>,
+    /// Where the graph was last drawn.
+    area: Rc<Cell<Bounds<Pixels>>>,
+    /// Why the last change could not be made.
+    problem: Option<String>,
+    /// The state of the open system the network was read with.
+    seen: Option<u64>,
+    /// Moved files that were already pointed at, so that a failure is not
+    /// tried for ever.
+    followed: BTreeSet<(String, BodyId)>,
+    reading: Option<Task<()>>,
+}
+
+impl Connections {
+    pub(crate) fn new(search: Entity<InputState>) -> Self {
+        Self {
+            on: false,
+            network: Network::default(),
+            loaded: false,
+            places: BTreeMap::new(),
+            pan: DVec2::ZERO,
+            zoom: 1.0,
+            fitted: false,
+            picked: None,
+            pull: None,
+            card: None,
+            search,
+            area: Rc::default(),
+            problem: None,
+            seen: None,
+            followed: BTreeSet::new(),
+            reading: None,
+        }
+    }
+
+    fn name_of(&self, asset: &str) -> String {
+        let at = self.network.node_of(asset);
+        at.map_or_else(
+            || asset.to_owned(),
+            |at| self.network.nodes[at].name.clone(),
+        )
+    }
+}
+
+impl StarSystemEditor {
+    /// Shows the map or the connections.
+    pub(crate) fn show_connections(&mut self, on: bool, cx: &mut Context<Self>) {
+        if self.connections.on == on {
+            return;
+        }
+        self.finish_typing(cx);
+        self.close_card(cx);
+        self.connections.on = on;
+        self.connections.card = None;
+        self.connections.pull = None;
+        if on {
+            self.read_network(cx);
+        }
+        cx.notify();
+    }
+
+    /// Reads the network again when the open system changed, also by undo.
+    pub(crate) fn fresh_network(&mut self, cx: &mut Context<Self>) {
+        if !self.connections.on {
+            return;
+        }
+        let edits = self.map().map(|map| map.borrow().edits());
+        if edits != self.connections.seen {
+            self.connections.seen = edits;
+            self.read_network(cx);
+        }
+    }
+
+    /// Reads every system of the project, in the background.
+    pub(crate) fn read_network(&mut self, cx: &mut Context<Self>) {
+        let Some(project) = self.project.clone() else {
+            return;
+        };
+        let this = cx.entity();
+        // Later: this tab is one of those that are read, and it is in use now.
+        cx.defer(move |cx| {
+            let open = linking::open_systems(&project, cx);
+            this.update(cx, |this, cx| {
+                let about =
+                    TaskDescription::new("Read jump connections", "orrery", TaskDuration::Short);
+                let open: Vec<_> = open
+                    .into_iter()
+                    .map(|(asset, (_, system, unsaved))| (asset, system, unsaved))
+                    .collect();
+                this.connections.reading = Some(cx.in_task(
+                    about,
+                    move |_| {
+                        let mut all = linking::all_systems(&project);
+                        let mut unsaved = BTreeSet::new();
+                        // What is open counts, not what is in the file.
+                        for (asset, system, changed) in open {
+                            if changed {
+                                unsaved.insert(asset.clone());
+                            }
+                            all.insert(asset, system);
+                        }
+                        let network = linking::network_of(&all, |asset| unsaved.contains(asset));
+                        (network, places::read(&project))
+                    },
+                    |this, (network, remembered), cx| this.take_network(network, remembered, cx),
+                ));
+            });
+        });
+    }
+
+    fn take_network(
+        &mut self,
+        network: Network,
+        mut remembered: BTreeMap<String, [f64; 2]>,
+        cx: &mut Context<Self>,
+    ) {
+        let view = &mut self.connections;
+        view.reading = None;
+        // What is on screen stays where it is.
+        remembered.extend(view.places.iter().map(|(a, p)| (a.clone(), *p)));
+        let places = network::places(&network, &remembered);
+        view.places = network
+            .nodes
+            .iter()
+            .map(|node| node.asset.clone())
+            .zip(places)
+            .collect();
+        let moved: Vec<Request> = network
+            .moved()
+            .into_iter()
+            .filter(|(asset, body, _)| view.followed.insert((asset.clone(), body.clone())))
+            .map(|(asset, body, to)| Request::Repath { asset, body, to })
+            .collect();
+        view.network = network;
+        view.loaded = true;
+        cx.notify();
+        if !moved.is_empty() {
+            self.network_change(moved, cx);
+        }
+    }
+
+    /// Makes a change of links that was asked for in the view.
+    fn network_change(&mut self, requests: Vec<Request>, cx: &mut Context<Self>) {
+        self.connections.problem = None;
+        self.change_links(
+            requests,
+            |this, outcome, cx| {
+                match outcome {
+                    Ok(0) => {}
+                    Ok(_) => this.say(t!("Orrery.Jump.OtherUnsaved").to_string(), cx),
+                    Err(why) => this.connections.problem = Some(why),
+                }
+                this.read_network(cx);
+                cx.notify();
+            },
+            cx,
+        );
+    }
+
+    /// Opens a system in its map.
+    fn open_system(&mut self, asset: String, body: Option<BodyId>, cx: &mut Context<Self>) {
+        let own = self.project.as_ref();
+        let own = own.and_then(|project| linking::asset_of(project, self.path()));
+        if own.as_deref() == Some(asset.as_str()) {
+            self.show_connections(false, cx);
+            if let Some(body) = body {
+                self.pick_when_open(body, cx);
+            }
+        } else {
+            crate::open::open_map(asset, body);
+        }
+    }
+
+    /// Chooses a system and brings it to the middle.
+    fn go_to_system(&mut self, asset: &str, cx: &mut Context<Self>) {
+        let view = &mut self.connections;
+        if let Some(place) = view.places.get(asset) {
+            view.pan = -DVec2::from_array(*place) * view.zoom;
+        }
+        view.picked = Some(Picked::System(asset.to_owned()));
+        cx.notify();
+    }
+
+    /// Lays the whole network out again.
+    pub(crate) fn arrange_network(&mut self, cx: &mut Context<Self>) {
+        let view = &mut self.connections;
+        let places = network::places(&view.network, &BTreeMap::new());
+        view.places = view
+            .network
+            .nodes
+            .iter()
+            .map(|node| node.asset.clone())
+            .zip(places)
+            .collect();
+        self.keep_places(cx);
+        self.fit_network(cx);
+    }
+
+    /// Brings every system into view.
+    pub(crate) fn fit_network(&mut self, cx: &mut Context<Self>) {
+        let view = &mut self.connections;
+        let size = view.area.get().size;
+        let size = DVec2::new(
+            f64::from(f32::from(size.width)),
+            f64::from(f32::from(size.height)),
+        );
+        if view.places.is_empty() || size.x <= 0.0 {
+            return;
+        }
+        let (mut low, mut high) = (DVec2::INFINITY, DVec2::NEG_INFINITY);
+        for place in view.places.values() {
+            low = low.min(DVec2::from_array(*place));
+            high = high.max(DVec2::from_array(*place));
+        }
+        // Room for the ghost of a broken link and for the names.
+        high.x += 150.0;
+        let wide = (high - low).max(DVec2::ONE);
+        view.zoom = ((size.x - 90.0) / wide.x)
+            .min((size.y - 110.0) / wide.y)
+            .clamp(graph::LEAST_ZOOM, 1.4);
+        view.pan = -(low + high) * 0.5 * view.zoom;
+        view.fitted = true;
+        cx.notify();
+    }
+
+    /// Writes where the nodes are.
+    fn keep_places(&mut self, _cx: &mut Context<Self>) {
+        let Some(project) = self.project.clone() else {
+            return;
+        };
+        let places = self.connections.places.clone();
+        let about = TaskDescription::new("Keep node places", "orrery", TaskDuration::Short);
+        editor_task_queue::global().submit(about, move |_| places::write(&project, places));
+    }
+}

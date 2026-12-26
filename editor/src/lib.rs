@@ -7,6 +7,8 @@
 //! - `toolbar`, `menus`, `cards`: its buttons, right-click menu and small forms.
 //! - `palette`, `outliner`, `inspector`: the panels beside the map.
 //! - `library`: the project's own presets.
+//! - `linking`: reading the project's systems and changing links between them.
+//! - `connections`: the view of every system and the links between them.
 //! - `actions`: every command, with the keys it has at first.
 //! - `pointer`: what the mouse does to the map.
 //! - `editing`: what can be done to the system, each one step to undo.
@@ -28,12 +30,14 @@ rust_i18n::i18n!("locales", fallback = "en");
 mod actions;
 mod assistant;
 mod cards;
+mod connections;
 mod editing;
 mod file;
 mod inspector;
 mod layout;
 pub mod level;
 mod library;
+mod linking;
 mod map;
 mod menus;
 mod open;

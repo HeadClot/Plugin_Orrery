@@ -10,12 +10,78 @@ use crate::edits::parent::{reparent, Keep, Refusal};
 use crate::edits::room::with_everything_below;
 use crate::fields::{self, Control, Note, Shown, Typed, Value as Held};
 use crate::grab;
+use crate::network::{Network, State};
 use crate::presets::Preset;
 use orrery_core::{BodyId, Random, System};
 use serde_json::{json, Map, Value};
 
 /// The fields that a list of all bodies shows. The rest is there for one body.
 const IN_LISTS: [&str; 3] = ["average_distance", "radius", "mass"];
+
+/// Finds a system of the project by the path of its file or by its name.
+pub fn find_system(
+    systems: &std::collections::BTreeMap<String, System>,
+    wanted: &str,
+) -> Result<String, String> {
+    let wanted = wanted.trim();
+    if systems.contains_key(wanted) {
+        return Ok(wanted.to_owned());
+    }
+    let mut named = systems
+        .iter()
+        .filter(|(_, system)| system.name.to_lowercase() == wanted.to_lowercase());
+    match (named.next(), named.next()) {
+        (Some((asset, _)), None) => Ok(asset.clone()),
+        (Some(_), Some(_)) => Err(format!(
+            "Several systems are called \"{wanted}\". Give the file's path."
+        )),
+        (None, _) => Err(format!("There is no system \"{wanted}\".")),
+    }
+}
+
+/// The network as an assistant reads it. `own` is the open system.
+pub fn connections(network: &Network, own: &str) -> Value {
+    let lines = network.lines();
+    let name = |at: usize| network.nodes[at].name.as_str();
+    let point = |at: usize, id: &BodyId| {
+        network.nodes[at]
+            .point(id)
+            .map_or("", |point| point.name.as_str())
+    };
+    let systems: Vec<Value> = network
+        .nodes
+        .iter()
+        .map(|node| {
+            let points: Vec<Value> = node
+                .points
+                .iter()
+                .map(|p| json!({ "id": p.id.as_str(), "name": p.name, "linked": p.jump.is_some() }))
+                .collect();
+            json!({ "name": node.name, "path": node.asset, "open": node.asset == own, "points": points })
+        })
+        .collect();
+    let links: Vec<Value> = lines
+        .iter()
+        .map(|line| {
+            let to = line.to.as_ref();
+            json!({
+                "from_system": name(line.from.node),
+                "from_point": point(line.from.node, &line.from.point),
+                "to_system": to.map(|to| name(to.node)),
+                "to_point": to.map(|to| point(to.node, &to.point)),
+                "two_way": line.two_way,
+                "hidden_at_first": line.hidden,
+                "unstable": line.unstable,
+                "problem": match line.state {
+                    State::Fine => Value::Null,
+                    State::Half => json!("the far end does not lead back"),
+                    State::Gone => json!("the far end is not there"),
+                },
+            })
+        })
+        .collect();
+    json!({ "systems": systems, "links": links })
+}
 
 /// Finds a body by its id or its name.
 pub fn find(system: &System, wanted: &str) -> Result<BodyId, String> {

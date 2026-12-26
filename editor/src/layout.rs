@@ -175,6 +175,15 @@ fn register(cx: &mut App) {
 
 impl StarSystemEditor {
     fn part(&mut self, part: Part, window: &mut Window, cx: &mut Context<Self>) -> AnyElement {
+        if self.connections.on {
+            return match part {
+                Part::Presets => self.network_presets(cx),
+                Part::Outliner => self.network_list(cx),
+                Part::Map => self.graph(window, cx),
+                Part::Inspector => self.network_inspector(cx),
+                Part::Problems => self.network_problems(cx),
+            };
+        }
         match part {
             Part::Presets => self.palette(cx).into_any_element(),
             Part::Outliner => self.outliner(cx).into_any_element(),

@@ -130,6 +130,7 @@ impl StarSystemEditor {
                         this.file.offer = kept;
                         this.content = Content::open(loaded);
                         this.report_when_ready();
+                        this.follow_moved(cx);
                         if let Some(body) = this.to_pick.take() {
                             this.pick_when_open(body, cx);
                         }

@@ -27,6 +27,7 @@ pub mod jump;
 pub mod library;
 pub mod models;
 pub mod parts;
+pub mod preview;
 pub mod scripts;
 pub mod shapes;
 pub mod sync;

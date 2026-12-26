@@ -84,7 +84,9 @@ actions!(
 /// The tab.
 pub(crate) const CONTEXT: &str = "Orrery";
 /// The tab, while no text is typed.
-const NOT_TYPING: &str = "Orrery && !Input";
+const NOT_TYPING: &str = "Orrery && !Input && !OrreryNetwork";
+/// The tab while the connections are shown: the keys that edit the map are off.
+const NETWORK: &str = "Orrery OrreryNetwork";
 
 struct Bound;
 
@@ -225,7 +227,12 @@ impl StarSystemEditor {
                 })))+
             };
         }
-        let tab = on!(tab.key_context(CONTEXT),
+        let context = if self.connections.on {
+            NETWORK
+        } else {
+            CONTEXT
+        };
+        let tab = on!(tab.key_context(context),
             Save => |this, _, cx| this.save(cx),
             Duplicate => |this, _, cx| this.duplicate(cx),
             Copy => |this, _, cx| {

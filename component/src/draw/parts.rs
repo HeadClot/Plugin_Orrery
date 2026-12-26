@@ -4,23 +4,23 @@
 use helio_core::PassContext;
 
 /// The pictures are drawn no taller than this, so that their cost does not grow
-/// with the screen.
-const HEIGHT: u32 = 720;
+/// with the screen: at high, medium and low quality.
+const HEIGHTS: [u32; 3] = [720, 600, 450];
 /// Bright parts go above 1.
 const FORMAT: wgpu::TextureFormat = wgpu::TextureFormat::Rgba16Float;
 
-/// The size of the smaller picture for a frame of `width` by `height`.
-pub(super) fn picture_size(width: u32, height: u32) -> (u32, u32) {
-    let small = height.clamp(1, HEIGHT);
+/// The size of the smaller picture for a frame of `width` by `height`, at a
+/// quality of 1 (low) to 3 (high).
+pub(super) fn picture_size(width: u32, height: u32, quality: u32) -> (u32, u32) {
+    let small = height.clamp(1, HEIGHTS[3 - quality.clamp(1, 3) as usize]);
     let wide = u64::from(width) * u64::from(small) / u64::from(height.max(1));
     ((wide as u32).max(1), small)
 }
 
+/// Through Helio, so that a saved `.wgsl` file is drawn with while the editor
+/// runs.
 pub(super) fn shader(device: &wgpu::Device, source: &str) -> wgpu::ShaderModule {
-    device.create_shader_module(wgpu::ShaderModuleDescriptor {
-        label: Some("Orrery Jump"),
-        source: wgpu::ShaderSource::Wgsl(source.into()),
-    })
+    helio_core::shader::module(device, "Orrery Jump", source)
 }
 
 /// The smaller picture, made when first wanted and again when its size changes.

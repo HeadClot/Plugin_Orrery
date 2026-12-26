@@ -60,7 +60,14 @@ fn cook(context: &CookContext<'_>) -> Result<CookOutput, String> {
             let far = bodies.filter_map(|b| b.jump.as_ref());
             looks
                 .flat_map(|look| look.files().map(str::to_owned))
-                .chain(far.map(|jump| jump.to_system_asset.clone()))
+                .chain(far.flat_map(|jump| {
+                    let files = [
+                        &jump.to_system_asset,
+                        &jump.open_sound_asset,
+                        &jump.tunnel_sound_asset,
+                    ];
+                    files.into_iter().filter(|file| !file.is_empty()).cloned()
+                }))
                 .collect()
         }
         Err(error) => {

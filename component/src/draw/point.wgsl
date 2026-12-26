@@ -25,6 +25,10 @@ struct Point {
     // since it struck. z: which bolt. w: what surrounds the opening: 0 dark
     // ring, 1 clear glass, 2 glowing skin, 3 no ball, 4 swirling threads.
     storm: vec4<f32>,
+    // Which way the lane of buoys leads, and in w how many pairs it has.
+    front_buoys: vec4<f32>,
+    // x: 1 with calm jumps. y: the quality, 1 to 3.
+    comfort: vec4<f32>,
 }
 
 @group(0) @binding(1) var<uniform> point: Point;
@@ -191,7 +195,7 @@ fn strike_gas(time: f32, unstable: f32) {
                 power = 0.4 * smoothstep(0.0, 0.1, since) * exp(-max(since - 0.1, 0.0) * 4.0);
             }
         }
-        flashes[i] = Flash(a, b, power, seed);
+        flashes[i] = Flash(a, b, power * (1.0 - 0.6 * point.comfort.x), seed);
     }
 }
 
@@ -260,9 +264,10 @@ fn stray_bolt(p: vec2<f32>) -> vec3<f32> {
     let since = phase - 1.0;
     let power = exp(-since * 6.0) * 1.6 + exp(-max(since - 0.3, 0.0) * 8.0) * step(0.3, since);
     let at = bolt(p, from_cloud, ship, seed, 1.0);
-    // And the view reddens at its edges.
-    return bolt_light(at.main / 1.6, at.along, at.fork / 1.6) * power
-        + vec3<f32>(0.5, 0.06, 0.12) * exp(-since * 4.0) * smoothstep(0.2, 0.9, length(p));
+    // And the view reddens at its edges, less with calm jumps.
+    let soft = 1.0 - 0.6 * point.comfort.x;
+    return (bolt_light(at.main / 1.6, at.along, at.fork / 1.6) * power
+        + vec3<f32>(0.5, 0.06, 0.12) * exp(-since * 4.0) * smoothstep(0.2, 0.9, length(p))) * soft;
 }
 
 struct Gas {
@@ -291,12 +296,14 @@ fn volume(ro: vec3<f32>, rd: vec3<f32>, toward: vec3<f32>, facing: f32, stop: f3
     // where grain would show.
     let close = clamp(mid, start, end);
     var from_here = start - close;
-    for (var i = 0; i < 40; i++) {
+    // 40 steps at high quality, 30 at medium, 20 at low.
+    let steps = 10 + 10 * i32(point.comfort.y);
+    for (var i = 0; i < steps; i++) {
         // Nothing further can show.
-        if gas.through_near < 0.03 {
+        if gas.through_near < 0.05 {
             break;
         }
-        let v = mix(start - close, end - close, f32(i + 1) / 40.0);
+        let v = mix(start - close, end - close, f32(i + 1) / f32(steps));
         let reach = select(end - close, close - start, v < 0.0);
         let to_here = v * (0.3 + 0.7 * abs(v) / max(reach, 1e-4));
         let ds = to_here - from_here;
@@ -313,7 +320,7 @@ fn volume(ro: vec3<f32>, rd: vec3<f32>, toward: vec3<f32>, facing: f32, stop: f3
             var rim = 0.0;
             if min(gas.through_near, gas.through_far) > 0.06 {
                 let inward = -q / r * billow_size();
-                let close_by = gas_at(q + inward * 0.35, toward, facing, draw, true);
+                let close_by = gas_at(q + inward * 0.35, toward, facing, draw, false);
                 let further = gas_at(q + inward * 1.4, toward, facing, draw, false);
                 lit = exp(-(close_by * 0.8 + further * 1.3) * 1.4);
                 rim = clamp((den - close_by) * 1.2, 0.0, 1.0);
@@ -392,9 +399,11 @@ fn halo_at(ro: vec3<f32>, rd: vec3<f32>, jitter: f32) -> Halo {
     let time = point.colour_seconds.w;
     let tint = point.colour_seconds.rgb;
     let pale = mix(tint, vec3<f32>(1.0), 0.65);
-    let ds = (finish - begin) / 18.0;
+    // 18 steps at high quality, 14 at medium, 10 at low.
+    let steps = 6 + 4 * i32(point.comfort.y);
+    let ds = (finish - begin) / f32(steps);
     var t = begin + ds * jitter;
-    for (var i = 0; i < 18; i++) {
+    for (var i = 0; i < steps; i++) {
         var q = ro + rd * t;
         let tilted = turn(0.5) * q.yz;
         q = vec3<f32>(q.x, tilted.x, tilted.y);
@@ -538,6 +547,47 @@ fn thread_fill(ro: vec3<f32>, rd: vec3<f32>, seen: vec3<f32>) -> vec3<f32> {
     let under = seen * 0.55 + tint * back * 0.55;
     return under * (1.0 - front * 0.6) + pale * front * 1.45 * ball.lit
         + pale * (pow(1.0 - ball.facing, 3.0) * 0.6 + ball.glint * 0.8);
+}
+
+// --- The buoys --------------------------------------------------------------
+
+// Two rows of lamps that lead to the mouth, at their real size and place: unlike
+// the ball they are not drawn larger from far off. Dim while the point sleeps.
+// When it wakes, a soft light runs down the lane towards the mouth.
+fn buoys(ray: vec3<f32>, stop_m: f32) -> vec3<f32> {
+    let pairs = i32(point.front_buoys.w);
+    var c = vec3<f32>(0.0);
+    if pairs <= 0 {
+        return c;
+    }
+    let ahead = point.front_buoys.xyz;
+    let across = view_of(ahead)[0];
+    let ball = point.state.z;
+    let from_eye = point.centre_unit.xyz - camera.position_near.xyz;
+    let awake = point.state.x;
+    let time = point.colour_seconds.w;
+    let pale = mix(point.colour_seconds.rgb, vec3<f32>(1.0), 0.5);
+    for (var i = 0; i < pairs; i++) {
+        let along = ahead * ball * (3.0 + 2.6 * f32(i));
+        // Once a second and a half for each lamp, the nearer the mouth the later.
+        let wave = pow(0.5 + 0.5 * cos(time * 4.2 + f32(i) * 0.9), 6.0);
+        let running = mix(wave, 0.4, point.comfort.x);
+        let power = 0.3 + awake * (0.45 + 0.9 * running);
+        for (var side = -1.0; side < 2.0; side += 2.0) {
+            let at = from_eye + along + across * ball * 1.3 * side;
+            let t = dot(at, ray);
+            if t <= 0.0 || t > stop_m {
+                continue;
+            }
+            // Sizes as the eye sees them, never smaller than a couple of pixels.
+            let off = length(at - ray * t) / t;
+            let size = max(ball * 0.035 / t, 0.0016);
+            let core = off / size;
+            let glow = off / (size * 4.0);
+            c += (pale * exp(-core * core) + point.colour_seconds.rgb * exp(-glow * glow) * 0.35) * power;
+        }
+    }
+    return c;
 }
 
 // --- The whole point --------------------------------------------------------
@@ -708,6 +758,10 @@ fn point_fs(in: VertexOut) -> @location(0) vec4<f32> {
         colour += bolts;
         cover = max(cover, min(bolts.z, 1.0));
     }
+    // Gone, like the gas, once the ride has taken over the view.
+    let lamps = buoys(ray, stop * unit) * outside;
+    colour += lamps;
+    cover = max(cover, min(max(lamps.x, max(lamps.y, lamps.z)), 1.0));
     if point.frame.y > 0.0 {
         // A point with no cloud has none to come out into.
         let veil = smoothstep(0.0, 1.0, point.frame.y) * 0.95 * min(point.frame.z, 1.0);

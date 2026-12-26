@@ -4,12 +4,13 @@
 //! What they read and change is in `orrery_design::assist`. A call comes in on a
 //! thread of its own and waits for the thread that draws, where the tab lives.
 
-use crate::{library, StarSystemEditor};
+use crate::{library, linking, StarSystemEditor};
 use gpui::*;
 use orrery_core::{BodyId, Random, System, EXTENSION};
 use orrery_design::assist::{self, Wanted};
 use orrery_design::checks::Level;
 use orrery_design::edits::What;
+use orrery_design::linking::{End, Request};
 use orrery_design::presets::{self, Preset};
 use plugin_editor_api::AiToolDefinition;
 use rust_i18n::t;
@@ -33,6 +34,9 @@ const CHECK: &str = "orrery_check";
 const SAVE: &str = "orrery_save";
 const PRESETS: &str = "orrery_list_presets";
 const KEEP: &str = "orrery_save_preset";
+const CONNECTIONS: &str = "orrery_list_connections";
+const LINK: &str = "orrery_link_jump";
+const UNLINK: &str = "orrery_unlink_jump";
 
 /// The tabs that were opened. Closed ones are let go of when the next one opens.
 #[derive(Default)]
@@ -45,6 +49,13 @@ pub(crate) fn remember(tab: &Entity<StarSystemEditor>, cx: &mut App) {
     let tabs = &mut cx.default_global::<Tabs>().0;
     tabs.retain(|tab| tab.upgrade().is_some());
     tabs.push(tab.downgrade());
+}
+
+/// Every open tab, the oldest first.
+pub(crate) fn open_tabs(cx: &App) -> Vec<Entity<StarSystemEditor>> {
+    let tabs = cx.try_global::<Tabs>().map(|tabs| tabs.0.as_slice());
+    let tabs = tabs.unwrap_or_default().iter();
+    tabs.filter_map(WeakEntity::upgrade).collect()
 }
 
 /// The tab of a file, if it is open.
@@ -133,6 +144,29 @@ pub(crate) fn tools() -> Vec<AiToolDefinition> {
             json!(["body", "name"]),
         ),
         tool(
+            CONNECTIONS,
+            "Lists every solar system of the project, their jump points, the links between them and what is wrong with a link.",
+            json!({}),
+            json!([]),
+        ),
+        tool(
+            LINK,
+            "Links the open solar system to another one (or to itself, as a shortcut). Without a point, a new one is made. The open system is changed as one step to undo and not saved; a closed other system file is written at once.",
+            json!({
+                "point": { "type": "string", "description": "Jump point of the open system, id or name. Leave it out to make a new one." },
+                "to_system": { "type": "string", "description": "Name or project path of the other system, as orrery_list_connections shows it." },
+                "to_point": { "type": "string", "description": "Jump point there, id or name. Leave it out to make a new one." },
+                "one_way": { "type": "boolean", "description": "true: the far end does not lead back. Default: false." }
+            }),
+            json!(["to_system"]),
+        ),
+        tool(
+            UNLINK,
+            "Takes the link of a jump point of the open system away, at both ends. The points stay.",
+            json!({ "point": { "type": "string", "description": "Id or name." } }),
+            json!(["point"]),
+        ),
+        tool(
             SAVE,
             "Saves the open solar system to its file.",
             json!({}),
@@ -157,6 +191,9 @@ pub(crate) fn run(file: &Path, tool: &str, arguments: Value) -> Result<Value, St
         SAVE => save(file),
         PRESETS => in_tab(file, |tab, _| Ok(tab.presets_as_json())),
         KEEP => keep_preset(file, asked),
+        CONNECTIONS => connections(file),
+        LINK => link(file, asked),
+        UNLINK => unlink(file, asked),
         _ => Err(format!("There is no tool \"{tool}\".")),
     }
 }
@@ -269,6 +306,107 @@ fn keep_preset(file: Option<PathBuf>, asked: Asked) -> Result<Value, String> {
         cx.notify();
         Ok(json!({ "saved": format!("assets/body_presets/{written}") }))
     })
+}
+
+/// The project of the tab, the path of its file there, and every system of the
+/// project, with what is open counting over what is in the files.
+fn read_project(file: Option<PathBuf>) -> Result<(String, linking::Projected), String> {
+    let (project, own, open) = in_tab(file, |tab, cx| {
+        let project = tab.project.clone().ok_or("Open a project first.")?;
+        let own =
+            linking::asset_of(&project, tab.path()).ok_or("The file is not in the project.")?;
+        let this = cx.entity();
+        // Without this tab: it is in use now.
+        let mut open: Vec<(String, System)> = Vec::new();
+        for other in open_tabs(cx) {
+            if other == this {
+                continue;
+            }
+            let shown = other.read(cx);
+            let asset = linking::asset_of(&project, shown.path());
+            if let (Some(map), Some(asset)) = (shown.map(), asset) {
+                open.push((asset, map.borrow().system().clone()));
+            }
+        }
+        tab.with_system(|system| {
+            open.push((own.clone(), system.clone()));
+            Ok(())
+        })?;
+        Ok((project, own, open))
+    })?;
+    let mut systems = linking::all_systems(&project);
+    systems.extend(open);
+    Ok((own, linking::Projected { systems }))
+}
+
+fn connections(file: Option<PathBuf>) -> Result<Value, String> {
+    let (own, project) = read_project(file)?;
+    Ok(assist::connections(
+        &linking::network_of(&project.systems, |_| false),
+        &own,
+    ))
+}
+
+/// Changes links in the tab and waits until that is done.
+fn change(file: Option<PathBuf>, request: Request) -> Result<Value, String> {
+    let (send, done) = std::sync::mpsc::channel();
+    in_tab(file, move |tab, cx| {
+        tab.change_links(
+            vec![request],
+            move |_, outcome, _| {
+                // The caller may have given up.
+                let _ = send.send(outcome);
+            },
+            cx,
+        );
+        Ok(())
+    })?;
+    let others = done
+        .recv_timeout(SAVING)
+        .map_err(|_| "The link is still being made.".to_owned())??;
+    Ok(json!({ "done": true, "other_tabs_left_unsaved": others }))
+}
+
+fn link(file: Option<PathBuf>, asked: Asked) -> Result<Value, String> {
+    let one_way = asked.flag("one_way")?;
+    let wanted = asked
+        .text("to_system")
+        .ok_or("Say which system to link to.")?;
+    let (own, project) = read_project(file.clone())?;
+    let far = assist::find_system(&project.systems, wanted)?;
+    let point = |asset: &str, key: &str| -> Result<Option<BodyId>, String> {
+        let system = project
+            .systems
+            .get(asset)
+            .ok_or("That system cannot be read.")?;
+        asked
+            .text(key)
+            .map(|name| assist::find(system, name))
+            .transpose()
+    };
+    let request = Request::Link {
+        from: End {
+            body: point(&own, "point")?,
+            asset: own,
+        },
+        to: End {
+            body: point(&far, "to_point")?,
+            asset: far,
+        },
+        two_way: !one_way,
+    };
+    change(file, request)
+}
+
+fn unlink(file: Option<PathBuf>, asked: Asked) -> Result<Value, String> {
+    let wanted = asked.text("point").ok_or("Say which point to unlink.")?;
+    let (own, project) = read_project(file.clone())?;
+    let system = project
+        .systems
+        .get(&own)
+        .ok_or("No solar system is open.")?;
+    let body = assist::find(system, wanted)?;
+    change(file, Request::Unlink { asset: own, body })
 }
 
 /// Saves, and waits until it is known how that went.

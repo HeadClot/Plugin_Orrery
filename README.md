@@ -65,7 +65,8 @@ It does not simulate gravity between bodies (orbits are fixed paths), sculpt pla
 | Stations, satellites, gates and other man-made things | New: tried in the editor and in a packaged game, its tests were not all rerun |
 | Bases on the ground, planets that turn, own values | New: tried in Play and in a packaged game, their new rows in the inspector not clicked, tests not all rerun |
 | Filling an orbit with copies of a structure | New: not clicked through, its tests were not all rerun |
-| Jump points: linking two systems, and flying through a tunnel in a game | New: JUMP_STATE |
+| Jump points: linking two systems, and flying through a tunnel in a game | New: tried in Play, the newest parts hardly tried |
+| Connections view, buoys, jump sounds, Play the look, calm and quality settings | New, newest: builds, hardly tried by hand |
 | Map edits show in the level at once; *Easy to see* sizes while editing; planets that move in Play | New: tried by hand, its tests pass |
 
 ## Install
@@ -112,7 +113,7 @@ hand.
 
 4. Build and start the editor: `just run-linked --project-path <your project>`
 
-Pulsar changes quickly. This version was last built with engine commit `6d595dd61`.
+Pulsar changes quickly. CI builds Orrery against the engine's latest `main`.
 
 The plugin is on by default. To turn it off for one project, add this to that project's `Pulsar.toml`:
 
@@ -364,6 +365,8 @@ Name, Body Parent, Body Number, Body Object and Center On Body, and the nodes fo
 
 Select a jump point (or a structure, such as a jump gate) and use **Leads to** in the inspector. Choose another system of the project and one of its points, or **Make one there** to add a point far from that system's star. With **Two-way** on, both ends lead to each other. **Go to the other end** opens the other system with that point selected, and the problem list reports an end that is missing or does not lead back. Linked systems are packed with the game. **Opening** chooses what surrounds the way in: clear glass, glowing skin, no ball, swirling threads or a dark ring.
 
+![The inspector of a jump point: what it leads to, with Go to the other end, Change, Unlink and Play the look](docs/images/jump-inspector.png)
+
 #### Flying through
 
 In a game, a ship that comes within a point's arrival distance wakes it. Fly into its mouth and you go through a tunnel, in the colour of the star at each end unless *Point colour* says otherwise, and come out at the other end, facing away from the point, with the speed you came with (up to a limit). The inspector sets each point's mouth width, time in the tunnel, fastest way out, which way out, whether it waits for the game to ask, and whether it is hidden at first.
@@ -375,7 +378,24 @@ In a game, a ship that comes within a point's arrival distance wakes it. Fly int
 - **Events:** *On Jump Point Woke*, *Jump Point Opened*, *Jump Started*, *Jump Arrived*, *Jump Refused* and *Jump Failed*.
 - **Nodes:** *Jump Point Count*, *Jump Point*, *Jump Point State*, *Jump Point Distance*, *Jump Destination*, *Lock Jump Point*, *Reveal Jump Point*, *Jump*, *Cancel Jump* and *Set Traveller*. Saved games keep what is locked and revealed.
 
-The tunnel is plain for now. AI assistants cannot link points yet.
+![A jump point in a running game: a glass ball in a cloud of gas, with two buoys to the left](docs/images/jump-point.png)
+
+#### Look, sound and comfort
+
+- **The tunnel** is a winding cave with lit walls; over its second half the colour turns into that of the system ahead, and a ragged way out opens onto it.
+- **Buoys:** lamps lead to the mouth from the side ships come out on. *Buoys* sets how many pairs, and 0 turns them off. They are scenery.
+- **Sounds:** *Opening sound* and *Tunnel sound* take files of the project. There are no built-in sounds, so without them a jump is silent. They need the audio plugin.
+- **Unstable:** a point can open and shut, with lightning and rock in its tunnel that a ship has to steer round.
+- **Play the look** in the inspector shows the point opening, its tunnel and the way out in the level, without pressing Play.
+- **Calm Jumps** on the solar system object softens shaking and flashing. **Jump Quality** there (1 to 3) lowers the cost on slower graphics cards.
+
+![The tunnel of a jump, played in the level with Play the look](docs/images/jump-tunnel.png)
+
+#### Connections, the view of every system
+
+![The Connections view: five star systems with their links, one of them one-way, and the selected link in the inspector](docs/images/connections.png)
+
+**Connections** in the toolbar shows every solar system of the project and the links between them. Drag systems to arrange your galaxy (the places are your editor's own, and are not saved in the project), and drag from a system's **+** to another to link them. A renamed system file is followed. Hidden points are left out of *Jump Point Count* and *Jump Point* until the game reveals them. AI assistants can list, link and unlink with `orrery_list_connections`, `orrery_link_jump` and `orrery_unlink_jump`. The problem list warns about objects placed by hand under a body of a system with jump points, because after a jump they would be in the next system.
 
 ### Keys and mouse
 

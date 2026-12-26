@@ -11,6 +11,7 @@ mod panel;
 mod report;
 mod text;
 
+use crate::level::show::carried_by_hand;
 use crate::pointer::Command;
 use crate::StarSystemEditor;
 use gpui::*;
@@ -38,6 +39,8 @@ pub(crate) struct Problems {
     /// The state of the system they were found in.
     seen: Option<u64>,
     links: links::Links,
+    /// The bodies with something placed by hand under them, in the open levels.
+    carried: BTreeSet<BodyId>,
     /// Also lists what was accepted.
     show_intended: bool,
     asking: Option<Asking>,
@@ -54,12 +57,25 @@ impl StarSystemEditor {
             return;
         };
         let map = map.borrow();
+        // A level can change without the system changing.
+        let carried = self
+            .project
+            .as_ref()
+            .and_then(|project| carried_by_hand(self.path(), project));
+        if let Some(carried) = carried.filter(|carried| *carried != self.problems.carried) {
+            self.problems.carried = carried;
+            self.problems.seen = None;
+        }
         if self.problems.seen == Some(map.edits()) {
             return;
         }
         profiling::profile_scope!("Orrery::check");
         self.look_for_links(map.system(), cx);
-        let found = checks::check(map.system(), self.problems.links.missing());
+        let mut found = checks::check(map.system(), self.problems.links.missing());
+        // Worst first stays: a warning goes before the first note.
+        let by_hand = checks::placed_by_hand(map.system(), &self.problems.carried);
+        let at = found.partition_point(|finding| finding.level() <= Level::Warning);
+        found.splice(at..at, by_hand);
         let mut worst = BTreeMap::new();
         for (at, finding) in found.iter().enumerate() {
             if finding.intended.is_none() {

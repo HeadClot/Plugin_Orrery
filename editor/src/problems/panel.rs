@@ -2,10 +2,11 @@
 //! outliner, and the notes in the inspector.
 
 use super::{text, Asking};
-use crate::StarSystemEditor;
+use crate::{linking, StarSystemEditor};
 use gpui::*;
 use orrery_core::{BodyId, System};
-use orrery_design::checks::{accepted, Finding, Level};
+use orrery_design::checks::{accepted, Check, Finding, Level};
+use orrery_design::linking::Request;
 use rust_i18n::t;
 use ui::button::{Button, ButtonVariants as _};
 use ui::input::TextInput;
@@ -185,6 +186,20 @@ impl StarSystemEditor {
                     })),
             );
         }
+        if finding.check == Check::JumpOneWay {
+            let body = finding.body.clone();
+            buttons = buttons.child(
+                Button::new(id("write-end", finding))
+                    .label(t!("Orrery.Jump.WriteEnd").to_string())
+                    .tooltip(t!("Orrery.Jump.WriteEndTip").to_string())
+                    .xsmall()
+                    .outline()
+                    .on_click(cx.listener(move |this, _, _, cx| {
+                        cx.stop_propagation();
+                        this.write_other_end(body.clone(), cx);
+                    })),
+            );
+        }
         if finding.level() != Level::Error {
             let kept = finding.clone();
             buttons = buttons.child(
@@ -200,6 +215,28 @@ impl StarSystemEditor {
             );
         }
         buttons
+    }
+
+    /// Gives the far end of a link its way back.
+    fn write_other_end(&mut self, body: BodyId, cx: &mut Context<Self>) {
+        let project = self.project.clone();
+        let asset = project.and_then(|project| linking::asset_of(&project, self.path()));
+        let Some(asset) = asset else {
+            return;
+        };
+        let request = Request::WriteOtherEnd { asset, body };
+        self.change_links(
+            vec![request],
+            |this, outcome, cx| {
+                let text = match outcome {
+                    Ok(0) => return,
+                    Ok(_) => t!("Orrery.Jump.OtherUnsaved").to_string(),
+                    Err(why) => why,
+                };
+                this.say(text, cx);
+            },
+            cx,
+        );
     }
 
     /// The sign beside a body in the outliner.

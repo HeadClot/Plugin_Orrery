@@ -30,7 +30,7 @@ struct Uniforms {
     zap: f32,
     hurt: f32,
     ship: [f32; 2],
-    /// How many of `hazards` there are, and three spare.
+    /// How many of `hazards` there are, 1 with calm jumps, and two spare.
     count: [f32; 4],
     hazards: [[f32; 8]; MOST_HAZARDS],
 }
@@ -102,8 +102,9 @@ impl RenderPass for TunnelPass {
     }
 
     fn prepare(&mut self, ctx: &PrepareContext) -> HelioResult<()> {
-        self.size = parts::picture_size(ctx.width, ctx.height);
         let tunnel = ctx.try_value(self.io.tunnel);
+        let quality = tunnel.as_ref().map_or(3, |tunnel| tunnel.quality);
+        self.size = parts::picture_size(ctx.width, ctx.height, quality);
         self.shows = tunnel.as_ref().is_some_and(|tunnel| tunnel.strength > 0.0);
         if let Some(tunnel) = tunnel {
             let uniforms = Uniforms {
@@ -120,7 +121,12 @@ impl RenderPass for TunnelPass {
                 zap: tunnel.zap,
                 hurt: tunnel.hurt,
                 ship: tunnel.ship,
-                count: [tunnel.hazard_count as f32, 0.0, 0.0, 0.0],
+                count: [
+                    tunnel.hazard_count as f32,
+                    f32::from(u8::from(tunnel.calm)),
+                    0.0,
+                    0.0,
+                ],
                 hazards: tunnel.hazards,
             };
             ctx.write_buffer(&self.kit.uniforms, 0, bytemuck::bytes_of(&uniforms));

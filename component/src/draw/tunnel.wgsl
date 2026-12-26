@@ -18,7 +18,7 @@ struct Tunnel {
     keep_opening: vec4<f32>,
     // x: how hard it cracks. y: a hit just taken. zw: where the traveller steers.
     storm: vec4<f32>,
-    // x: how many of `hazards` there are.
+    // x: how many of `hazards` there are. y: 1 with calm jumps.
     count: vec4<f32>,
     // Pairs: the root and tip across the passage; then how far ahead, how far
     // grown, and 1 for a pillar.
@@ -74,7 +74,7 @@ fn take_storm() {
 fn shake() -> vec2<f32> {
     let t = tunnel.to_seconds.w;
     let by = vec2<f32>(noise(vec3<f32>(t * 23.0, 0.0, 0.0)), noise(vec3<f32>(0.0, t * 19.0, 0.0))) - 0.5;
-    return by * tunnel.storm.x * 0.012;
+    return by * tunnel.storm.x * 0.012 * (1.0 - tunnel.count.y);
 }
 
 // Lightning jumping out of the walls, to be dodged, as lightning does it. Each
@@ -117,7 +117,9 @@ fn strikes(u: vec2<f32>, wall: f32) -> vec3<f32> {
             let again = exp(-fract(since * 2.8) * 6.0) * step(0.35, since);
             let power = 0.35 + 1.1 * first + 0.55 * again;
             // The branches die first.
-            c += bolt_light(line * 0.6, at.along, fork * 0.75 + (1.0 - exp(-since * 5.0)) * 0.004) * power * 1.5 * near * out_of_rock;
+            // Calm jumps: the stroke stays steady and dimmer instead of flashing.
+            let shown = mix(power, min(power, 0.6), tunnel.count.y);
+            c += bolt_light(line * 0.6, at.along, fork * 0.75 + (1.0 - exp(-since * 5.0)) * 0.004) * shown * 1.5 * near * out_of_rock;
         } else {
             let creep = vec3<f32>(0.62, 0.55, 1.0);
             let thread = line / 0.0012;
@@ -173,7 +175,8 @@ fn over_fs(in: VertexOut) -> @location(0) vec4<f32> {
     if local.z > 0.05 {
         // The place on a picture one view-height in front, for what is flat.
         let u = local.xy / local.z * 0.85;
-        c += specks(u, t, tint);
+        // Calm jumps slows the streaks that rush past.
+        c += specks(u, t * mix(1.0, 0.45, tunnel.count.y), tint);
         if tunnel.storm.x > 0.0 {
             c += strikes(u, seen.a * 60.0);
             // Where the ship is.
@@ -200,7 +203,7 @@ fn over_fs(in: VertexOut) -> @location(0) vec4<f32> {
 
     // A hit reddens the edges of the view for a moment.
     let flat_u = vec2<f32>((in.uv.x - 0.5) * f32(size.x) / f32(size.y), in.uv.y - 0.5);
-    c = mix(c, vec3<f32>(0.9, 0.12, 0.2), tunnel.storm.y * 0.4 * smoothstep(0.1, 0.75, length(flat_u)));
+    c = mix(c, vec3<f32>(0.9, 0.12, 0.2), tunnel.storm.y * mix(0.4, 0.18, tunnel.count.y) * smoothstep(0.1, 0.75, length(flat_u)));
     var shown = tone(c);
     if tunnel.keep_opening.w > 0.5 {
         shown = pow(shown, vec3<f32>(2.2));
