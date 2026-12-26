@@ -420,7 +420,7 @@ only: links stay in the system files, so the two cannot disagree. Moving a syste
 
 ![The Connections view: five star systems with their links, one of them one-way, and the selected link in the inspector](docs/images/connections.png)
 
-**Connections** in the toolbar shows every solar system of the project and the links between them. Drag systems to arrange your galaxy (the places are your editor's own, and are not saved in the project), and drag from a system's **+** to another to link them. A renamed system file is followed. Hidden points are left out of *Jump Point Count* and *Jump Point* until the game reveals them. AI assistants can list, link and unlink with `orrery_list_connections`, `orrery_link_jump` and `orrery_unlink_jump`. The problem list warns about objects placed by hand under a body of a system with jump points, because after a jump they would be in the next system.
+**Connections** in the toolbar shows every solar system of the project and the links between them. Drag systems to arrange your galaxy, and drag from a system's **+** to another to link them. A renamed system file is followed. Hidden points are left out of *Jump Point Count* and *Jump Point* until the game reveals them. AI assistants can list, link and unlink with `orrery_list_connections`, `orrery_link_jump` and `orrery_unlink_jump`. The problem list warns about objects placed by hand under a body of a system with jump points, because after a jump they would be in the next system.
 
 ### Keys and mouse
 
