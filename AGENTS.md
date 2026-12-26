@@ -57,6 +57,9 @@
   `drop_unsaved`.
 - What a body becomes in a level is worked out in `component/src/wanted.rs`, without engine objects. `sync.rs` compares
   that with the level and touches only what differs: linked content must keep running when another body changes.
+- Gaea, which makes the ground of planet files, is optional and never linked. `editor/src/gaea.rs` finds its tools by name and
+  is the only place that knows them. What to ask, and what follows from the answers, is in `design/src/planets.rs` and
+  `design/src/checks/ground.rs`.
 - The engine's sphere has a radius of 100 m at scale 1.
 - The light of a star is a point light with shadows off. Shadows from spheres as large as planets turn near things black.
 - Colours are in `core/src/color.rs`, so the map and the game agree.

@@ -86,6 +86,8 @@ pub(super) fn fix(fix: Fix) -> (String, String) {
         Fix::Apart => "Apart",
         Fix::Pair => "Pair",
         Fix::Rename => "Rename",
+        Fix::Land => "Land",
+        Fix::OwnLand => "OwnLand",
     };
     let (label, tip) = (format!("Orrery.Fix.{key}"), format!("Orrery.FixTip.{key}"));
     (t!(&label).to_string(), t!(&tip).to_string())

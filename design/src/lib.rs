@@ -17,6 +17,7 @@
 //! - [`edits`]: every change to a system, and undoing it.
 //! - [`fields`]: every value of a body, for the inspector.
 //! - [`outline`]: the bodies as a tree.
+//! - [`planets`]: bodies with a planet file, and how warm their stars keep them.
 //! - [`presets`]: ready-made bodies.
 //! - [`simple`]: the simple choices: look, size, climate, trip, moons and suns.
 //! - [`starts`]: starting points for a new system.
@@ -48,6 +49,7 @@ pub mod outline;
 pub mod overlay;
 pub mod pick;
 pub mod picture;
+pub mod planets;
 pub mod presets;
 pub mod shape;
 pub mod sign;

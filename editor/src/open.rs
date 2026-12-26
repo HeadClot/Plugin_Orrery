@@ -9,6 +9,7 @@ use crate::assistant;
 use editor_task_queue::{spawn_thread, ThreadRole, ThreadSpec};
 use gpui::App;
 use orrery_core::BodyId;
+use pulsar_mcp::{Content, McpToolRegistration, ToolResult};
 use std::path::Path;
 use std::time::Duration;
 use ui::notification::Notification;
@@ -63,19 +64,25 @@ pub(crate) fn on_a_thread(work: impl FnOnce() -> Result<(), String> + Send + 'st
 
 /// Goes to the tab of `file`, or opens one. Not for the thread that draws.
 pub(crate) fn show_tab(file: &Path) -> Result<(), String> {
-    let command = pulsar_plugins::registered::<pulsar_mcp::McpToolRegistration>()
-        .find(|command| command.name == OPEN_FILE)
-        .ok_or("This editor cannot open a tab for a plugin.")?;
     let wanted = serde_json::json!({ "path": file.to_string_lossy() });
-    let answer = (command.call)(&wanted.to_string());
+    use_tool(OPEN_FILE, &wanted).map(|_| ())
+}
+
+/// Does what a tool of the editor or of another plugin does, found by its name.
+/// Not for the thread that draws.
+pub(crate) fn use_tool(name: &str, wanted: &serde_json::Value) -> Result<ToolResult, String> {
+    let tool = pulsar_plugins::registered::<McpToolRegistration>()
+        .find(|tool| tool.name == name)
+        .ok_or_else(|| format!("This editor has no \"{name}\"."))?;
+    let answer = (tool.call)(&wanted.to_string());
     if !answer.is_error {
-        return Ok(());
+        return Ok(answer);
     }
-    let said = answer.content.iter().find_map(|part| match part {
-        pulsar_mcp::Content::Text(text) => Some(text.clone()),
-        _ => None,
+    let said = answer.content.into_iter().find_map(|part| match part {
+        Content::Text(text) => Some(text),
+        Content::Image { .. } => None,
     });
-    Err(said.unwrap_or_else(|| format!("{} could not be opened.", file.display())))
+    Err(said.unwrap_or_else(|| format!("\"{name}\" did not work.")))
 }
 
 /// Shows a message in a corner of the editor, from any thread.

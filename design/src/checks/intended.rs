@@ -50,12 +50,27 @@ fn mark(system: &System, finding: &Finding) -> String {
         mark.add(other.as_str().as_bytes());
     }
     let between = matches!(finding.check, Check::Cross | Check::Crowded | Check::Close);
-    let other = other.and_then(|id| system.body(id)).filter(|_| between);
+    let other = other.and_then(|id| system.body(id));
+    let worn = match finding.check {
+        Check::OffGround => other,
+        Check::Painted => body,
+        _ => None,
+    };
+    if let Some(look) = worn.and_then(|body| body.look.as_ref()) {
+        mark.add(look.planet_asset.as_deref().unwrap_or_default().as_bytes());
+        mark.add(&look.planet_seed.to_le_bytes());
+    }
+    let other = other.filter(|_| between);
     for body in body.into_iter().chain(other) {
         if finding.check == Check::Name {
             mark.add(body.name.as_bytes());
         } else {
             mark.add_body(body);
+        }
+        if finding.check == Check::OffGround {
+            mark.add_ground(body);
+            // Where the ground is, to ten metres.
+            mark.add(&((finding.km * 100.0).round() as i64).to_le_bytes());
         }
     }
     format!("{:016x}", mark.0)
@@ -73,6 +88,15 @@ impl Mark {
     fn add(&mut self, bytes: &[u8]) {
         for byte in bytes {
             self.0 = (self.0 ^ u64::from(*byte)).wrapping_mul(0x0100_0000_01B3);
+        }
+    }
+
+    fn add_ground(&mut self, body: &Body) {
+        let Some(ground) = body.ground() else {
+            return;
+        };
+        for number in [ground.latitude_deg, ground.longitude_deg, ground.height_m] {
+            self.add(&number.to_le_bytes());
         }
     }
 

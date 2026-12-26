@@ -4,10 +4,12 @@
 //! - `panel`: how the list is drawn.
 //! - `text`: what a finding says.
 //! - `links`: whether linked levels and classes are in the project.
+//! - `planets`: what stands on the ground of planet files.
 //! - `report`: the errors of the saved file, for the editor's own Problems panel.
 
 mod links;
 mod panel;
+mod planets;
 mod report;
 mod text;
 
@@ -39,6 +41,7 @@ pub(crate) struct Problems {
     /// The state of the system they were found in.
     seen: Option<u64>,
     links: links::Links,
+    planets: planets::Planets,
     /// The bodies with something placed by hand under them, in the open levels.
     carried: BTreeSet<BodyId>,
     /// Also lists what was accepted.
@@ -66,16 +69,20 @@ impl StarSystemEditor {
             self.problems.carried = carried;
             self.problems.seen = None;
         }
-        if self.problems.seen == Some(map.edits()) {
+        let must_ask = self.problems.planets.waits() && self.held.is_none();
+        if self.problems.seen == Some(map.edits()) && !must_ask {
             return;
         }
         profiling::profile_scope!("Orrery::check");
         self.look_for_links(map.system(), cx);
+        self.ask_about_ground(map.system(), cx);
         let mut found = checks::check(map.system(), self.problems.links.missing());
         // Worst first stays: a warning goes before the first note.
-        let by_hand = checks::placed_by_hand(map.system(), &self.problems.carried);
+        let mut warnings = checks::placed_by_hand(map.system(), &self.problems.carried);
+        let grounds = self.problems.planets.grounds();
+        warnings.extend(checks::on_planets(map.system(), grounds));
         let at = found.partition_point(|finding| finding.level() <= Level::Warning);
-        found.splice(at..at, by_hand);
+        found.splice(at..at, warnings);
         let mut worst = BTreeMap::new();
         for (at, finding) in found.iter().enumerate() {
             if finding.intended.is_none() {

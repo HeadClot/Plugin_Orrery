@@ -348,6 +348,12 @@ pub struct OwnLook {
 }
 
 impl OwnLook {
+    /// Whether it names a planet file.
+    pub fn has_planet(&self) -> bool {
+        let planet = self.planet_asset.as_deref();
+        planet.is_some_and(|planet| !planet.trim().is_empty())
+    }
+
     /// The files it needs: the planet, the model and the materials.
     pub fn files(&self) -> impl Iterator<Item = &str> {
         let materials = self.material_assets.iter();

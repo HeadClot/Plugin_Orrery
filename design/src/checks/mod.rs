@@ -5,6 +5,7 @@
 //! - `parent`: a body and what it goes round.
 //! - `neighbours`: bodies round the same parent.
 //! - `structures`: what is man-made.
+//! - `ground`: what stands on a planet file, and other land than it is made for.
 //! - `intended`: warnings the designer wants to keep.
 //! - `fix`: putting a finding right.
 //!
@@ -12,6 +13,7 @@
 //! beside them. That is why they only ever warn.
 
 mod fix;
+mod ground;
 mod intended;
 mod jumps;
 mod neighbours;
@@ -22,6 +24,7 @@ mod structures;
 mod tests;
 
 pub use fix::{fix, Fix, Stuck};
+pub use ground::{on_planets, Grounds};
 pub use intended::{accept, accepted, take_back};
 pub use jumps::{far_end_key, FarEnd, NO_WAY_IN};
 
@@ -105,6 +108,10 @@ pub enum Check {
     /// Something was placed by hand under a body of a system that has jump
     /// points: after a jump it would be in the next system.
     PlacedByHand,
+    /// Stands in the air over a planet with ground of its own, or inside it.
+    OffGround,
+    /// A planet that somebody painted on, with other land than it was painted for.
+    Painted,
 }
 
 impl Check {
@@ -138,6 +145,8 @@ impl Check {
             Self::JumpMoving => "jump_moving",
             Self::JumpAlone => "jump_alone",
             Self::PlacedByHand => "placed_by_hand",
+            Self::OffGround => "off_ground",
+            Self::Painted => "painted",
         }
     }
 
@@ -165,7 +174,9 @@ impl Check {
             | Self::SharedLevel
             | Self::JumpOneWay
             | Self::JumpMoving
-            | Self::PlacedByHand => Level::Warning,
+            | Self::PlacedByHand
+            | Self::OffGround
+            | Self::Painted => Level::Warning,
             Self::Close | Self::Name | Self::Loose | Self::JumpAlone => Level::Info,
         }
     }

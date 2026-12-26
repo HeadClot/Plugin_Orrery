@@ -431,6 +431,10 @@ Orrery.Problem.jump_inside: "%{name} is inside %{other}, so a ship would come ou
 Orrery.Problem.jump_moving: "%{name} moves along its orbit, too fast for a ship to follow."
 Orrery.Problem.jump_alone: "This system has no way in or out."
 Orrery.Problem.placed_by_hand: "%{name} has objects placed by hand under it in the open level. After a jump they would be in the next system. Link them as a class or a level of the body instead."
+Orrery.Problem.off_ground: "%{name} is %{now} off the ground of %{other}: it hangs in the air or sticks in a mountain. Put it on the ground, or mark this as intended."
+Orrery.Short.off_ground: "%{name} does not stand on the ground"
+Orrery.Problem.painted: "Somebody painted on the planet file of %{name}, but its planet seed gives it other land. The paint is where it was, over seas and mountains that moved. Use the land it was painted for, or a planet file of its own."
+Orrery.Short.painted: "%{name} is painted for other land"
 Orrery.Short.placed_by_hand: "%{name} has objects placed by hand under it"
 Orrery.Short.jump_gone: "%{name}: the other end of the jump is missing"
 Orrery.Short.jump_one_way: "%{name}: the other end does not lead back"
@@ -462,6 +466,8 @@ Orrery.Fix.Pair: Make pair
 Orrery.Fix.Rename: Rename it
 Orrery.Fix.Up: Move it up
 Orrery.Fix.Aside: Move it aside
+Orrery.Fix.Land: Put it on the ground
+Orrery.Fix.OwnLand: Use the painted land
 Orrery.FixTip.Value: Replace it with a usual value
 Orrery.FixTip.Parent: Let it go round the middle of the system
 Orrery.FixTip.EndPair: "It takes the place of the pair"
@@ -477,6 +483,8 @@ Orrery.FixTip.Pair: Let both go round their shared balance point
 Orrery.FixTip.Rename: Give it a name that nothing else has
 Orrery.FixTip.Up: Put it just above the ground
 Orrery.FixTip.Aside: Move it a little further along, to where nothing else is
+Orrery.FixTip.Land: Set its height to that of the ground below it
+Orrery.FixTip.OwnLand: "Set the planet seed to 0, the land the file was painted for"
 
 Orrery.Jump.Play: "Play the look"
 Orrery.Jump.PlayTip: "Shows this point opening, its tunnel and the way out in the level, without pressing Play."
@@ -631,6 +639,15 @@ Orrery.Own.Size: "The model is made as large as the body."
 Orrery.Own.SizeBuilt: "A model keeps its own size, unless you type how long its longest side is."
 Orrery.Own.Clear: Take it away
 Orrery.Own.Centre: Centre
+Orrery.Planet.New: New planet
+Orrery.Planet.NewTip: "Make a planet file that suits this body, and wear it"
+Orrery.Planet.Edit: Edit planet
+Orrery.Planet.EditTip: Open its file in the planet editor
+Orrery.Planet.Climate: Climate from the orbit
+Orrery.Planet.ClimateTip: "Its stars and its air keep it at about %{warm} on average. This makes the planet file that warm, in its own tab."
+Orrery.Planet.ClimateTaken: "The planet is about %{warm} on average now. It is not saved yet: Ctrl+Z in its tab puts it back."
+Orrery.Planet.OnlyMade: "Made %{file}. The body changed meanwhile, so it does not wear it."
+Orrery.Planet.Made: "%{name} wears %{file} now."
 Orrery.Own.CentreTip: "Put the middle of the model in the middle of the body"
 
 Orrery.Group.Game: Game and notes
@@ -804,7 +821,7 @@ Orrery.About.height: "How far above the ground of its parent it is."
 Orrery.About.where: "In orbit, or standing on the ground of what it goes round. The ground has no collision: a class on it can bring its own floor."
 Orrery.About.latitude: "How far north of the equator it stands, in degrees. -90 is the south pole."
 Orrery.About.longitude: "How far east it stands, in degrees from where the map of the planet has its middle."
-Orrery.About.ground_height: "From the ground to the middle of the model, in metres of the game. On a planet with its own model or object it counts from the exact ball, so it is typed by hand."
+Orrery.About.ground_height: "From the ground to the middle of the model, in metres of the game. On a planet with a model or object of its own it counts from the exact ball, so it is typed by hand. On one with a planet file it counts from the exact ball too, and the problem list can put it on the ground."
 Orrery.About.heading: "Where its front points: 0 is north and 90 is east."
 Orrery.About.seen_within: "In a running game its model or object is left out until the camera is this near. An object starts anew each time. 0 shows it always."
 Orrery.About.facing: "Where its front points."

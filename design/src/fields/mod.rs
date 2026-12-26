@@ -20,6 +20,7 @@ mod text;
 mod write;
 
 pub use own::centre;
+pub(crate) use structure::{floor_is_known, floor_m};
 pub use structure::{height_km, length_m};
 
 use crate::words;
