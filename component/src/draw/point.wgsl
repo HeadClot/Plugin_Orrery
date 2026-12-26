@@ -84,8 +84,9 @@ fn billow_size() -> f32 {
 }
 
 // How thick the gas is at a place. `toward` points from the ball to the eye, and
-// `facing` is how much the eye looks at the ball, from 0 to 1.
-fn gas_at(at: vec3<f32>, toward: vec3<f32>, facing: f32, draw: f32) -> f32 {
+// `facing` is how much the eye looks at the ball, from 0 to 1. Without `fine`,
+// the smallest lobes are left out: enough for a shadow, and cheaper.
+fn gas_at(at: vec3<f32>, toward: vec3<f32>, facing: f32, draw: f32, fine: bool) -> f32 {
     let r = length(at);
     // A great ball of gas, hollow round the point.
     var shape = (1.0 - smoothstep(cloud_reach() * 0.23, cloud_reach(), r)) * smoothstep(1.1, 2.6, r);
@@ -101,10 +102,17 @@ fn gas_at(at: vec3<f32>, toward: vec3<f32>, facing: f32, draw: f32) -> f32 {
     // Drawn round and inwards.
     let angle = draw * 2.4 / (r + 1.2) - time * 0.05;
     let q = at * cos(angle) + cross(toward, at) * sin(angle) + toward * along * (1.0 - cos(angle));
-    var x = q * (0.5 / billow_size()) + vec3<f32>(0.0, 0.0, time * 0.03);
+    var x = q * (0.4 / billow_size()) + vec3<f32>(0.0, 0.0, time * 0.03);
     x += (noise(x * 0.7) - 0.5) * 1.8;
-    let n = noise(x) * 0.56 + noise(x * 2.4 + 1.7) * 0.29 + noise(x * 5.6 + 4.1) * 0.15;
-    return smoothstep(0.5, 0.7, n) * shape;
+    // Folding the smaller noises about their middle makes rounded lobes with
+    // creases between them, as in a heaped cloud.
+    var n = noise(x) * 0.62 + abs(noise(x * 2.2 + 1.7) * 2.0 - 1.0) * 0.3;
+    if fine {
+        n += abs(noise(x * 4.6 + 4.1) * 2.0 - 1.0) * 0.11;
+    } else {
+        n += 0.033;
+    }
+    return smoothstep(0.43, 0.63, n) * shape;
 }
 
 // --- Lights in the gas -------------------------------------------------------
@@ -283,28 +291,40 @@ fn volume(ro: vec3<f32>, rd: vec3<f32>, toward: vec3<f32>, facing: f32, stop: f3
     // where grain would show.
     let close = clamp(mid, start, end);
     var from_here = start - close;
-    for (var i = 0; i < 28; i++) {
+    for (var i = 0; i < 40; i++) {
         // Nothing further can show.
         if gas.through_near < 0.03 {
             break;
         }
-        let v = mix(start - close, end - close, f32(i + 1) / 28.0);
+        let v = mix(start - close, end - close, f32(i + 1) / 40.0);
         let reach = select(end - close, close - start, v < 0.0);
         let to_here = v * (0.3 + 0.7 * abs(v) / max(reach, 1e-4));
         let ds = to_here - from_here;
         let t = close + from_here + ds * jitter;
         from_here = to_here;
         let q = ro + rd * t;
-        let den = gas_at(q, toward, facing, draw);
+        let den = gas_at(q, toward, facing, draw, true);
         if den > 0.002 {
             let r = length(q);
-            // The side that faces the light.
-            let lit = clamp((noise(q * 0.9) - noise((q - q / r * 0.8) * 0.9)) * 2.0 + 0.5, 0.0, 1.0);
-            let colour = tint * (0.025 + 0.2 * lit) + pale * lit * lit * (0.05 + exp(-r * 0.36 / billow_size()))
-                + tint * 0.38 * exp(-r * 0.34 / billow_size());
+            // The point is the lamp. What gas lies between it and here shades this
+            // place, and where the gas ends on the side facing it there is a
+            // bright ragged edge: dark bodies with lit rims, as in a nebula.
+            var lit = 0.0;
+            var rim = 0.0;
+            if min(gas.through_near, gas.through_far) > 0.06 {
+                let inward = -q / r * billow_size();
+                let close_by = gas_at(q + inward * 0.35, toward, facing, draw, true);
+                let further = gas_at(q + inward * 1.4, toward, facing, draw, false);
+                lit = exp(-(close_by * 0.8 + further * 1.3) * 1.4);
+                rim = clamp((den - close_by) * 1.2, 0.0, 1.0);
+            }
+            let reaches = exp(-r * 0.15 / billow_size());
+            let colour = tint * (0.02 + 0.07 * reaches)
+                + (tint * 0.6 + pale * 0.25 * reaches) * lit * (0.17 + 0.42 * reaches)
+                + (tint * 0.5 + pale * 0.8) * rim * (0.22 + 0.5 * reaches) * (0.4 + 0.6 * lit);
             // Not right before the eye, where it would white the view out.
-            let glow = colour + flash_light(q) * (0.25 + 1.1 * lit) * smoothstep(0.5, 3.5, t);
-            let a = (1.0 - exp(-den * ds * 1.1 / billow_size())) * smoothstep(0.15, 1.6, t);
+            let glow = colour + flash_light(q) * (0.3 + 0.9 * lit) * smoothstep(0.5, 3.5, t);
+            let a = (1.0 - exp(-den * ds * 1.4 / billow_size())) * smoothstep(0.15, 1.6, t);
             if t <= mid {
                 gas.near += gas.through_near * a * glow;
                 gas.through_near *= 1.0 - a;
