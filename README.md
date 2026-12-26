@@ -381,6 +381,20 @@ In a game, a ship that comes within a point's arrival distance wakes it. Fly int
 
 ![A jump point in a running game: a glass ball in a cloud of gas, with two buoys to the left](docs/images/jump-point.png)
 
+#### What you can set on a point
+
+Each end of a link has its own settings, in the inspector.
+
+| Group | Settings |
+|---|---|
+| Look | *Point colour* (the star's colour unless you choose one), *Gas cloud size* (0 removes the cloud), *Opening* (clear glass, glowing skin, no ball, swirling threads, dark ring), *Buoys* |
+| Travel | *Jump starts* (by flying in, or when the game says), *Mouth width* (200 m), *Time in tunnel* (12 seconds), *Fastest way out* (500 m/s), *Way out, turned* and *tipped* |
+| Hazards | *Unstable*, *How unstable* (0 to 100), *Stays open*, *Stays shut*, *Damage a hit*, *If it shuts on a ship* (off course, nothing changes, thrown back) |
+| Sound | *Opening sound* and *Tunnel sound*, from files of the project |
+| Access | *Hidden at first*; the game can also lock and reveal it |
+
+The shape of the tunnel cannot be changed, and a point takes no materials or models of your own.
+
 #### Look, sound and comfort
 
 - **The tunnel** is a winding cave with lit walls; over its second half the colour turns into that of the system ahead, and a ragged way out opens onto it.
