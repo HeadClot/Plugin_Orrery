@@ -97,6 +97,14 @@ impl StarSystemEditor {
             && (self.file.unwritten || self.file.saving.is_some() || lock(&self.history).is_dirty())
     }
 
+    /// The system changed without a step to undo. After an edit it is unsaved
+    /// already; otherwise what it follows changed in another file.
+    pub(crate) fn follows_outside(&mut self) {
+        if !self.is_unsaved() {
+            self.file.unwritten = true;
+        }
+    }
+
     pub(crate) fn is_file(&self, path: &Path) -> bool {
         let project = self.project.as_deref().unwrap_or(Path::new(""));
         orrery_component::library::is_same_file(&project.join(path), self.path())

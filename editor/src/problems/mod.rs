@@ -76,6 +76,12 @@ impl StarSystemEditor {
         profiling::profile_scope!("Orrery::check");
         self.look_for_links(map.system(), cx);
         self.ask_about_ground(map.system(), cx);
+        drop(map);
+        self.follow_ground(cx);
+        let Some(map) = self.map().cloned() else {
+            return;
+        };
+        let map = map.borrow();
         let mut found = checks::check(map.system(), self.problems.links.missing());
         // Worst first stays: a warning goes before the first note.
         let mut warnings = checks::placed_by_hand(map.system(), &self.problems.carried);

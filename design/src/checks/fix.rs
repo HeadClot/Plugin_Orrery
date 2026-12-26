@@ -1,11 +1,12 @@
 //! Putting right what a check found. Each fix is one edit.
 
+use super::ground::to_centimetre;
 use super::sense::{bad_value, is_below};
 use super::{is_solid, is_well_placed, misplaced, usual_density, Check, Finding};
 use crate::chart::Reach;
 use crate::edits::pair::{make_pair, Partner};
 use crate::edits::{delete, names, room};
-use crate::fields::{length_m, round_to};
+use crate::fields::{floor_m, length_m, round_to};
 use orrery_core::constants::{MAX_DISTANCE_KM, MOON_RADIUS_KM, SUN_RADIUS_KM};
 use orrery_core::orbit::wrap_degrees;
 use orrery_core::{Body, BodyId, Kind, Orbit, OrbitMode, Random, System};
@@ -113,10 +114,12 @@ pub fn fix(system: &mut System, finding: &Finding, random: &mut Random) -> Resul
         }),
         Fix::Rename => rename(&mut next, id),
         Fix::Land => change(&mut next, id, |body| {
+            let floor_m = floor_m(body);
             let structure = body.structure.as_mut();
             if let Some(ground) = structure.and_then(|structure| structure.ground.as_mut()) {
-                // To the centimetre.
-                ground.height_m = (finding.km * 100_000.0).round() / 100.0;
+                ground.height_m = to_centimetre(finding.km * 1000.0);
+                // From now on it stays there when the ground is another.
+                ground.above_m.get_or_insert(floor_m);
             }
         }),
         Fix::OwnLand => change(&mut next, id, |body| {

@@ -24,7 +24,7 @@ mod structures;
 mod tests;
 
 pub use fix::{fix, Fix, Stuck};
-pub use ground::{on_planets, Grounds};
+pub use ground::{follow, on_planets, set_heights, Grounds};
 pub use intended::{accept, accepted, take_back};
 pub use jumps::{far_end_key, FarEnd, NO_WAY_IN};
 
