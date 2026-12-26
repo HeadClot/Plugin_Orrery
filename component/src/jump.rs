@@ -12,6 +12,7 @@ use orrery_core::jump::{self, Event, Failure, Frame, Jumps, PointState, Sight};
 use orrery_core::model::{Jump, OnShut, Opening};
 use orrery_core::storm::{self, HazardKind, Storm, Stray};
 use orrery_core::{color, Body, BodyId, System};
+use physics_api::body::RigidBody;
 use pulsar_scene_model::attachments::enabled_components;
 use pulsar_scene_model::hierarchy_transform::{
     set_world_transform, world_matrix_of, world_transform_of,
@@ -48,8 +49,6 @@ const VEIL_SECONDS: f64 = 5.0;
 /// What is nearer to the camera than this stays to be seen in the tunnel: the
 /// cockpit and the traveller's own ship.
 pub(crate) const KEEP_NEAR_M: f32 = 60.0;
-/// The physics body of a traveller, which is told its speed.
-const RIGID_BODY: &str = "RigidBodyComponent";
 
 /// Something happened at a jump point, waiting to be raised as an event.
 #[derive(Clone, Debug)]
@@ -1167,16 +1166,16 @@ fn put(world: &World, object: Entity, place: DVec3) {
 
 /// Tells the physics body of `object`, if it has one, how fast it goes.
 fn set_speed(world: &mut World, object: Entity, velocity: DVec3) {
-    let value = serde_json::json!(velocity.as_vec3().to_array());
-    // Most travellers without physics have no such component: that is fine.
-    let _ = pulsar_world_registry::set_component_property(
-        world,
-        object,
-        RIGID_BODY,
-        0,
-        "linear_velocity",
-        value,
-    );
+    // Without the physics plugin, and for most travellers, there is no body.
+    let Some(bodies) = RigidBody::resolve() else {
+        return;
+    };
+    let Some(body) = bodies.on(world, object) else {
+        return;
+    };
+    bodies
+        .linear_velocity
+        .set(world, body, velocity.as_vec3().to_array());
 }
 
 /// Keeps the traveller still while it is in the tunnel. It can still look around.
