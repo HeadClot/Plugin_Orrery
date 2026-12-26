@@ -16,13 +16,11 @@ pub(crate) fn build(p: &mut pulsar_plugins::PluginBuilder) {
         key: draw::TUNNEL.key(),
         publish: |world, _| draw::publish_tunnel(world),
         settling: draw::tunnel_shows,
-        temporal: false,
     });
     p.add(ScenePayloadRegistration {
         origin: p.origin(),
         key: draw::PORTAL.key(),
         publish: |world, _| draw::publish_portal(world),
         settling: draw::portal_shows,
-        temporal: false,
     });
 }

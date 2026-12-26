@@ -14,8 +14,8 @@ use helio_frame_api::{FrameNode, Slot};
 use pulsar_scenedb::World;
 
 use crate::jump::{self, Portal, Tunnel};
-use point::PointPass;
-use tunnel::TunnelPass;
+use point::{PointPass, PointPorts};
+use tunnel::{TunnelPass, TunnelPorts};
 
 /// The tunnel to draw, as the host publishes it each frame.
 pub const TUNNEL: PayloadContract<Tunnel> = PayloadContract::new("orrery.jump_tunnel");
@@ -64,6 +64,7 @@ impl Feature for PointFeature {
                     Ok(())
                 },
             )
+            .with_ports::<PointPorts>()
             // Under the tunnel, which covers it.
             .in_slot(Slot::Display, 4),
         );
@@ -91,6 +92,7 @@ impl Feature for TunnelFeature {
                     Ok(())
                 },
             )
+            .with_ports::<TunnelPorts>()
             // Before the screen widgets, so that a game's own display stays.
             .in_slot(Slot::Display, 5),
         );

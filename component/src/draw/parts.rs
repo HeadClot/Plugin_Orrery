@@ -47,6 +47,7 @@ impl Picture {
             format: FORMAT,
             usage: wgpu::TextureUsages::RENDER_ATTACHMENT | wgpu::TextureUsages::TEXTURE_BINDING,
             view_formats: &[],
+            texture_binding_view_dimension: None,
         });
         let view = texture.create_view(&Default::default());
         self.0 = Some((view.clone(), size));
@@ -177,7 +178,13 @@ impl Kit {
     }
 
     /// Draws `picture`, then lays it over the frame.
-    pub(super) fn draw(&self, ctx: &mut PassContext, picture: &wgpu::TextureView) {
+    pub(super) fn draw(
+        &self,
+        ctx: &mut PassContext,
+        depth: &wgpu::TextureView,
+        target: &wgpu::TextureView,
+        picture: &wgpu::TextureView,
+    ) {
         // Made each frame something shows: the depth is another view after a
         // resize, and a jump lasts seconds.
         let shared = || {
@@ -192,7 +199,7 @@ impl Kit {
                 },
                 wgpu::BindGroupEntry {
                     binding: 2,
-                    resource: wgpu::BindingResource::TextureView(ctx.depth),
+                    resource: wgpu::BindingResource::TextureView(depth),
                 },
             ]
         };
@@ -217,7 +224,7 @@ impl Kit {
         });
         let steps = [
             (picture, &self.picture.0, &first),
-            (ctx.target, &self.over.0, &second),
+            (target, &self.over.0, &second),
         ];
         for (view, pipeline, group) in steps {
             let colour = [Some(wgpu::RenderPassColorAttachment {

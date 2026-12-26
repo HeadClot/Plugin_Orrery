@@ -10,6 +10,7 @@ use helio_mesh_api::{MeshUpload, PackedVertex};
 use meshes_component::mesh_cache::{content_id_for_bytes, MeshSection};
 use meshes_component::{MeshAssetPath, MeshGeometryKey, StaticMeshComponent};
 use orrery_core::craft::{Axis, Craft, Form, Paint, Part};
+use pulsar_scenedb::SharedSlice;
 use std::f64::consts::TAU;
 
 /// Sides of a tube, and of a hoop all round.
@@ -20,8 +21,8 @@ const EDGE_SIDES: u32 = 12;
 
 struct Made {
     id: u128,
-    vertices: Arc<[PackedVertex]>,
-    indices: Arc<[u32]>,
+    vertices: SharedSlice<PackedVertex>,
+    indices: SharedSlice<u32>,
     sections: Vec<MeshSection>,
     /// The middle and the reach of all of it.
     bounds: [f32; 4],

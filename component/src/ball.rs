@@ -6,7 +6,7 @@
 //! the engine's it would be upside down.
 
 use std::f64::consts::{PI, TAU};
-use std::sync::{Arc, OnceLock};
+use std::sync::OnceLock;
 
 use helio_mesh_api::{MeshUpload, PackedVertex};
 use meshes_component::mesh_cache::{content_id_for_bytes, MeshSection};
@@ -16,11 +16,12 @@ use meshes_component::{MeshAssetPath, MeshGeometryKey, StaticMeshComponent};
 // 0.02 % of the radius, half a pixel for the Earth seen from 400 km. The numbers
 // are in the core, which puts things on the ground of this shape.
 use orrery_core::ground::{ROWS, SIDES};
+use pulsar_scenedb::SharedSlice;
 
 struct Made {
     id: u128,
-    vertices: Arc<[PackedVertex]>,
-    indices: Arc<[u32]>,
+    vertices: SharedSlice<PackedVertex>,
+    indices: SharedSlice<u32>,
 }
 
 /// Gives `mesh`, which already has its material, the shape of the sphere.

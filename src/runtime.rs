@@ -62,7 +62,6 @@ pub(crate) fn build(p: &mut pulsar_plugins::PluginBuilder) {
         key: StarSystems::NAME,
         publish: |_, _| None,
         settling: needs_steps,
-        temporal: false,
     });
 
     // A saved file reaches every open level that shows it.

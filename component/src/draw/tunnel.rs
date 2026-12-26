@@ -2,10 +2,13 @@
 //! smaller picture first, then that over the frame.
 
 use bytemuck::{Pod, Zeroable};
-use helio_core::graph::ResourceBuilder;
-use helio_core::{PassContext, PrepareContext, RenderPass, Result as HelioResult};
+use helio_core::graph::ports::{Io, Opt, Port, PortDecl, Ports, Texture, Value};
+use helio_core::{PassContext, PortReads, PrepareContext, RenderPass, Result as HelioResult};
+use helio_frame_api::gbuffer;
 
 use orrery_core::storm::MOST_HAZARDS;
+
+use crate::jump::Tunnel;
 
 use super::{parts, TUNNEL};
 
@@ -32,7 +35,27 @@ struct Uniforms {
     hazards: [[f32; 8]; MOST_HAZARDS],
 }
 
+/// What the pass reads and draws over.
+#[derive(Clone, Copy)]
+pub(super) struct TunnelPorts {
+    tunnel: Opt<Value<Tunnel>>,
+    depth: Port<Texture>,
+    target: Port<Texture>,
+}
+
+impl Ports for TunnelPorts {
+    fn declare(io: &mut Io) -> Self {
+        Self {
+            tunnel: io.payload(TUNNEL),
+            depth: io.read("depth", gbuffer::DEPTH),
+            target: io.host_target("target", helio_core::host::TARGET),
+        }
+    }
+}
+
 pub(super) struct TunnelPass {
+    decls: Vec<PortDecl>,
+    io: TunnelPorts,
     kit: parts::Kit,
     /// The smaller picture of the cave.
     picture: parts::Picture,
@@ -56,11 +79,14 @@ impl TunnelPass {
             "ride_fs",
             std::mem::size_of::<Uniforms>() as u64,
         );
+        let (decls, io) = TunnelPorts::declared(Vec::new());
         Self {
+            decls,
+            io,
             kit,
             picture: parts::Picture::default(),
             size: (1, 1),
-            linear: format.is_srgb(),
+            linear: format.has_srgb_suffix(),
             shows: false,
         }
     }
@@ -71,27 +97,13 @@ impl RenderPass for TunnelPass {
         "OrreryJumpTunnel"
     }
 
-    fn reads(&self) -> &'static [&'static str] {
-        &[helio_frame_api::gbuffer::DEPTH]
-    }
-
-    fn declare_resources(&self, builder: &mut ResourceBuilder) {
-        builder.read(helio_frame_api::gbuffer::DEPTH);
-    }
-
-    fn render_pass_descriptor<'a>(
-        &'a self,
-        _target: &'a wgpu::TextureView,
-        _depth: &'a wgpu::TextureView,
-        _resources: &'a helio_core::ResourceRegistry<'a>,
-    ) -> Option<wgpu::RenderPassDescriptor<'a>> {
-        // It opens its own, only while there is a tunnel.
-        None
+    fn ports(&self) -> &[PortDecl] {
+        &self.decls
     }
 
     fn prepare(&mut self, ctx: &PrepareContext) -> HelioResult<()> {
         self.size = parts::picture_size(ctx.width, ctx.height);
-        let tunnel = ctx.scene_buffers.payload(&TUNNEL);
+        let tunnel = ctx.try_value(self.io.tunnel);
         self.shows = tunnel.as_ref().is_some_and(|tunnel| tunnel.strength > 0.0);
         if let Some(tunnel) = tunnel {
             let uniforms = Uniforms {
@@ -121,7 +133,9 @@ impl RenderPass for TunnelPass {
             return Ok(());
         }
         let picture = self.picture.view(ctx.device, self.size);
-        self.kit.draw(ctx, &picture);
+        let depth = ctx.view(self.io.depth);
+        let target = ctx.view(self.io.target);
+        self.kit.draw(ctx, &depth, &target, &picture);
         Ok(())
     }
 }

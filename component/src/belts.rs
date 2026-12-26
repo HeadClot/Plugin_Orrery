@@ -15,6 +15,7 @@ use meshes_component::mesh_cache::{content_id_for_bytes, MeshSection};
 use meshes_component::{MeshAssetPath, MeshGeometryKey, StaticMeshComponent};
 use orrery_core::model::{Field, FieldShape};
 use orrery_core::Random;
+use pulsar_scenedb::SharedSlice;
 
 use crate::wanted::Belt;
 
@@ -36,8 +37,8 @@ const KEPT: usize = 12;
 /// The mesh, 1 m from its middle to its outer edge, and the id of its content.
 struct Made {
     id: u128,
-    vertices: Arc<[PackedVertex]>,
-    indices: Arc<[u32]>,
+    vertices: SharedSlice<PackedVertex>,
+    indices: SharedSlice<u32>,
 }
 
 /// Fills `mesh`, which already has its material. Its object has to be as large as

@@ -2,10 +2,13 @@
 //! first, then that over the frame. The tunnel's pass runs after it.
 
 use bytemuck::{Pod, Zeroable};
-use helio_core::graph::ResourceBuilder;
-use helio_core::{PassContext, PrepareContext, RenderPass, Result as HelioResult};
+use helio_core::graph::ports::{Io, Opt, Port, PortDecl, Ports, Texture, Value};
+use helio_core::{PassContext, PortReads, PrepareContext, RenderPass, Result as HelioResult};
+use helio_frame_api::gbuffer;
 
 use orrery_core::model::Opening;
+
+use crate::jump::Portal;
 
 use super::{parts, PORTAL};
 
@@ -43,7 +46,27 @@ fn opening_number(opening: Opening) -> f32 {
     }
 }
 
+/// What the pass reads and draws over.
+#[derive(Clone, Copy)]
+pub(super) struct PointPorts {
+    portal: Opt<Value<Portal>>,
+    depth: Port<Texture>,
+    target: Port<Texture>,
+}
+
+impl Ports for PointPorts {
+    fn declare(io: &mut Io) -> Self {
+        Self {
+            portal: io.payload(PORTAL),
+            depth: io.read("depth", gbuffer::DEPTH),
+            target: io.host_target("target", helio_core::host::TARGET),
+        }
+    }
+}
+
 pub(super) struct PointPass {
+    decls: Vec<PortDecl>,
+    io: PointPorts,
     kit: parts::Kit,
     picture: parts::Picture,
     size: (u32, u32),
@@ -58,7 +81,10 @@ impl PointPass {
             device,
             concat!(include_str!("common.wgsl"), include_str!("point.wgsl")),
         );
+        let (decls, io) = PointPorts::declared(Vec::new());
         Self {
+            decls,
+            io,
             kit: parts::Kit::new(
                 device,
                 &shader,
@@ -68,7 +94,7 @@ impl PointPass {
             ),
             picture: parts::Picture::default(),
             size: (1, 1),
-            linear: format.is_srgb(),
+            linear: format.has_srgb_suffix(),
             shows: false,
         }
     }
@@ -79,27 +105,13 @@ impl RenderPass for PointPass {
         "OrreryJumpPoint"
     }
 
-    fn reads(&self) -> &'static [&'static str] {
-        &[helio_frame_api::gbuffer::DEPTH]
-    }
-
-    fn declare_resources(&self, builder: &mut ResourceBuilder) {
-        builder.read(helio_frame_api::gbuffer::DEPTH);
-    }
-
-    fn render_pass_descriptor<'a>(
-        &'a self,
-        _target: &'a wgpu::TextureView,
-        _depth: &'a wgpu::TextureView,
-        _resources: &'a helio_core::ResourceRegistry<'a>,
-    ) -> Option<wgpu::RenderPassDescriptor<'a>> {
-        // It opens its own, only while there is a point.
-        None
+    fn ports(&self) -> &[PortDecl] {
+        &self.decls
     }
 
     fn prepare(&mut self, ctx: &PrepareContext) -> HelioResult<()> {
         self.size = parts::picture_size(ctx.width, ctx.height);
-        let portal = ctx.scene_buffers.payload(&PORTAL);
+        let portal = ctx.try_value(self.io.portal);
         self.shows = portal.is_some();
         if let Some(portal) = portal {
             // Frames are measured from their own origin, near the camera.
@@ -139,7 +151,9 @@ impl RenderPass for PointPass {
             return Ok(());
         }
         let picture = self.picture.view(ctx.device, self.size);
-        self.kit.draw(ctx, &picture);
+        let depth = ctx.view(self.io.depth);
+        let target = ctx.view(self.io.target);
+        self.kit.draw(ctx, &depth, &target, &picture);
         Ok(())
     }
 }
