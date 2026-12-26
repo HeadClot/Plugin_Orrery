@@ -1,6 +1,8 @@
-//! What Orrery draws itself: for now the tunnel of a jump. Only in builds that
-//! draw (feature `gpu`).
+//! What Orrery draws itself: a jump point from outside, and the tunnel of a
+//! jump. Only in builds that draw (feature `gpu`).
 
+mod parts;
+mod point;
 mod tunnel;
 
 use std::any::Any;
@@ -11,7 +13,8 @@ use helio_feature_api::{pass_node, Feature, FeatureRegistrar, FeatureSet};
 use helio_frame_api::{FrameNode, Slot};
 use pulsar_scenedb::World;
 
-use crate::jump::{self, Tunnel};
+use crate::jump::{self, Portal, Tunnel};
+use point::PointPass;
 use tunnel::TunnelPass;
 
 /// The tunnel to draw, as the host publishes it each frame.
@@ -25,6 +28,46 @@ pub fn publish_tunnel(world: &World) -> Option<Arc<dyn Any + Send + Sync>> {
 /// Whether frames have to be drawn for the tunnel.
 pub fn tunnel_shows(world: &World) -> bool {
     jump::tunnel(world).is_some()
+}
+
+/// The jump point to draw from outside, as the host publishes it each frame.
+pub const PORTAL: PayloadContract<Portal> = PayloadContract::new("orrery.jump_point");
+
+/// The payload of [`PORTAL`] for `world`, while a jump point is in sight.
+pub fn publish_portal(world: &World) -> Option<Arc<dyn Any + Send + Sync>> {
+    jump::portal(world).map(|portal| Arc::new(portal) as Arc<dyn Any + Send + Sync>)
+}
+
+/// Whether frames have to be drawn for a jump point: its gas always moves.
+pub fn portal_shows(world: &World) -> bool {
+    jump::portal(world).is_some()
+}
+
+struct PointFeature;
+
+impl Feature for PointFeature {
+    fn id(&self) -> &'static str {
+        "orrery.jump_point"
+    }
+
+    fn register(&self, registrar: &mut FeatureRegistrar<'_>) {
+        registrar.node(
+            pass_node(
+                "orrery_jump_point",
+                "Orrery: Jump Point",
+                "Passes: Output",
+                "A jump point seen from outside: its gas, its ball and the way into it.",
+                |build| {
+                    let format = build.env.frame.surface_format;
+                    let pass = PointPass::new(build.env.device, format);
+                    build.graph.add_pass(Box::new(pass));
+                    Ok(())
+                },
+            )
+            // Under the tunnel, which covers it.
+            .in_slot(Slot::Display, 4),
+        );
+    }
 }
 
 struct TunnelFeature;
@@ -56,5 +99,5 @@ impl Feature for TunnelFeature {
 
 /// Orrery's render features.
 pub fn features() -> FeatureSet {
-    FeatureSet::new().with(TunnelFeature)
+    FeatureSet::new().with(PointFeature).with(TunnelFeature)
 }

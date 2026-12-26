@@ -542,8 +542,79 @@ pub struct Jump {
     /// The game has to reveal it before it can be used.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub hidden_at_first: bool,
+    /// The colour of this point, `#rrggbb`: its gas and ball, the tunnel on this
+    /// side and the cloud a ship comes out into. Without one, the colour of the
+    /// system's star.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub color: Option<String>,
+    /// How large the gas cloud round the point is, against its usual size. 0 is
+    /// no cloud. It does not change the ball a ship flies into.
+    #[serde(default = "Jump::cloud", skip_serializing_if = "Jump::is_cloud")]
+    pub cloud_scale: f64,
+    /// What surrounds the opening of the ball. It changes only the look.
+    #[serde(default, skip_serializing_if = "Opening::is_clear_glass")]
+    pub opening: Opening,
+    /// It opens and shuts, and its tunnel is dangerous. Each end has its own.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub unstable: bool,
+    /// How unstable, 0 to 100: how much comes at a ship, and how hard it hits.
+    #[serde(default = "Jump::instability", skip_serializing_if = "Jump::is_instability")]
+    pub instability: f64,
+    /// How long it stays open, and then shut.
+    #[serde(default = "Jump::open", skip_serializing_if = "Jump::is_open")]
+    pub open_seconds: f64,
+    #[serde(default = "Jump::shut", skip_serializing_if = "Jump::is_shut")]
+    pub shut_seconds: f64,
+    /// What happens to a ship in the tunnel when the point shuts.
+    #[serde(default, skip_serializing_if = "OnShut::is_off_course")]
+    pub on_shut: OnShut,
+    /// The damage of one hit, of 100. 0 is what follows from how unstable it is.
+    #[serde(default, skip_serializing_if = "is_no_turn")]
+    pub hit_damage: f64,
     #[serde(flatten)]
     pub other: Map<String, Value>,
+}
+
+/// What surrounds the opening of a jump point's ball, where the ride is seen.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Opening {
+    /// The cloud behind, bent by the ball as by a glass marble.
+    #[default]
+    ClearGlass,
+    /// A bright skin that glows in the point's colour.
+    GlowingSkin,
+    /// No ball at all: a hole torn in the cloud.
+    NoBall,
+    /// Threads of light winding into the hole.
+    SwirlingThreads,
+    /// A dark, slowly swirling skin.
+    DarkRing,
+}
+
+impl Opening {
+    fn is_clear_glass(&self) -> bool {
+        *self == Self::ClearGlass
+    }
+}
+
+/// What a point that shuts does to a ship already in its tunnel.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum OnShut {
+    /// It comes out some way from the far point.
+    #[default]
+    OffCourse,
+    /// Nothing changes.
+    Normal,
+    /// It comes out where it went in.
+    ThrownBack,
+}
+
+impl OnShut {
+    fn is_off_course(&self) -> bool {
+        *self == Self::OffCourse
+    }
 }
 
 /// How a jump starts.
@@ -567,6 +638,43 @@ impl Jump {
     pub const MOUTH_M: f64 = 200.0;
     pub const TUNNEL_SECONDS: f64 = 12.0;
     pub const EXIT_SPEED_M_S: f64 = 500.0;
+    pub const CLOUD_SCALE: f64 = 1.0;
+
+    pub const INSTABILITY: f64 = 50.0;
+    pub const OPEN_SECONDS: f64 = 20.0;
+    pub const SHUT_SECONDS: f64 = 8.0;
+
+    fn instability() -> f64 {
+        Self::INSTABILITY
+    }
+
+    fn open() -> f64 {
+        Self::OPEN_SECONDS
+    }
+
+    fn shut() -> f64 {
+        Self::SHUT_SECONDS
+    }
+
+    fn is_instability(value: &f64) -> bool {
+        *value == Self::INSTABILITY
+    }
+
+    fn is_open(value: &f64) -> bool {
+        *value == Self::OPEN_SECONDS
+    }
+
+    fn is_shut(value: &f64) -> bool {
+        *value == Self::SHUT_SECONDS
+    }
+
+    fn cloud() -> f64 {
+        Self::CLOUD_SCALE
+    }
+
+    fn is_cloud(value: &f64) -> bool {
+        *value == Self::CLOUD_SCALE
+    }
 
     fn mouth() -> f64 {
         Self::MOUTH_M
@@ -608,6 +716,15 @@ impl Default for Jump {
             exit_turn_deg: 0.0,
             exit_tilt_deg: 0.0,
             hidden_at_first: false,
+            color: None,
+            cloud_scale: Self::CLOUD_SCALE,
+            opening: Opening::ClearGlass,
+            unstable: false,
+            instability: Self::INSTABILITY,
+            open_seconds: Self::OPEN_SECONDS,
+            shut_seconds: Self::SHUT_SECONDS,
+            on_shut: OnShut::OffCourse,
+            hit_damage: 0.0,
             other: Map::new(),
         }
     }

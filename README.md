@@ -65,7 +65,7 @@ It does not simulate gravity between bodies (orbits are fixed paths), sculpt pla
 | Stations, satellites, gates and other man-made things | New: tried in the editor and in a packaged game, its tests were not all rerun |
 | Bases on the ground, planets that turn, own values | New: tried in Play and in a packaged game, their new rows in the inspector not clicked, tests not all rerun |
 | Filling an orbit with copies of a structure | New: not clicked through, its tests were not all rerun |
-| Jump points: linking two systems, and flying through in a game with a plain tunnel | New: JUMP_STATE |
+| Jump points: linking two systems, and flying through a tunnel in a game | New: JUMP_STATE |
 | Map edits show in the level at once; *Easy to see* sizes while editing; planets that move in Play | New: tried by hand, its tests pass |
 
 ## Install
@@ -362,11 +362,11 @@ Name, Body Parent, Body Number, Body Object and Center On Body, and the nodes fo
 
 ### Jump points between systems
 
-Select a jump point (or a structure, such as a jump gate) and use **Leads to** in the inspector. Choose another system of the project and one of its points, or **Make one there** to add a point far from that system's star. With **Two-way** on, both ends lead to each other. **Go to the other end** opens the other system with that point selected, and the problem list reports an end that is missing or does not lead back. Linked systems are packed with the game.
+Select a jump point (or a structure, such as a jump gate) and use **Leads to** in the inspector. Choose another system of the project and one of its points, or **Make one there** to add a point far from that system's star. With **Two-way** on, both ends lead to each other. **Go to the other end** opens the other system with that point selected, and the problem list reports an end that is missing or does not lead back. Linked systems are packed with the game. **Opening** chooses what surrounds the way in: clear glass, glowing skin, no ball, swirling threads or a dark ring.
 
 #### Flying through
 
-In a game, a ship that comes within a point's arrival distance wakes it. Fly into its mouth and you go through a tunnel and come out at the other end, facing away from the point, with the speed you came with (up to a limit). The inspector sets each point's mouth width, time in the tunnel, fastest way out, which way out, whether it waits for the game to ask, and whether it is hidden at first.
+In a game, a ship that comes within a point's arrival distance wakes it. Fly into its mouth and you go through a tunnel, in the colour of the star at each end unless *Point colour* says otherwise, and come out at the other end, facing away from the point, with the speed you came with (up to a limit). The inspector sets each point's mouth width, time in the tunnel, fastest way out, which way out, whether it waits for the game to ask, and whether it is hidden at first.
 
 - **Who flies:** the object the player possesses, or the one the game names with *Set Traveller*, or else the level's camera object. The game's free camera cannot be taken through.
 - **Far out:** physics stops moving things that are thousands of kilometres from the middle of the world. Use *Center On Body* on the point before the last approach.

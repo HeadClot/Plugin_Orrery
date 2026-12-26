@@ -112,6 +112,9 @@ pub struct Sight {
     pub hidden: bool,
     /// The far system can be shown.
     pub far_ready: bool,
+    /// It opens and shuts, and is shut at the moment.
+    pub unstable: bool,
+    pub shut: bool,
 }
 
 impl Sight {
@@ -127,6 +130,8 @@ impl Sight {
             locked: false,
             hidden: false,
             far_ready: false,
+            unstable: jump.unstable,
+            shut: false,
         }
     }
 
@@ -456,12 +461,15 @@ impl Jumps {
             return;
         }
         let wants = match sight.start {
-            JumpStart::FlyIn => entered,
+            // A ship waiting in the mouth of a shut point goes in as it opens.
+            JumpStart::FlyIn => {
+                entered || (sight.unstable && sight.from_point.length() <= sight.radius())
+            }
             JumpStart::Ask => {
                 asked == Some(&sight.id) && sight.from_point.length() <= sight.radius()
             }
         };
-        if open && wants {
+        if open && wants && !sight.shut {
             events.push(Event::Started {
                 point: sight.id.clone(),
                 speed_m_s: self.speed_m_s,
@@ -576,4 +584,27 @@ mod tests {
         let out = exit_direction(DVec3::new(3.0, 0.0, 0.0), 0.0, 0.0);
         assert!(out.distance(DVec3::X) < 1e-9, "{out}");
     }
+}
+
+/// How far the way out has opened, `left` seconds before the tunnel ends, when the
+/// far system is swapped in `lead` seconds before the end. Returns the radius of
+/// the opening, as a part of the view's height (1.5 covers any view), and how much
+/// of it shows the far system itself rather than its glow, from 0 to 1.
+pub fn way_out(left: f64, lead: f64, swapped: bool) -> (f64, f64) {
+    // While the far side is not there yet the opening waits, small.
+    let left = if swapped { left } else { left.max(lead) };
+    let widest = (lead - 0.15).max(0.1);
+    let radius = if left > lead {
+        let near = (1.0 - (left - lead) / 2.5).clamp(0.0, 1.0);
+        0.09 * near * near
+    } else {
+        let through = ((lead - left) / widest).clamp(0.0, 1.0);
+        0.09 * libm::pow(1.5 / 0.09, through)
+    };
+    let clear = if swapped {
+        ((lead - left) / 0.4).clamp(0.0, 1.0)
+    } else {
+        0.0
+    };
+    (radius, clear)
 }

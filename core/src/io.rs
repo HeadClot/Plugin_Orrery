@@ -153,6 +153,8 @@ fn numbers_of(body: &crate::Body) -> Vec<f64> {
     if let Some(jump) = &body.jump {
         all.extend([jump.mouth_m, jump.tunnel_seconds, jump.exit_speed_m_s]);
         all.extend([jump.exit_turn_deg, jump.exit_tilt_deg]);
+        all.extend([jump.cloud_scale, jump.instability, jump.hit_damage]);
+        all.extend([jump.open_seconds, jump.shut_seconds]);
     }
     if let Some(cloud) = &body.cloud {
         all.extend([cloud.size_km, cloud.density]);

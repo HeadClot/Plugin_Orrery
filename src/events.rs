@@ -23,21 +23,26 @@ const FIELDS: [(&str, FieldType); 6] = [
 ];
 
 fn descriptor(name: &'static str) -> EventDescriptor {
-    EventDescriptor::dynamic(name, FIELDS)
+    EventDescriptor::dynamic(name, fields(name).collect::<Vec<_>>())
+}
+
+/// A hit also carries its damage, last.
+fn fields(name: &str) -> impl Iterator<Item = (&'static str, FieldType)> {
+    let damage = (name == jump::HIT).then_some(("damage", FieldType::F64));
+    FIELDS.into_iter().chain(damage)
 }
 
 fn declaration(name: &str) -> EventDecl {
     EventDecl {
         name: name.to_owned(),
-        fields: FIELDS
-            .iter()
+        fields: fields(name)
             .map(|(name, ty)| {
                 let ty = match ty {
                     FieldType::U64 => Type::Entity,
                     FieldType::F64 => Type::Float,
                     _ => Type::Str,
                 };
-                EventField::new(*name, ty)
+                EventField::new(name, ty)
             })
             .collect(),
     }
@@ -63,6 +68,11 @@ offer![
     jump::ARRIVED,
     jump::REFUSED,
     jump::FAILED,
+    jump::SHUTTING,
+    jump::SHUT,
+    jump::REOPENED,
+    jump::SHUT_ON,
+    jump::HIT,
 ];
 
 /// Raises what the jump points did in this frame.
@@ -70,7 +80,7 @@ pub(crate) fn publish(world: &mut World, hub: &EventHub, _: ScriptVariableResolv
     for raised in jump::take_events(world) {
         let entity = raised.entity.bits();
         for channel in [Channel::Entity(entity), Channel::Global] {
-            let fields = vec![
+            let mut fields = vec![
                 DynValue::U64(entity),
                 DynValue::Str(raised.system.clone()),
                 DynValue::Str(raised.point.clone()),
@@ -78,6 +88,9 @@ pub(crate) fn publish(world: &mut World, hub: &EventHub, _: ScriptVariableResolv
                 DynValue::Str(raised.to_point.clone()),
                 DynValue::F64(raised.speed),
             ];
+            if raised.name == jump::HIT {
+                fields.push(DynValue::F64(raised.damage));
+            }
             if let Err(error) = hub.publish_named(channel, raised.name, fields) {
                 tracing::warn!(event = raised.name, %error, "jump event was refused");
             }

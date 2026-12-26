@@ -1,10 +1,13 @@
-//! The pass that draws the tunnel over the finished picture.
+//! The pass that draws the tunnel over the finished picture: the cave into a
+//! smaller picture first, then that over the frame.
 
 use bytemuck::{Pod, Zeroable};
 use helio_core::graph::ResourceBuilder;
 use helio_core::{PassContext, PrepareContext, RenderPass, Result as HelioResult};
 
-use super::TUNNEL;
+use orrery_core::storm::MOST_HAZARDS;
+
+use super::{parts, TUNNEL};
 
 /// What the shader is told, in the order of its `Tunnel` struct.
 #[repr(C)]
@@ -17,84 +20,41 @@ struct Uniforms {
     axis: [f32; 3],
     progress: f32,
     keep_near_m: f32,
-    pad: [f32; 3],
+    opening: f32,
+    clear: f32,
+    /// 1 if the frame stores light, not screen colours.
+    linear: f32,
+    zap: f32,
+    hurt: f32,
+    ship: [f32; 2],
+    /// How many of `hazards` there are, and three spare.
+    count: [f32; 4],
+    hazards: [[f32; 8]; MOST_HAZARDS],
 }
 
 pub(super) struct TunnelPass {
-    pipeline: wgpu::RenderPipeline,
-    layout: wgpu::BindGroupLayout,
-    uniforms: wgpu::Buffer,
+    kit: parts::Kit,
+    /// The smaller picture of the cave.
+    picture: parts::Picture,
+    /// How large the picture should be this frame.
+    size: (u32, u32),
+    linear: bool,
     /// Whether there is a tunnel this frame.
     shows: bool,
 }
 
 impl TunnelPass {
     pub(super) fn new(device: &wgpu::Device, format: wgpu::TextureFormat) -> Self {
-        let shader = device.create_shader_module(wgpu::include_wgsl!("tunnel.wgsl"));
-        let uniform = |binding| wgpu::BindGroupLayoutEntry {
-            binding,
-            visibility: wgpu::ShaderStages::FRAGMENT,
-            ty: wgpu::BindingType::Buffer {
-                ty: wgpu::BufferBindingType::Uniform,
-                has_dynamic_offset: false,
-                min_binding_size: None,
-            },
-            count: None,
-        };
-        let depth = wgpu::BindGroupLayoutEntry {
-            binding: 2,
-            visibility: wgpu::ShaderStages::FRAGMENT,
-            ty: wgpu::BindingType::Texture {
-                sample_type: wgpu::TextureSampleType::Depth,
-                view_dimension: wgpu::TextureViewDimension::D2,
-                multisampled: false,
-            },
-            count: None,
-        };
-        let layout = device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {
-            label: Some("Orrery Tunnel"),
-            entries: &[uniform(0), uniform(1), depth],
-        });
-        let pipeline_layout = device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
-            label: Some("Orrery Tunnel"),
-            bind_group_layouts: &[Some(&layout)],
-            immediate_size: 0,
-        });
-        let pipeline = device.create_render_pipeline(&wgpu::RenderPipelineDescriptor {
-            label: Some("Orrery Tunnel"),
-            layout: Some(&pipeline_layout),
-            vertex: wgpu::VertexState {
-                module: &shader,
-                entry_point: Some("vs_main"),
-                compilation_options: Default::default(),
-                buffers: &[],
-            },
-            primitive: Default::default(),
-            depth_stencil: None,
-            multisample: Default::default(),
-            fragment: Some(wgpu::FragmentState {
-                module: &shader,
-                entry_point: Some("fs_main"),
-                compilation_options: Default::default(),
-                targets: &[Some(wgpu::ColorTargetState {
-                    format,
-                    blend: Some(wgpu::BlendState::ALPHA_BLENDING),
-                    write_mask: wgpu::ColorWrites::ALL,
-                })],
-            }),
-            multiview_mask: None,
-            cache: None,
-        });
-        let uniforms = device.create_buffer(&wgpu::BufferDescriptor {
-            label: Some("Orrery Tunnel"),
-            size: std::mem::size_of::<Uniforms>() as u64,
-            usage: wgpu::BufferUsages::UNIFORM | wgpu::BufferUsages::COPY_DST,
-            mapped_at_creation: false,
-        });
+        let shader = parts::shader(
+            device,
+            concat!(include_str!("common.wgsl"), include_str!("tunnel.wgsl")),
+        );
+        let kit = parts::Kit::new(device, &shader, format, "ride_fs", std::mem::size_of::<Uniforms>() as u64);
         Self {
-            pipeline,
-            layout,
-            uniforms,
+            kit,
+            picture: parts::Picture::default(),
+            size: (1, 1),
+            linear: format.is_srgb(),
             shows: false,
         }
     }
@@ -124,6 +84,7 @@ impl RenderPass for TunnelPass {
     }
 
     fn prepare(&mut self, ctx: &PrepareContext) -> HelioResult<()> {
+        self.size = parts::picture_size(ctx.width, ctx.height);
         let tunnel = ctx.scene_buffers.payload(&TUNNEL);
         self.shows = tunnel.as_ref().is_some_and(|tunnel| tunnel.strength > 0.0);
         if let Some(tunnel) = tunnel {
@@ -135,9 +96,16 @@ impl RenderPass for TunnelPass {
                 axis: tunnel.axis,
                 progress: tunnel.progress,
                 keep_near_m: tunnel.keep_near_m,
-                pad: [0.0; 3],
+                opening: tunnel.opening,
+                clear: tunnel.clear,
+                linear: f32::from(u8::from(self.linear)),
+                zap: tunnel.zap,
+                hurt: tunnel.hurt,
+                ship: tunnel.ship,
+                count: [tunnel.hazard_count as f32, 0.0, 0.0, 0.0],
+                hazards: tunnel.hazards,
             };
-            ctx.write_buffer(&self.uniforms, 0, bytemuck::bytes_of(&uniforms));
+            ctx.write_buffer(&self.kit.uniforms, 0, bytemuck::bytes_of(&uniforms));
         }
         Ok(())
     }
@@ -146,47 +114,8 @@ impl RenderPass for TunnelPass {
         if !self.shows {
             return Ok(());
         }
-        // Made each frame it shows: the depth is another view after a resize,
-        // and a tunnel lasts seconds.
-        let group = ctx.device.create_bind_group(&wgpu::BindGroupDescriptor {
-            label: Some("Orrery Tunnel"),
-            layout: &self.layout,
-            entries: &[
-                wgpu::BindGroupEntry {
-                    binding: 0,
-                    resource: ctx.camera.as_entire_binding(),
-                },
-                wgpu::BindGroupEntry {
-                    binding: 1,
-                    resource: self.uniforms.as_entire_binding(),
-                },
-                wgpu::BindGroupEntry {
-                    binding: 2,
-                    resource: wgpu::BindingResource::TextureView(ctx.depth),
-                },
-            ],
-        });
-        let colour = [Some(wgpu::RenderPassColorAttachment {
-            view: ctx.target,
-            depth_slice: None,
-            resolve_target: None,
-            ops: wgpu::Operations {
-                load: wgpu::LoadOp::Load,
-                store: wgpu::StoreOp::Store,
-            },
-        })];
-        let descriptor = wgpu::RenderPassDescriptor {
-            label: Some("Orrery Tunnel"),
-            color_attachments: &colour,
-            depth_stencil_attachment: None,
-            timestamp_writes: None,
-            occlusion_query_set: None,
-            multiview_mask: None,
-        };
-        let mut pass = ctx.begin_render_pass(&descriptor);
-        pass.set_pipeline(&self.pipeline);
-        pass.set_bind_group(0, &group, &[]);
-        pass.draw(0..3, 0..1);
+        let picture = self.picture.view(ctx.device, self.size);
+        self.kit.draw(ctx, &picture);
         Ok(())
     }
 }

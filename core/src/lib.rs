@@ -34,6 +34,7 @@ pub mod model;
 pub mod orbit;
 pub mod place;
 pub mod scale;
+pub mod storm;
 pub mod units;
 pub mod values;
 

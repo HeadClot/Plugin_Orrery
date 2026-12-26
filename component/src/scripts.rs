@@ -42,6 +42,10 @@ pub fn all() -> Vec<NativeFn> {
         jump_now(),
         cancel_jump(),
         set_traveller(),
+        jump_open(),
+        jump_changes_in(),
+        steer_in_tunnel(),
+        set_jump_damage(),
     ]
 }
 
@@ -442,6 +446,64 @@ fn cancel_jump() -> NativeFn {
     .build(|host: &mut Host, system: Entity| {
         host.world_mut()
             .is_ok_and(|world| jump::cancel(world, system))
+    })
+}
+
+fn jump_open() -> NativeFn {
+    node(
+        "orrery::jump_open",
+        "Jump Point Is Open",
+        "Whether an unstable point is open. A stable one always is.",
+    )
+    .params(["system", "point"])
+    .build(|host: &mut Host, system: Entity, point: String| {
+        host.world_mut()
+            .ok()
+            .and_then(|world| jump::open_for(world, system, &point))
+            .is_some_and(|(open, _)| open)
+    })
+}
+
+fn jump_changes_in() -> NativeFn {
+    node(
+        "orrery::jump_changes_in",
+        "Jump Point Changes In",
+        "Seconds until an unstable point opens or shuts. 0 for a stable one.",
+    )
+    .params(["system", "point"])
+    .build(|host: &mut Host, system: Entity, point: String| {
+        host.world_mut()
+            .ok()
+            .and_then(|world| jump::open_for(world, system, &point))
+            .map_or(0.0, |(_, seconds)| seconds)
+    })
+}
+
+fn steer_in_tunnel() -> NativeFn {
+    node(
+        "orrery::steer_in_tunnel",
+        "Steer In Tunnel",
+        "Moves the traveller across an unstable tunnel, `right` and `up` from -1 \
+         to 1, to get out of the way. Without it, looking steers.",
+    )
+    .params(["system", "right", "up"])
+    .build(|host: &mut Host, system: Entity, right: f64, up: f64| {
+        host.world_mut()
+            .is_ok_and(|world| jump::steer(world, system, right, up))
+    })
+}
+
+fn set_jump_damage() -> NativeFn {
+    node(
+        "orrery::set_jump_damage",
+        "Set Jump Damage",
+        "Turns the damage of hits in unstable tunnels on or off. The hits are \
+         still told, with no damage.",
+    )
+    .params(["system", "on"])
+    .build(|host: &mut Host, system: Entity, on: bool| {
+        host.world_mut()
+            .is_ok_and(|world| jump::set_damage(world, system, on))
     })
 }
 
