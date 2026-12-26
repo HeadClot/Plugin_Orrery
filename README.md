@@ -392,6 +392,8 @@ In a game, a ship that comes within a point's arrival distance wakes it. Fly int
 
 ![The tunnel of a jump, played in the level with Play the look](docs/images/jump-tunnel.png)
 
+![A jump point opening, the tunnel and the way out, played with Play the look; most of the tunnel is cut out](docs/images/jump.gif)
+
 #### Connections, the view of every system
 
 Where each system sits is kept in one file of the project, `assets/galaxy.galaxy`, in light years. It holds places
