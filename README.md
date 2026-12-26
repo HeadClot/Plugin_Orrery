@@ -10,6 +10,35 @@ An orrery is a mechanical model of a solar system.
 > well, but hardly the panels: those were tried by hand, though not every detail. The newest parts have tests that have
 > not been run yet; the table below says which.
 
+## Features
+
+**Lay out a system**
+- Stars, planets, moons, asteroid belts, rings, comets and pairs, on a map at true scale or spread out.
+- Drag presets onto the map and drag orbits by their handles, or type exact values with units such as `1.5 AU`.
+- Stations, satellites, gates and other man-made things, and bases on the ground.
+- Your own presets, models, materials and values.
+- Random systems from a seed, which keep what you locked.
+- Undo, and a recovery copy after a crash.
+
+**Check it**
+- Warnings with one-click fixes. They never block saving.
+- Habitable and capture zones, a time bar, and distance and travel time between two bodies.
+
+**Use it in a game**
+- Put a system in a level, with planets that move and turn, and levels or classes linked to bodies.
+- Ask it questions from Rust and Blueprints.
+- Packed with the game, and the same file gives the same positions on every machine.
+
+**Jump between systems**
+- Link points in two systems and fly through a tunnel between them.
+- Set each point's colour, look, sound, timing and hazards; lock and reveal it from the game.
+- See every system and link in one view, and place them in a galaxy measured in light years.
+
+**Work with an AI assistant**
+- With the editor's MCP server on, it can read, edit, check, link and place systems.
+
+How far each part has been tried is under [What works today](#what-works-today).
+
 ![Orrery in the Pulsar editor: presets and the list of bodies on the left, the map in the middle, settings on the right, time and problems below](docs/images/map-top.png)
 *The Halcyon sample, spread out so that everything can be read. The green band is the habitable zone.*
 
