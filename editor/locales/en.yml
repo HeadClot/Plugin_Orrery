@@ -259,6 +259,7 @@ Orrery.Say.TiltBackwards: "Tilt %{degrees}° (goes round backwards)"
 Orrery.Say.Direction: "Orbit direction %{degrees}°"
 Orrery.Say.Inner: "Inner edge %{km}"
 Orrery.Say.Outer: "Outer edge %{km}"
+Orrery.Say.LinksBroken: "Deleted %{name}. The way back from %{systems} now leads nowhere. Undo brings it back."
 Orrery.Say.Locked: "%{name} is locked. Press its lock in the outliner to unlock it."
 Orrery.Say.TooFar: "%{name} is too far out for %{parent} to hold it. Drag it closer in."
 Orrery.Say.CannotCopy: "The middle of the system and one half of a pair cannot be copied. Select the balance point to copy a pair."
@@ -422,6 +423,8 @@ Orrery.Problem.loose: "%{name} is so far out that %{other} could not hold it. Th
 Orrery.Problem.jump_gone: "%{name} leads to %{what}, and the point there is not there. Choose another one, or take the link away."
 Orrery.Problem.jump_one_way: "%{name} leads to %{what}, but that point does not lead back. Choose the link again with two-way on, or take it away."
 Orrery.Problem.jump_inside: "%{name} is inside %{other}, so a ship would come out inside it. It stays clear from %{km} from the middle."
+Orrery.Problem.placed_by_hand: "%{name} has objects placed by hand under it in the open level. After a jump they would be in the next system. Link them as a class or a level of the body instead."
+Orrery.Short.placed_by_hand: "%{name} has objects placed by hand under it"
 Orrery.Short.jump_gone: "%{name}: the other end of the jump is missing"
 Orrery.Short.jump_one_way: "%{name}: the other end does not lead back"
 Orrery.Short.jump_inside: "%{name} is inside %{other}"
@@ -462,6 +465,8 @@ Orrery.FixTip.Rename: Give it a name that nothing else has
 Orrery.FixTip.Up: Put it just above the ground
 Orrery.FixTip.Aside: Move it a little further along, to where nothing else is
 
+Orrery.Jump.Play: "Play the look"
+Orrery.Jump.PlayTip: "Shows this point opening, its tunnel and the way out in the level, without pressing Play."
 Orrery.Jump.Heading: Leads to
 Orrery.Jump.Nowhere: Nowhere yet.
 Orrery.Jump.Choose: Choose where
@@ -478,8 +483,13 @@ Orrery.Jump.TwoWay: Two-way
 Orrery.Jump.Yes: "Yes"
 Orrery.Jump.No: "No"
 Orrery.Jump.Link: Link
-Orrery.Jump.Unsaved: "%{file} has changes that are not saved. Save it first."
-Orrery.Jump.Unreadable: That system file cannot be read.
+Orrery.Jump.UnreadableFile: "%{file} cannot be read, so nothing was changed."
+Orrery.Jump.Itself: A point cannot lead to itself.
+Orrery.Jump.WriteProblem: "%{file} could not be written, so nothing was changed: %{why}"
+Orrery.Jump.OtherUnsaved: "The other system was changed in its tab. It is not saved yet."
+Orrery.Jump.Followed: "A linked system file was moved. The links now point at where it is."
+Orrery.Jump.WriteEnd: Write the other end
+Orrery.Jump.WriteEndTip: Make the far point lead back here.
 Orrery.Jump.Gone: That point is not there any more.
 Orrery.Jump.Taken: "%{name} leads somewhere else already. Unlink it first, or turn two-way off."
 Orrery.Pair.Heading: "Make %{name} part of a pair"
@@ -695,6 +705,9 @@ Orrery.Field.jump_shut: "Stays shut"
 Orrery.Field.jump_on_shut: "If it shuts on a ship"
 Orrery.Field.jump_hit_damage: "Damage a hit"
 Orrery.Field.jump_color: "Point colour"
+Orrery.Field.jump_buoys: "Buoys"
+Orrery.Field.jump_open_sound: "Opening sound"
+Orrery.Field.jump_tunnel_sound: "Tunnel sound"
 Orrery.Field.jump_cloud: "Gas cloud size"
 Orrery.Field.jump_opening: "Opening"
 Orrery.Field.cloud_size: "Size"
@@ -787,6 +800,9 @@ Orrery.About.jump_exit_turn: "Degrees to the side that a ship coming out here is
 Orrery.About.jump_exit_tilt: "Degrees up or down that a ship coming out here is turned."
 Orrery.About.jump_hidden: "Nobody can use it until the game reveals it."
 Orrery.About.jump_opening: "What surrounds the opening of the ball, where the tunnel is seen. It changes only the look, on stable and unstable points alike."
+Orrery.About.jump_buoys: "Pairs of lamps that lead to the mouth, from the side ships come out on. 0 is none. They are scenery and nothing collides with them."
+Orrery.About.jump_open_sound: "Plays at the point as it opens. Without one it is silent."
+Orrery.About.jump_tunnel_sound: "Plays over and over in the tunnel of a jump that starts here. Without one the tunnel is silent."
 Orrery.About.jump_cloud: "How large the cloud round the point is: 1 is usual, 2 is twice as wide, 0 is none. The ball a ship flies into stays as it is."
 Orrery.About.jump_unstable: "It opens and shuts, and lightning and rock come at a ship in its tunnel. Each end of a link can differ."
 Orrery.About.jump_instability: "How much comes at a ship in the tunnel, and how hard it hits."
@@ -873,3 +889,37 @@ Orrery.Choice.in_orbit: "In orbit"
 Orrery.Choice.on_ground: "On the ground"
 Orrery.Choice.held: "Stays on its orbit"
 Orrery.Choice.fixed: "Fixed place"
+
+Orrery.Net.Name: Connections
+Orrery.Net.Tip: Every star system of the project and the jump links between them.
+Orrery.Net.MapTip: This system on its map.
+Orrery.Net.Search: Find a system
+Orrery.Net.Arrange: Arrange
+Orrery.Net.ArrangeTip: Lay the systems out again. Places you dragged to are forgotten.
+Orrery.Net.Reading: Looking for star systems...
+Orrery.Net.Empty: There are no star systems in this project.
+Orrery.Net.About: Lines are jump links between the systems of this project.
+Orrery.Net.Hint: "Drag the + of a system onto another to link them. Drag a system to move it, empty space to pan. Wheel to zoom. Double-click to open."
+Orrery.Net.Missing: Missing
+Orrery.Net.MarkHidden: hidden at first
+Orrery.Net.MarkUnstable: unstable
+Orrery.Net.Shortcut: "A shortcut inside %{name}"
+Orrery.Net.LinkTitle: "Link %{from} and %{to}"
+Orrery.Net.PointIn: "Point in %{name}"
+Orrery.Net.BothWritten: "A closed system file is written at once. An open one is changed in its tab. Use Unlink to take a link back."
+Orrery.Net.Choose: Choose a system or a link.
+Orrery.Net.Counts: "Systems: %{systems}. Links: %{links}."
+Orrery.Net.Legend: "Solid line: two-way. Arrow: one-way. Dotted: hidden at first. Red dashes: broken. A dot after a name: unsaved changes."
+Orrery.Net.Unsaved: Has unsaved changes. New links are written into them.
+Orrery.Net.Open: Open
+Orrery.Net.Points: Jump links
+Orrery.Net.NoPoints: None yet.
+Orrery.Net.TurnRound: Turn round
+Orrery.Net.UnlinkKeeps: Unlinking keeps both points where they are.
+Orrery.Net.Error: Error
+Orrery.Net.Warning: Warning
+Orrery.Net.Info: Info
+Orrery.Net.Gone: "%{name} leads to something that is not there."
+Orrery.Net.Half: "A point in %{name} is meant to lead both ways, but the far end does not lead back."
+Orrery.Net.Alone: "%{name} has no way in or out."
+Orrery.Net.NoPresets: There is nothing to drag onto the connections.

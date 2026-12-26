@@ -5,6 +5,7 @@ use crate::level::show::{place_of, show, Place, Request};
 use crate::pointer::Command;
 use crate::StarSystemEditor;
 use gpui::*;
+use orrery_core::BodyId;
 use orrery_design::Overlays;
 use plugin_editor_api::undo::lock;
 use plugin_editor_api::{Redo, Undo};
@@ -45,12 +46,71 @@ impl StarSystemEditor {
             .child(gap(cx))
             .child(self.undo_buttons(cx))
             .child(gap(cx))
-            .child(self.view_buttons(cx))
+            .child(self.mode_buttons(cx))
             .child(gap(cx))
-            .child(self.tool_buttons(cx))
+            .children((!self.connections.on).then(|| {
+                h_flex()
+                    .gap_1()
+                    .child(self.view_buttons(cx))
+                    .child(gap(cx))
+                    .child(self.tool_buttons(cx))
+            }))
+            .children(self.connections.on.then(|| self.network_buttons(cx)))
             .child(div().flex_1())
-            .child(self.level_button(cx))
-            .child(self.menu_button())
+            .children((!self.connections.on).then(|| {
+                h_flex()
+                    .gap_1()
+                    .child(self.level_button(cx))
+                    .child(self.menu_button())
+            }))
+    }
+
+    /// The map of this system, or how all systems are linked.
+    fn mode_buttons(&self, cx: &mut Context<Self>) -> Div {
+        let on = self.connections.on;
+        let mode = |id: &'static str, label: String, tip: String, shows: bool| {
+            Button::new(id)
+                .small()
+                .ghost()
+                .label(label)
+                .tooltip(tip)
+                .selected(on == shows)
+                .on_click(cx.listener(move |this, _, _, cx| this.show_connections(shows, cx)))
+        };
+        h_flex()
+            .gap_1()
+            .child(mode(
+                "orrery-mode-map",
+                t!("Orrery.Panel.Map").to_string(),
+                t!("Orrery.Net.MapTip").to_string(),
+                false,
+            ))
+            .child(mode(
+                "orrery-mode-net",
+                t!("Orrery.Net.Name").to_string(),
+                t!("Orrery.Net.Tip").to_string(),
+                true,
+            ))
+    }
+
+    fn network_buttons(&self, cx: &mut Context<Self>) -> Div {
+        h_flex()
+            .gap_1()
+            .child(
+                Button::new("orrery-net-fit")
+                    .small()
+                    .ghost()
+                    .label(t!("Orrery.View.FitAll").to_string())
+                    .on_click(cx.listener(|this, _, _, cx| this.fit_network(cx))),
+            )
+            .child(
+                Button::new("orrery-net-arrange")
+                    .small()
+                    .ghost()
+                    .label(t!("Orrery.Net.Arrange").to_string())
+                    .tooltip(t!("Orrery.Net.ArrangeTip").to_string())
+                    .on_click(cx.listener(|this, _, _, cx| this.arrange_network(cx))),
+            )
     }
 
     /// Stands out while there is something to save.
@@ -105,6 +165,22 @@ impl StarSystemEditor {
             name: map.borrow().system().name.clone(),
             // Of several, the first: the camera can look at one.
             body: selected.into_iter().next(),
+            play: false,
+        });
+    }
+
+    /// Plays the look of a jump point in the level, putting the system there first
+    /// when no level has it.
+    pub(crate) fn play_look(&mut self, point: BodyId) {
+        let (Some(map), Some(project)) = (self.map(), self.project.clone()) else {
+            return;
+        };
+        show(Request {
+            file: self.path().to_path_buf(),
+            project,
+            name: map.borrow().system().name.clone(),
+            body: Some(point),
+            play: true,
         });
     }
 

@@ -301,14 +301,12 @@ fn jump_point_count() -> NativeFn {
     node(
         "orrery::jump_point_count",
         "Jump Point Count",
-        "How many linked jump points the solar system on `system` has now.",
+        "How many linked jump points the solar system on `system` has now. Hidden \
+         points are not counted until they are revealed.",
     )
     .params(["system"])
     .side_effect_free()
-    .build(|host: &mut Host, system: Entity| {
-        StarSystem::on(host.world(), system)
-            .map_or(0, |found| jump::points(found.system()).count() as i64)
-    })
+    .build(|host: &mut Host, system: Entity| jump::listed_points(host.world(), system).len() as i64)
 }
 
 fn jump_point() -> NativeFn {
@@ -316,17 +314,18 @@ fn jump_point() -> NativeFn {
         "orrery::jump_point",
         "Jump Point",
         "The name of a linked jump point: the first has `index` 0. Empty if there \
-         is none with that number.",
+         is none with that number. Hidden points are left out until they are \
+         revealed.",
     )
     .params(["system", "index"])
     .side_effect_free()
     .build(|host: &mut Host, system: Entity, index: i64| {
-        let found = StarSystem::on(host.world(), system);
-        found
-            .and_then(|found| {
-                let index = usize::try_from(index).ok()?;
-                let body = jump::points(found.system()).nth(index)?;
-                Some(body.name.clone())
+        usize::try_from(index)
+            .ok()
+            .and_then(|index| {
+                jump::listed_points(host.world(), system)
+                    .into_iter()
+                    .nth(index)
             })
             .unwrap_or_default()
     })

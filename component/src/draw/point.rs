@@ -27,6 +27,10 @@ struct Uniforms {
     linear: [f32; 4],
     /// x: how shut it looks. y and z: the straying bolt. w: the opening.
     storm: [f32; 4],
+    /// Which way the buoys lead, and how many pairs there are.
+    front_buoys: [f32; 4],
+    /// x: 1 with calm jumps. y: the quality, 1 to 3.
+    comfort: [f32; 4],
 }
 
 /// The least size of the ball on screen, as radius over distance: far away it is
@@ -110,8 +114,9 @@ impl RenderPass for PointPass {
     }
 
     fn prepare(&mut self, ctx: &PrepareContext) -> HelioResult<()> {
-        self.size = parts::picture_size(ctx.width, ctx.height);
         let portal = ctx.try_value(self.io.portal);
+        let quality = portal.as_ref().map_or(3, |portal| portal.quality);
+        self.size = parts::picture_size(ctx.width, ctx.height, quality);
         self.shows = portal.is_some();
         if let Some(portal) = portal {
             // Frames are measured from their own origin, near the camera.
@@ -139,6 +144,18 @@ impl RenderPass for PointPass {
                     portal.strike,
                     portal.strike_seed,
                     opening_number(portal.opening),
+                ],
+                front_buoys: [
+                    portal.front[0],
+                    portal.front[1],
+                    portal.front[2],
+                    portal.buoys as f32,
+                ],
+                comfort: [
+                    f32::from(u8::from(portal.calm)),
+                    portal.quality as f32,
+                    0.0,
+                    0.0,
                 ],
             };
             ctx.write_buffer(&self.kit.uniforms, 0, bytemuck::bytes_of(&uniforms));

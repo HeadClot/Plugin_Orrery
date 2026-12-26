@@ -114,6 +114,10 @@ impl StarSystemEditor {
 pub(crate) fn queries(kind: Asset) -> Vec<AssetQuery> {
     match kind {
         Asset::Model => vec![AssetQuery::extension("mesh")],
+        Asset::Sound => ["wav", "ogg", "mp3", "flac", "sound"]
+            .into_iter()
+            .map(AssetQuery::extension)
+            .collect(),
         Asset::Material => vec![
             AssetQuery::extension("mat"),
             AssetQuery::folder_marker("shader_graph_save.json"),

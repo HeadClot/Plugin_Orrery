@@ -6,7 +6,7 @@ use orrery_core::units::Quantity;
 use orrery_core::{color, Body};
 
 use super::{
-    as_number, degrees, field, into_text, number, text, Control, Field, Group, Range, Value,
+    as_number, degrees, field, into_text, number, text, Asset, Control, Field, Group, Range, Value,
 };
 
 fn is_linked(body: &Body) -> bool {
@@ -244,6 +244,30 @@ pub(super) static FIELDS: &[Field] = &[
     )
     .only(is_unstable),
     field(
+        "jump_open_sound",
+        Group::Game,
+        Control::Asset(Asset::Sound),
+        |_, body| Some(Value::Text(body.jump.as_ref()?.open_sound_asset.clone())),
+        |_, body, value| {
+            let file = into_text(value).trim().to_owned();
+            link(body, |jump| jump.open_sound_asset = file);
+            Ok(())
+        },
+    )
+    .only(is_linked),
+    field(
+        "jump_tunnel_sound",
+        Group::Game,
+        Control::Asset(Asset::Sound),
+        |_, body| Some(Value::Text(body.jump.as_ref()?.tunnel_sound_asset.clone())),
+        |_, body, value| {
+            let file = into_text(value).trim().to_owned();
+            link(body, |jump| jump.tunnel_sound_asset = file);
+            Ok(())
+        },
+    )
+    .only(is_linked),
+    field(
         "jump_hidden",
         Group::Game,
         Control::Flag,
@@ -303,6 +327,23 @@ pub(super) static FIELDS: &[Field] = &[
                 _ => Opening::ClearGlass,
             };
             link(body, |jump| jump.opening = opening);
+            Ok(())
+        },
+    )
+    .only(is_linked),
+    field(
+        "jump_buoys",
+        Group::Look,
+        Control::Number(
+            number(Quantity::Plain, plain)
+                .pulled(1.0)
+                .within(|_| Range::of(0.0, f64::from(Jump::MOST_BUOYS)))
+                .whole(),
+        ),
+        |_, body| Some(Value::Number(body.jump.as_ref()?.buoys.into())),
+        |_, body, value| {
+            let pairs = as_number(&value).clamp(0.0, Jump::MOST_BUOYS.into());
+            link(body, |jump| jump.buoys = pairs.round() as u32);
             Ok(())
         },
     )

@@ -16,10 +16,11 @@ use pulsar_scene_model::attachments::enabled_components;
 use pulsar_scene_model::hierarchy_transform::{
     set_world_transform, world_matrix_of, world_transform_of,
 };
+use pulsar_scene_model::world_ext::SceneWorldExt as _;
 use pulsar_scenedb::{Entity, World};
 
 use crate::component::StarSystemPath;
-use crate::{library, models, sync, StarSystem, StarSystemComponent};
+use crate::{library, models, parts, sync, StarSystem, StarSystemComponent};
 
 /// The names of the events, as scripts hear them: `On <name>`.
 pub const WOKE: &str = "JumpPointWoke";
@@ -40,13 +41,13 @@ pub const HIT: &str = "JumpHit";
 const OFF_COURSE_M: f64 = 5000.0;
 
 /// Seconds the tunnel takes to come over the view, and to leave it.
-const FADE_IN_SECONDS: f64 = 0.1;
-const FADE_OUT_SECONDS: f64 = 0.25;
+pub(crate) const FADE_IN_SECONDS: f64 = 0.1;
+pub(crate) const FADE_OUT_SECONDS: f64 = 0.25;
 /// Seconds the cloud stays round a traveller who has come out.
 const VEIL_SECONDS: f64 = 5.0;
 /// What is nearer to the camera than this stays to be seen in the tunnel: the
 /// cockpit and the traveller's own ship.
-const KEEP_NEAR_M: f32 = 60.0;
+pub(crate) const KEEP_NEAR_M: f32 = 60.0;
 /// The physics body of a traveller, which is told its speed.
 const RIGID_BODY: &str = "RigidBodyComponent";
 
@@ -96,6 +97,10 @@ pub struct Tunnel {
     /// how far ahead, how far grown, and 1 for a pillar.
     pub hazards: [[f32; 8]; storm::MOST_HAZARDS],
     pub hazard_count: u32,
+    /// The designer asked for less flashing and shaking, and how finely it is
+    /// drawn: 1 low to 3 high.
+    pub calm: bool,
+    pub quality: u32,
 }
 
 /// The jump of one traveller through the tunnel.
@@ -117,6 +122,10 @@ struct Trip {
     hurt: f64,
     /// The point shut while the traveller was in the tunnel.
     shut_on: bool,
+    calm: bool,
+    quality: u32,
+    /// What plays in the tunnel.
+    sound: Option<Entity>,
 }
 
 #[derive(Clone, Default)]
@@ -145,6 +154,13 @@ pub struct Portal {
     pub veil: f32,
     /// How large its gas cloud is, against the usual. 0 is none.
     pub cloud: f32,
+    /// Which way the lane of buoys leads from the point, and how many pairs.
+    pub front: [f32; 3],
+    pub buoys: u32,
+    /// The designer asked for less flashing and shaking.
+    pub calm: bool,
+    /// How finely it is drawn: 1 low, 2 medium, 3 high.
+    pub quality: u32,
     /// What surrounds the opening of its ball.
     pub opening: Opening,
     /// How unstable it is, 0 for a stable point, and how shut it looks.
@@ -165,6 +181,8 @@ pub struct Jumper {
     woken: f64,
     seconds: f64,
     veil: f64,
+    /// What plays at the point that opened last.
+    open_sound: Option<Entity>,
     /// What the watched unstable point was last seen doing.
     watched: Option<(BodyId, bool, bool)>,
     /// What the game steers with, in place of where the traveller looks.
@@ -228,6 +246,24 @@ fn place_of(world: &World, object: Entity) -> Option<DVec3> {
 /// The linked points of a system.
 pub fn points(system: &System) -> impl Iterator<Item = &Body> {
     system.bodies.values().filter(|body| body.jump.is_some())
+}
+
+/// The names of the linked points a game is told about: those that are hidden at
+/// first are left out until it reveals them.
+pub fn listed_points(world: &World, owner: Entity) -> Vec<String> {
+    let Some(star_system) = StarSystem::on(world, owner) else {
+        return Vec::new();
+    };
+    let Some(chosen) = world.get::<StarSystemComponent>(star_system.component()) else {
+        return Vec::new();
+    };
+    points(star_system.system())
+        .filter(|body| {
+            let key = key(&star_system, &chosen.system_asset, body);
+            !flags(chosen, &key, body).1
+        })
+        .map(|body| body.name.clone())
+        .collect()
 }
 
 /// What a point is remembered by when it is locked or revealed: it keeps this
@@ -399,6 +435,9 @@ fn step(world: &mut World, component: Entity, owner: Entity, seconds: f64) {
     let days = star_system.days(world);
     let clock = sync::seconds(world, component);
     let file = chosen.system_asset.to_string();
+    let calm = chosen.calm_jumps;
+    let quality = chosen.jump_quality;
+    let matrix = world_matrix_of(world, owner);
     let origin = chosen.origin_body.clone();
     let sights: Vec<Sight> = points(star_system.system())
         .filter_map(|body| {
@@ -465,8 +504,25 @@ fn step(world: &mut World, component: Entity, owner: Entity, seconds: f64) {
         at,
         star_system.system(),
         clock,
+        days,
         seconds,
     );
+    if let Some(portal) = &mut jumper.portal {
+        portal.calm = calm;
+        portal.quality = quality;
+    }
+    if let (Some(portal), Some(matrix)) = (&mut jumper.portal, matrix) {
+        // The lane of buoys comes in from the side a ship comes out on.
+        portal.front = matrix
+            .transform_vector3(DVec3::from(portal.front.map(f64::from)))
+            .normalize_or(DVec3::NEG_Z)
+            .as_vec3()
+            .to_array();
+    }
+    if let Some(trip) = &mut jumper.trip {
+        trip.calm = calm;
+        trip.quality = quality;
+    }
     world.insert(component, jumper);
 }
 
@@ -477,6 +533,7 @@ fn look(
     at: Option<DVec3>,
     system: &System,
     clock: f64,
+    days: f64,
     seconds: f64,
 ) {
     jumper.seconds += seconds;
@@ -523,6 +580,20 @@ fn look(
         unstable: unstable as f32,
         shut: shut as f32,
         centre: (at - sight.from_point).to_array(),
+        front: system
+            .body(&sight.id)
+            .map_or(DVec3::NEG_Z, |point| {
+                let turned =
+                    jump.map_or((0.0, 0.0), |jump| (jump.exit_turn_deg, jump.exit_tilt_deg));
+                way_out(system, point, days, turned)
+            })
+            .as_vec3()
+            .to_array(),
+        buoys: jump
+            .map_or(Jump::BUOYS, |jump| jump.buoys)
+            .min(Jump::MOST_BUOYS),
+        calm: false,
+        quality: 3,
         ball_m: (sight.mouth_m * 0.5) as f32,
         colour: point_colour(system, &sight.id),
         seconds: jumper.seconds as f32,
@@ -831,7 +902,19 @@ fn handle(
     };
     match event {
         Event::Woke(point) => raise(jumper, WOKE, names(&point), 0.0),
-        Event::Opened(point) => raise(jumper, OPENED, names(&point), 0.0),
+        Event::Opened(point) => {
+            if let Some(last) = jumper.open_sound.take().filter(|s| world.is_alive(*s)) {
+                world.despawn_tree(last);
+            }
+            let file = star_system.system().body(&point);
+            let file = file.and_then(|body| body.jump.as_ref());
+            let file = file.map(|jump| jump.open_sound_asset.clone());
+            let at = sync::objects_of(world, component).get(&point).copied();
+            if let (Some(file), Some(at)) = (file, at) {
+                jumper.open_sound = parts::add_sound(world, at, &file, false);
+            }
+            raise(jumper, OPENED, names(&point), 0.0);
+        }
         Event::Refused(point) => raise(jumper, REFUSED, names(&point), 0.0),
         Event::Started { point, speed_m_s } => {
             let names = names(&point);
@@ -840,6 +923,13 @@ fn handle(
             jumper.trip = traveller.and_then(|traveller| {
                 trip(world, star_system, &point, traveller, speed_m_s, names)
             });
+            if let Some(trip) = &mut jumper.trip {
+                let jump = star_system.system().body(&point);
+                let jump = jump.and_then(|body| body.jump.as_ref());
+                if let Some(file) = jump.map(|jump| jump.tunnel_sound_asset.clone()) {
+                    trip.sound = parts::add_sound(world, trip.traveller, &file, true);
+                }
+            }
             if jumper.trip.is_none() {
                 let mut events = Vec::new();
                 jumper
@@ -878,6 +968,7 @@ fn handle(
                 }
                 None => {
                     let names = trip.names.clone();
+                    hush(world, trip);
                     jumper.trip = None;
                     let mut events = Vec::new();
                     jumper.jumps.fail(point, Failure::PointGone, &mut events);
@@ -892,13 +983,17 @@ fn handle(
         Event::Arrived(_) => {
             if let Some(trip) = jumper.trip.take() {
                 release(world, &trip);
+                hush(world, &trip);
                 jumper.jumps.moved();
                 raise(jumper, ARRIVED, trip.names, trip.exit_speed);
             }
         }
         Event::Failed { point, why } => {
             let names = match jumper.trip.take() {
-                Some(trip) => trip.names,
+                Some(trip) => {
+                    hush(world, &trip);
+                    trip.names
+                }
                 None => names(&point),
             };
             let why = match why {
@@ -911,8 +1006,15 @@ fn handle(
     }
 }
 
+/// Stops what plays in the tunnel.
+fn hush(world: &mut World, trip: &Trip) {
+    if let Some(sound) = trip.sound.filter(|sound| world.is_alive(*sound)) {
+        world.despawn_tree(sound);
+    }
+}
+
 /// The colour of the tunnel at a point: its own, or the system's star's.
-fn point_colour(system: &System, point: &BodyId) -> [f32; 3] {
+pub(crate) fn point_colour(system: &System, point: &BodyId) -> [f32; 3] {
     system
         .body(point)
         .and_then(|body| body.jump.as_ref()?.color.as_deref())
@@ -970,6 +1072,9 @@ fn trip(
         ship: [0.0; 2],
         hurt: 0.0,
         shut_on: false,
+        calm: false,
+        quality: 3,
+        sound: None,
     })
 }
 
@@ -989,28 +1094,13 @@ fn swap(
     let exit = far.body(&entry.to_body)?;
     let days = star_system.days(world);
 
-    // Which way out: the front of a structure that was given one, or else toward
-    // the middle of the system, turned as the point says.
-    let middle = far.bodies.values().find(|body| body.parent.is_none());
-    let toward_middle = middle
-        .and_then(|middle| far.game_position_m(&middle.id, &exit.id, days))
-        .unwrap_or(DVec3::ZERO);
-    let turned = exit
-        .structure
-        .as_ref()
-        .is_some_and(|structure| structure.facing.is_some());
-    let base = if turned {
-        far.facing(exit, days, 0.0) * DVec3::NEG_Z
-    } else {
-        toward_middle
-    };
     let (turn, tilt, mouth) = exit
         .jump
         .as_ref()
         .map_or((0.0, 0.0, entry.mouth_m), |jump| {
             (jump.exit_turn_deg, jump.exit_tilt_deg, jump.mouth_m)
         });
-    let direction = jump::exit_direction(base, turn, tilt);
+    let direction = way_out(&far, exit, days, (turn, tilt));
     let exit = exit.id.clone();
 
     // Every body is made anew, even where both files use the same ids.
@@ -1033,6 +1123,26 @@ fn swap(
     // The traveller now looks this way, so the tunnel runs this way too, or it is seen from the side.
     trip.axis = trip.front;
     Some(exit)
+}
+
+/// Which way a ship comes out of `point`, in the system's own frame: the front of
+/// a structure that was given one, or else toward the middle of the system,
+/// turned round and up by the degrees given.
+pub(crate) fn way_out(system: &System, point: &Body, days: f64, (turn, tilt): (f64, f64)) -> DVec3 {
+    let middle = system.bodies.values().find(|body| body.parent.is_none());
+    let toward_middle = middle
+        .and_then(|middle| system.game_position_m(&middle.id, &point.id, days))
+        .unwrap_or(DVec3::ZERO);
+    let turned = point
+        .structure
+        .as_ref()
+        .is_some_and(|structure| structure.facing.is_some());
+    let base = if turned {
+        system.facing(point, days, 0.0) * DVec3::NEG_Z
+    } else {
+        toward_middle
+    };
+    jump::exit_direction(base, turn, tilt)
 }
 
 /// Turns `object` so that its front (-Z) points along `front`.
@@ -1157,6 +1267,8 @@ pub fn tunnel(world: &World) -> Option<Tunnel> {
             to: trip.to_colour,
             axis: trip.axis.as_vec3().to_array(),
             keep_near_m: KEEP_NEAR_M,
+            calm: trip.calm,
+            quality: trip.quality,
         })
     })
 }

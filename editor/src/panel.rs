@@ -1,6 +1,7 @@
 //! The tab that shows one solar system: buttons above, and the panels below.
 
 use crate::cards::Card;
+use crate::connections::Connections;
 use crate::editing::{new_random, Message};
 use crate::file::FileState;
 use crate::inspector::Inspector;
@@ -86,10 +87,11 @@ pub struct StarSystemEditor {
     pub(crate) inspector: Inspector,
     pub(crate) problems: Problems,
     pub(crate) time: TimeBar,
+    pub(crate) connections: Connections,
     pub(crate) focus: FocusHandle,
     /// This tab, for when only the app is at hand.
     this: WeakEntity<Self>,
-    _events: [Subscription; 4],
+    _events: [Subscription; 5],
 }
 
 /// What a note about the file says to the designer. The others are in the list of
@@ -117,7 +119,13 @@ impl StarSystemEditor {
         };
         let presets = search(t!("Orrery.Preset.Search").to_string(), cx);
         let bodies = search(t!("Orrery.Outline.Search").to_string(), cx);
+        let networked = search(t!("Orrery.Net.Search").to_string(), cx);
         let events = [
+            cx.subscribe(&networked, |_, _, event: &InputEvent, cx| {
+                if matches!(event, InputEvent::Change) {
+                    cx.notify();
+                }
+            }),
             cx.subscribe(&presets, |_, _, event: &InputEvent, cx| {
                 if matches!(event, InputEvent::Change) {
                     cx.notify();
@@ -168,6 +176,7 @@ impl StarSystemEditor {
             inspector: Inspector::default(),
             problems: Problems::default(),
             time: TimeBar::new(window, cx),
+            connections: Connections::new(networked),
             focus: cx.focus_handle(),
             this: cx.weak_entity(),
             _events: events,
@@ -178,9 +187,12 @@ impl StarSystemEditor {
 
     /// Goes to the search field of the outliner.
     pub(crate) fn find_body(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        self.outline
-            .search
-            .update(cx, |search, cx| search.focus(window, cx));
+        let search = if self.connections.on {
+            &self.connections.search
+        } else {
+            &self.outline.search
+        };
+        search.update(cx, |search, cx| search.focus(window, cx));
     }
 
     pub(crate) fn map(&self) -> Option<&Rc<RefCell<Map>>> {
@@ -314,7 +326,13 @@ impl Panel for StarSystemEditor {
             let this = self.this.clone();
             cx.defer(move |cx| {
                 // The tab may be closed by then.
-                let _ = this.update(cx, |this, cx| this.look_outside(cx));
+                let _ = this.update(cx, |this, cx| {
+                    this.look_outside(cx);
+                    // Other systems may have changed meanwhile.
+                    if this.connections.on {
+                        this.read_network(cx);
+                    }
+                });
             });
         }
     }
@@ -332,6 +350,7 @@ impl Render for StarSystemEditor {
         self.share();
         self.fresh_problems(cx);
         self.fresh_measure(cx);
+        self.fresh_network(cx);
         let tab = v_flex()
             .size_full()
             .track_focus(&self.focus)

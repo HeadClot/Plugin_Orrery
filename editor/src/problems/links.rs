@@ -87,7 +87,7 @@ fn far_end(project: &Path, line: &str) -> Option<String> {
     let there = if library::is_unsaved(&project.join(&jump.to_system_asset)) {
         library::now(&jump.to_system_asset).map(|far| System::clone(&far))
     } else {
-        crate::cards::jump::read(project, &jump.to_system_asset)
+        crate::linking::read(project, &jump.to_system_asset)
     };
     let fault = FarEnd::of(&from, &body, &jump, there.as_ref())?;
     Some(far_end_key(fault, &body, &jump))

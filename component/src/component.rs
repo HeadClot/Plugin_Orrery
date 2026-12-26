@@ -31,6 +31,7 @@ impl ui_common::asset_path_editor::AssetPathValue for StarSystemPath {
 #[category("Solar System", category_color = "#E8B04A")]
 #[category("Time", category_color = "#6FB1E8")]
 #[category("Light", category_color = "#F4C542")]
+#[category("Jump Points", category_color = "#9B7BE8")]
 #[serde(default)]
 pub struct StarSystemComponent {
     /// Whether the bodies are in the level. Turning it off removes them.
@@ -88,6 +89,13 @@ pub struct StarSystemComponent {
     /// glow. A body with its own model or material does not change.
     #[property(min = 0.0, max = 1.0, step = 0.01, category = "Light")]
     pub night_light: f32,
+    /// Less flashing and shaking in and around jump points.
+    #[property(category = "Jump Points")]
+    pub calm_jumps: bool,
+    /// How finely jump points and their tunnel are drawn: 1 low, 2 medium, 3
+    /// high. Lower it for slower graphics cards.
+    #[property(min = 1.0, max = 3.0, step = 1.0, category = "Jump Points")]
+    pub jump_quality: u32,
     /// The jump points the game locked, so that saved games keep them. Not shown.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub locked_jumps: Vec<String>,
@@ -113,6 +121,8 @@ impl Default for StarSystemComponent {
             star_light: true,
             light_strength: 6.0,
             night_light: 0.05,
+            calm_jumps: false,
+            jump_quality: 3,
             locked_jumps: Vec::new(),
             revealed_jumps: Vec::new(),
         }

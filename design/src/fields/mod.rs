@@ -132,6 +132,8 @@ pub enum Asset {
     Material,
     /// A level or a class.
     Object,
+    /// A sound file or sound graph.
+    Sound,
 }
 
 /// How a value is changed.

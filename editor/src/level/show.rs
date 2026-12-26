@@ -5,13 +5,15 @@ use super::{create, frame};
 use crate::open;
 use engine_backend::subsystems::render::EditorCameraState;
 use orrery_component::library::is_same_file;
-use orrery_component::sync::objects_of;
+use orrery_component::preview;
+use orrery_component::sync::{carrying, objects_of};
 use orrery_component::StarSystemComponent;
 use orrery_core::BodyId;
 use pulsar_scene_model::attachments::enabled_components;
 use pulsar_scene_model::world_ext::SceneWorldExt as _;
 use pulsar_scenedb::{Entity, World};
 use rust_i18n::t;
+use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 use ui_common::ui_call;
@@ -40,6 +42,8 @@ pub(crate) struct Request {
     /// The name of the system, for its object.
     pub name: String,
     pub body: Option<BodyId>,
+    /// Play the look of the jump point `body` once it is in view.
+    pub play: bool,
 }
 
 /// Where the system in `file` is now. `None` while a level is busy: ask again.
@@ -58,6 +62,21 @@ pub(crate) fn place_of(file: &Path, project: &Path) -> Option<Place> {
     Some(Place::NotYet)
 }
 
+/// The bodies of the system in `file` with something of the designer's own under
+/// them, in any open level. `None` while a level is busy: ask again.
+pub(crate) fn carried_by_hand(file: &Path, project: &Path) -> Option<BTreeSet<BodyId>> {
+    let mut carried = BTreeSet::new();
+    for level in open_editors() {
+        // Never wait here: this is asked while drawing.
+        let state = level.try_read()?;
+        let world = state.scene.world();
+        if let Some((component, _)) = system_in(&world, file, project) {
+            carried.extend(carrying(&world, component));
+        }
+    }
+    Some(carried)
+}
+
 /// Goes to the level, selects the body and moves the camera to it. Puts the system
 /// in the open level first when no level has it.
 pub(crate) fn show(request: Request) {
@@ -67,6 +86,7 @@ pub(crate) fn show(request: Request) {
             project,
             name,
             body,
+            play,
         } = request;
         let has_it =
             |level: &SharedState| system_in(&level.read().scene.world(), &file, &project).is_some();
@@ -80,6 +100,9 @@ pub(crate) fn show(request: Request) {
         open::show_tab(&path)?;
         for _ in 0..LOOKS {
             if look_at(&level, &file, &project, body.as_ref()) {
+                if let Some(body) = body.as_ref().filter(|_| play) {
+                    play_at(&level, &file, &project, body);
+                }
                 return Ok(());
             }
             std::thread::sleep(LOOK);
@@ -118,6 +141,31 @@ fn look_at(level: &SharedState, file: &Path, project: &Path, body: Option<&BodyI
     // A level where nothing happens draws only when asked.
     let _ = ui_call::call(LOOK * 10, |cx| cx.refresh_windows());
     true
+}
+
+/// Puts the camera before the jump point and plays its look.
+fn play_at(level: &SharedState, file: &Path, project: &Path, point: &BodyId) {
+    {
+        let mut state = level.write();
+        let found = {
+            let world = state.scene.world();
+            system_in(&world, file, project).and_then(|(component, _)| {
+                let asset = world.get::<StarSystemComponent>(component)?;
+                let asset = asset.system_asset.to_string();
+                Some((preview::view(&world, component, point)?, asset))
+            })
+        };
+        let Some(((eye, forward), asset)) = found else {
+            return;
+        };
+        state.build.pending_camera = Some(EditorCameraState {
+            position: eye.to_array(),
+            yaw: forward.x.atan2(-forward.z) as f32,
+            pitch: forward.y.clamp(-1.0, 1.0).asin() as f32,
+        });
+        preview::start(&asset, point.clone());
+    }
+    let _ = ui_call::call(LOOK * 10, |cx| cx.refresh_windows());
 }
 
 /// The id of the object to select, and the camera that sees it.

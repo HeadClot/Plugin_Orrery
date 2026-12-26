@@ -554,6 +554,17 @@ pub struct Jump {
     /// What surrounds the opening of the ball. It changes only the look.
     #[serde(default, skip_serializing_if = "Opening::is_clear_glass")]
     pub opening: Opening,
+    /// How many pairs of buoys lead to the mouth, from the side ships come out
+    /// on. 0 is none. They are scenery.
+    #[serde(default = "Jump::buoy_pairs", skip_serializing_if = "Jump::is_buoys")]
+    pub buoys: u32,
+    /// The sound of this point as it opens, and the one heard in the tunnel
+    /// entered through it: project-relative files. The names end in `_asset`,
+    /// which tells packaging that the game needs them. Empty is silent.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub open_sound_asset: String,
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub tunnel_sound_asset: String,
     /// It opens and shuts, and its tunnel is dangerous. Each end has its own.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub unstable: bool,
@@ -643,6 +654,10 @@ impl Jump {
     pub const EXIT_SPEED_M_S: f64 = 500.0;
     pub const CLOUD_SCALE: f64 = 1.0;
 
+    pub const BUOYS: u32 = 5;
+    /// The longest lane there is.
+    pub const MOST_BUOYS: u32 = 12;
+
     pub const INSTABILITY: f64 = 50.0;
     pub const OPEN_SECONDS: f64 = 20.0;
     pub const SHUT_SECONDS: f64 = 8.0;
@@ -677,6 +692,14 @@ impl Jump {
 
     fn is_cloud(value: &f64) -> bool {
         *value == Self::CLOUD_SCALE
+    }
+
+    fn buoy_pairs() -> u32 {
+        Self::BUOYS
+    }
+
+    fn is_buoys(value: &u32) -> bool {
+        *value == Self::BUOYS
     }
 
     fn mouth() -> f64 {
@@ -722,6 +745,9 @@ impl Default for Jump {
             color: None,
             cloud_scale: Self::CLOUD_SCALE,
             opening: Opening::ClearGlass,
+            buoys: Self::BUOYS,
+            open_sound_asset: String::new(),
+            tunnel_sound_asset: String::new(),
             unstable: false,
             instability: Self::INSTABILITY,
             open_seconds: Self::OPEN_SECONDS,

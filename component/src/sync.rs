@@ -237,7 +237,7 @@ pub(crate) fn turning(world: &World, component: Entity, chosen: &StarSystemCompo
 }
 
 /// The bodies with something of the designer's under them.
-pub(crate) fn carrying(world: &World, component: Entity) -> BTreeSet<BodyId> {
+pub fn carrying(world: &World, component: Entity) -> BTreeSet<BodyId> {
     objects_of(world, component)
         .into_iter()
         .filter(|(_, object)| {

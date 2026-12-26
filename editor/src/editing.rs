@@ -321,10 +321,18 @@ impl StarSystemEditor {
             return;
         }
         let name = self.name_of(&ids);
+        // Looked up while the bodies are still there.
+        let linked = self.map().map_or_else(Vec::new, |map| {
+            linked_back(map.borrow().system(), &ids, keep_children)
+        });
         let delete =
             |system: &mut System, _: &mut Random| delete::delete(system, &ids, keep_children);
-        if self.edit(What::Delete, name, delete, cx) == Some(true) {
+        if self.edit(What::Delete, name.clone(), delete, cx) == Some(true) {
             self.say(t!("Orrery.Say.CannotDelete").to_string(), cx);
+        } else if !linked.is_empty() {
+            let systems = linked.join(", ");
+            let text = t!("Orrery.Say.LinksBroken", name = name, systems = systems);
+            self.say(text.to_string(), cx);
         }
     }
 
@@ -434,4 +442,35 @@ fn too_far(system: &System, body: &orrery_core::Body) -> String {
     let parent = body.parent.as_ref().and_then(|id| system.body(id));
     let parent = parent.map_or("", |parent| parent.name.as_str());
     t!("Orrery.Say.TooFar", name = body.name, parent = parent).to_string()
+}
+
+/// The systems with a point that leads back to one of the points about to go:
+/// those links will lead nowhere.
+fn linked_back(system: &System, ids: &[BodyId], keep_children: bool) -> Vec<String> {
+    let goes = |body: &orrery_core::Body| {
+        let mut at = Some(body);
+        // No deeper than there are bodies, even where parents go in a circle.
+        for _ in 0..system.bodies.len() {
+            let Some(body) = at else { break };
+            if ids.contains(&body.id) {
+                return true;
+            }
+            if keep_children {
+                break;
+            }
+            at = body.parent.as_ref().and_then(|id| system.body(id));
+        }
+        false
+    };
+    let jumps = system.bodies.values().filter(|body| goes(body));
+    let jumps = jumps.filter_map(|body| body.jump.as_ref());
+    let files = jumps.filter(|jump| jump.two_way).map(|jump| {
+        let file = std::path::Path::new(&jump.to_system_asset).file_stem();
+        file.map_or_else(
+            || jump.to_system_asset.clone(),
+            |name| name.to_string_lossy().into_owned(),
+        )
+    });
+    let files: std::collections::BTreeSet<String> = files.collect();
+    files.into_iter().collect()
 }

@@ -167,6 +167,41 @@ fn add_mesh(
     }
 }
 
+/// A sound of the project at `parent`, started at once. Gone when its object is
+/// removed. Without the audio plugin it is silent.
+pub(crate) fn add_sound(
+    world: &mut World,
+    parent: Entity,
+    asset: &str,
+    looping: bool,
+) -> Option<Entity> {
+    if asset.is_empty() {
+        return None;
+    }
+    let under = world.stable_id_of(parent).unwrap_or("orrery");
+    let kind = if looping { "tunnel" } else { "open" };
+    let mut spawn = SpawnObject::new("Jump sound").with_id(format!("{under}/jump_{kind}_sound"));
+    spawn.parent = Some(parent);
+    let object = match world.spawn_object(spawn) {
+        Ok(object) => object,
+        Err(error) => {
+            tracing::warn!("a jump sound could not be placed: {error}");
+            return None;
+        }
+    };
+    let data = json!({
+        "enabled": true,
+        "sound_asset": asset,
+        "looping": looping,
+        "play_on_start": true,
+        "min_distance": 1000.0,
+        "max_distance": 100_000.0,
+        "ignores_walls": true,
+    });
+    attach(world, object, "AudioSourceComponent", data);
+    Some(object)
+}
+
 /// The sphere with a material of the project. The body's own colour shows until
 /// the material is there, and if it is missing.
 fn worn_data(color: [f32; 3], material: &str) -> Value {

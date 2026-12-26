@@ -98,6 +98,9 @@ pub enum Check {
     JumpOneWay,
     /// A jump point inside what it goes round.
     JumpInside,
+    /// Something was placed by hand under a body of a system that has jump
+    /// points: after a jump it would be in the next system.
+    PlacedByHand,
 }
 
 impl Check {
@@ -128,6 +131,7 @@ impl Check {
             Self::JumpGone => "jump_gone",
             Self::JumpOneWay => "jump_one_way",
             Self::JumpInside => "jump_inside",
+            Self::PlacedByHand => "placed_by_hand",
         }
     }
 
@@ -153,7 +157,8 @@ impl Check {
             | Self::Heavy
             | Self::SamePlace
             | Self::SharedLevel
-            | Self::JumpOneWay => Level::Warning,
+            | Self::JumpOneWay
+            | Self::PlacedByHand => Level::Warning,
             Self::Close | Self::Name | Self::Loose => Level::Info,
         }
     }
@@ -303,6 +308,22 @@ pub fn check(system: &System, missing: &BTreeSet<String>) -> Vec<Finding> {
         level.then(order(a).total_cmp(&order(b)))
     });
     found
+}
+
+/// What only an open level can tell: `carried` holds the bodies with something
+/// of the designer's own under them.
+pub fn placed_by_hand(system: &System, carried: &BTreeSet<BodyId>) -> Vec<Finding> {
+    if !system.bodies.values().any(|body| body.jump.is_some()) {
+        return Vec::new();
+    }
+    let bodies = carried.iter().filter_map(|id| system.body(id));
+    bodies
+        .map(|body| {
+            let mut finding = Finding::new(Check::PlacedByHand, body);
+            finding.intended = intended::reason(system, &finding);
+            finding
+        })
+        .collect()
 }
 
 /// What is wrong with where bodies are, without notes.
