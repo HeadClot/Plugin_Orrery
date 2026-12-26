@@ -392,7 +392,9 @@ In a game, a ship that comes within a point's arrival distance wakes it. Fly int
 
 ![The tunnel of a jump, played in the level with Play the look](docs/images/jump-tunnel.png)
 
-![A jump point opening, the tunnel and the way out, played with Play the look; most of the tunnel is cut out](docs/images/jump.gif)
+![The entrance of a jump point: a swirl round a glass ball in a blue cloud, then into the tunnel](docs/images/jump-entrance.gif)
+
+![Travel through the tunnel: its colour turns from blue to the orange of the far point](docs/images/jump-travel.gif)
 
 #### Connections, the view of every system
 
