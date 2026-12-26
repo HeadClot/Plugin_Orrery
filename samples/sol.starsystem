@@ -273,10 +273,10 @@
         "capture_radius_km": 1000.0
       },
       "jump": {
-        "color": "#4fb8e8",
         "to_system_asset": "assets/systems/alpha_centauri.starsystem",
         "to_body": "eaqh7v95",
-        "two_way": true
+        "two_way": true,
+        "color": "#4fb8e8"
       }
     }
   ]
