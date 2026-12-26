@@ -17,6 +17,11 @@ dll = ["editor", "dep:plugin_editor_api", "plugin_editor_api/editor", "plugin_ed
 editor = [
     "gpu",
     "dep:ui_common",
+    "dep:anyhow",
+    "dep:gpui-ce",
+    "dep:serde_json",
+    "dep:tool_registry",
+    "dep:tool_registry_macros",
     "dep:orrery_editor",
     "dep:plugin_manager",
     "dep:ui_level_editor",
@@ -51,6 +56,12 @@ ui_level_editor = { workspace = true, optional = true }
 rust-i18n = { workspace = true, optional = true }
 ui = { workspace = true, optional = true }
 ui_common = { workspace = true, optional = true }
+# The tool that clicks and types in the editor, for trying the plugin (src/probe.rs).
+anyhow = { workspace = true, optional = true }
+gpui-ce = { workspace = true, optional = true }
+serde_json = { workspace = true, optional = true }
+tool_registry = { workspace = true, optional = true }
+tool_registry_macros = { workspace = true, optional = true }
 
 [lints]
 workspace = true
