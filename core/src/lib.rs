@@ -25,6 +25,7 @@ pub mod color;
 pub mod constants;
 pub mod craft;
 pub mod facing;
+pub mod galaxy;
 pub mod ground;
 pub mod id;
 pub mod io;

@@ -38,6 +38,7 @@ pub mod checks;
 pub mod cut;
 pub mod edits;
 pub mod fields;
+pub mod galaxy;
 pub mod generate;
 pub mod grab;
 pub mod linking;

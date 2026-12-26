@@ -33,6 +33,7 @@ mod cards;
 mod connections;
 mod editing;
 mod file;
+mod galaxy;
 mod inspector;
 mod layout;
 pub mod level;

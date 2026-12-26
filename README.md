@@ -67,6 +67,7 @@ It does not simulate gravity between bodies (orbits are fixed paths), sculpt pla
 | Filling an orbit with copies of a structure | New: not clicked through, its tests were not all rerun |
 | Jump points: linking two systems, and flying through a tunnel in a game | New: tried in Play, the newest parts hardly tried |
 | Connections view, buoys, jump sounds, Play the look, calm and quality settings | New, newest: builds, hardly tried by hand |
+| The galaxy file: places, distances, game nodes | New: tried in the editor, not in a game or a packaged game |
 | Map edits show in the level at once; *Easy to see* sizes while editing; planets that move in Play | New: tried by hand, its tests pass |
 
 ## Install
@@ -392,6 +393,16 @@ In a game, a ship that comes within a point's arrival distance wakes it. Fly int
 ![The tunnel of a jump, played in the level with Play the look](docs/images/jump-tunnel.png)
 
 #### Connections, the view of every system
+
+Where each system sits is kept in one file of the project, `assets/galaxy.galaxy`, in light years. It holds places
+only: links stay in the system files, so the two cannot disagree. Moving a system writes it at once, and *Undo* in
+*Connections* takes the move back. Until the first move there is no file.
+
+- The distance is shown on each link (*Distances*), over a light year grid (*Grid*).
+- Choose a system to type its place, or to see the nearest ones. Shift-click a second system to measure to it.
+- *Arrange* asks first once there is a file, because it changes every distance.
+- In a game, the nodes *Get Star System Place*, *Is Star System Placed* and *Get Distance Between Systems* read the
+  file. From Rust: `orrery_component::galaxy`.
 
 ![The Connections view: five star systems with their links, one of them one-way, and the selected link in the inspector](docs/images/connections.png)
 

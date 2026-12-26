@@ -23,6 +23,7 @@ pub mod component;
 #[cfg(feature = "gpu")]
 pub mod draw;
 pub mod easy;
+pub mod galaxy;
 pub mod jump;
 pub mod library;
 pub mod models;

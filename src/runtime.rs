@@ -7,7 +7,7 @@ use engine_backend::scene::game_hooks::{
 use engine_backend::scene::{ClassSpec, ComponentsBuilder};
 use engine_fs::watchers::AssetChangeKind;
 use orrery_component::sync::{needs_steps, tick, StarSystems};
-use orrery_component::{jump, library, models, scripts, StarSystemComponent};
+use orrery_component::{galaxy, jump, library, models, scripts, StarSystemComponent};
 use pulsar_world_registry::{
     ScenePayloadRegistration, SceneSubsystemRegistration, ScriptFunctionsRegistration,
 };
@@ -69,13 +69,26 @@ pub(crate) fn build(p: &mut pulsar_plugins::PluginBuilder) {
         origin: p.origin(),
         id: "orrery.system_files",
         kind_of: |path| {
-            library::is_system_file(path).then(|| AssetKind::Custom(SYSTEM_FILES.into()))
+            (library::is_system_file(path) || galaxy::is_galaxy_file(path))
+                .then(|| AssetKind::Custom(SYSTEM_FILES.into()))
         },
     });
     p.add(AssetChangedRegistration {
         origin: p.origin(),
         name: "orrery.systems.reload",
         on_changed: |_, path| usize::from(library::is_system_file(path) && library::changed(path)),
+    });
+
+    p.add(AssetChangedRegistration {
+        origin: p.origin(),
+        name: "orrery.galaxy.reload",
+        on_changed: |_, path| {
+            if !galaxy::is_galaxy_file(path) {
+                return 0;
+            }
+            galaxy::changed();
+            1
+        },
     });
 
     // The size of a model may be another one now.

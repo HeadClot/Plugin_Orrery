@@ -890,16 +890,30 @@ Orrery.Choice.on_ground: "On the ground"
 Orrery.Choice.held: "Stays on its orbit"
 Orrery.Choice.fixed: "Fixed place"
 
+Orrery.Net.ArrangeAsk: Arrange moves every system, so the distances change. Undo takes it back.
+Orrery.Net.Distances: Distances
+Orrery.Net.Grid: Grid
+Orrery.Net.Ly: "%{far} ly"
+Orrery.Net.To: "To %{name}"
+Orrery.Net.Place: Place (light years)
+Orrery.Net.Automatic: Placed automatically. Moving it or typing a place keeps it.
+Orrery.Net.Nearest: Nearest systems
+Orrery.Net.LostPlace: "The galaxy file has a place for %{file}, which is not in the project or cannot be read."
+Orrery.Net.Unplaced: "%{name} is placed automatically. Move it, or keep where it is."
+Orrery.Net.Remove: Remove
+Orrery.Net.Keep: Keep this place
+Orrery.Net.GalaxyProblem: "The galaxy file is left as it is: %{why}"
 Orrery.Net.Name: Connections
+Orrery.Net.File: Galaxy
 Orrery.Net.Tip: Every star system of the project and the jump links between them.
 Orrery.Net.MapTip: This system on its map.
 Orrery.Net.Search: Find a system
 Orrery.Net.Arrange: Arrange
-Orrery.Net.ArrangeTip: Lay the systems out again. Places you dragged to are forgotten.
+Orrery.Net.ArrangeTip: Lay the systems out again. This changes the distances between them.
 Orrery.Net.Reading: Looking for star systems...
 Orrery.Net.Empty: There are no star systems in this project.
 Orrery.Net.About: Lines are jump links between the systems of this project.
-Orrery.Net.Hint: "Drag the + of a system onto another to link them. Drag a system to move it, empty space to pan. Wheel to zoom. Double-click to open."
+Orrery.Net.Hint: "Drag the + of a system onto another to link them. Drag a system to move it, Shift-click a second one to measure to it, drag empty space to pan. Wheel to zoom. Double-click to open."
 Orrery.Net.Missing: Missing
 Orrery.Net.MarkHidden: hidden at first
 Orrery.Net.MarkUnstable: unstable

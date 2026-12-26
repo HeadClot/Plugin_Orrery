@@ -4,20 +4,24 @@
 //!
 //! - [`graph`]: the graph in the middle, and the card that makes a link.
 //! - [`panels`]: the list, the inspector and the problems beside it.
-//! - [`places`]: where the designer put the nodes, kept in the editor's settings.
+//! - [`arrange`]: where the systems are, which is kept in the galaxy file.
+//! - [`places`]: where the nodes were before there was a galaxy file.
 //!
 //! The network is plain data from `orrery_design::network`, read in a task from
 //! every system file. Changes go through `crate::linking`.
 
+mod arrange;
 mod graph;
 mod panels;
 mod places;
 
-use crate::{linking, StarSystemEditor};
+use crate::{galaxy, linking, StarSystemEditor};
 use editor_task_queue::{TaskDescription, TaskDuration};
 use glam::DVec2;
 use gpui::*;
+use orrery_core::galaxy::Galaxy;
 use orrery_core::BodyId;
+use orrery_design::galaxy as galaxy_of;
 use orrery_design::linking::Request;
 use orrery_design::network::{self, Network};
 use rust_i18n::t;
@@ -26,6 +30,11 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::rc::Rc;
 use ui::input::InputState;
 use ui_common::in_task::InTask as _;
+
+/// Where the nodes were before there was a galaxy file. It blocks.
+pub(crate) fn old_places(project: &std::path::Path) -> BTreeMap<String, [f64; 2]> {
+    places::read(project)
+}
 
 /// What is chosen in the view.
 #[derive(Clone, Debug, PartialEq)]
@@ -42,6 +51,8 @@ enum Pull {
         asset: String,
         /// From the pointer to the node, in the graph.
         offset: DVec2,
+        /// Where it was when it was taken.
+        was: [f64; 2],
         moved: bool,
     },
     Link {
@@ -69,6 +80,22 @@ pub(crate) struct Connections {
     /// The network has been read at least once.
     loaded: bool,
     places: BTreeMap<String, [f64; 2]>,
+    /// The galaxy file, as it was read with the changes made since.
+    galaxy: Galaxy,
+    /// Why the galaxy file cannot be read or written.
+    galaxy_problem: Option<String>,
+    /// The moves that can be taken back and made again.
+    moves: arrange::Moves,
+    /// *Arrange* waits for a yes.
+    asks_arrange: bool,
+    /// A second system, to measure to.
+    other: Option<String>,
+    pub(crate) distances: bool,
+    pub(crate) grid: bool,
+    /// The fields of the chosen system's place, and what was typed into them.
+    x_field: Entity<InputState>,
+    y_field: Entity<InputState>,
+    fields_show: Option<(String, [f64; 2])>,
     pan: DVec2,
     zoom: f64,
     /// All of it has been brought into view once.
@@ -90,12 +117,26 @@ pub(crate) struct Connections {
 }
 
 impl Connections {
-    pub(crate) fn new(search: Entity<InputState>) -> Self {
+    pub(crate) fn new(
+        search: Entity<InputState>,
+        x_field: Entity<InputState>,
+        y_field: Entity<InputState>,
+    ) -> Self {
         Self {
             on: false,
             network: Network::default(),
             loaded: false,
             places: BTreeMap::new(),
+            galaxy: Galaxy::default(),
+            galaxy_problem: None,
+            moves: arrange::Moves::default(),
+            asks_arrange: false,
+            other: None,
+            distances: true,
+            grid: true,
+            x_field,
+            y_field,
+            fields_show: None,
             pan: DVec2::ZERO,
             zoom: 1.0,
             fitted: false,
@@ -178,9 +219,11 @@ impl StarSystemEditor {
                             all.insert(asset, system);
                         }
                         let network = linking::network_of(&all, |asset| unsaved.contains(asset));
-                        (network, places::read(&project))
+                        (network, galaxy::read(&project), places::read(&project))
                     },
-                    |this, (network, remembered), cx| this.take_network(network, remembered, cx),
+                    |this, (network, read, remembered), cx| {
+                        this.take_network(network, read, remembered, cx);
+                    },
                 ));
             });
         });
@@ -189,6 +232,7 @@ impl StarSystemEditor {
     fn take_network(
         &mut self,
         network: Network,
+        read: Result<Galaxy, String>,
         mut remembered: BTreeMap<String, [f64; 2]>,
         cx: &mut Context<Self>,
     ) {
@@ -196,6 +240,27 @@ impl StarSystemEditor {
         view.reading = None;
         // What is on screen stays where it is.
         remembered.extend(view.places.iter().map(|(a, p)| (a.clone(), *p)));
+        match read {
+            Ok(read) => {
+                // What the galaxy file says counts, also over what is on screen.
+                for (node, entry) in network
+                    .nodes
+                    .iter()
+                    .zip(galaxy_of::matched(&read, &network))
+                {
+                    if let Some(entry) = entry {
+                        let at = galaxy_of::to_graph(read.systems[entry].place);
+                        remembered.insert(node.asset.clone(), at);
+                    }
+                }
+                view.galaxy = read;
+                view.galaxy_problem = None;
+            }
+            Err(why) => {
+                view.galaxy = Galaxy::default();
+                view.galaxy_problem = Some(why);
+            }
+        }
         let places = network::places(&network, &remembered);
         view.places = network
             .nodes
@@ -259,21 +324,6 @@ impl StarSystemEditor {
         cx.notify();
     }
 
-    /// Lays the whole network out again.
-    pub(crate) fn arrange_network(&mut self, cx: &mut Context<Self>) {
-        let view = &mut self.connections;
-        let places = network::places(&view.network, &BTreeMap::new());
-        view.places = view
-            .network
-            .nodes
-            .iter()
-            .map(|node| node.asset.clone())
-            .zip(places)
-            .collect();
-        self.keep_places(cx);
-        self.fit_network(cx);
-    }
-
     /// Brings every system into view.
     pub(crate) fn fit_network(&mut self, cx: &mut Context<Self>) {
         let view = &mut self.connections;
@@ -299,15 +349,5 @@ impl StarSystemEditor {
         view.pan = -(low + high) * 0.5 * view.zoom;
         view.fitted = true;
         cx.notify();
-    }
-
-    /// Writes where the nodes are.
-    fn keep_places(&mut self, _cx: &mut Context<Self>) {
-        let Some(project) = self.project.clone() else {
-            return;
-        };
-        let places = self.connections.places.clone();
-        let about = TaskDescription::new("Keep node places", "orrery", TaskDuration::Short);
-        editor_task_queue::global().submit(about, move |_| places::write(&project, places));
     }
 }

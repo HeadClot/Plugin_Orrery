@@ -99,6 +99,10 @@ impl StarSystemEditor {
     }
 
     pub(crate) fn undo(&mut self, back: bool, cx: &mut Context<Self>) {
+        if self.connections.on {
+            self.undo_move(back, cx);
+            return;
+        }
         // A drag that is under way is the last thing done: only that is undone.
         if self.held.is_some() {
             self.cancel_held(cx);

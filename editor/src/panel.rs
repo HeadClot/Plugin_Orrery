@@ -91,7 +91,7 @@ pub struct StarSystemEditor {
     pub(crate) focus: FocusHandle,
     /// This tab, for when only the app is at hand.
     this: WeakEntity<Self>,
-    _events: [Subscription; 5],
+    _events: [Subscription; 7],
 }
 
 /// What a note about the file says to the designer. The others are in the list of
@@ -120,7 +120,17 @@ impl StarSystemEditor {
         let presets = search(t!("Orrery.Preset.Search").to_string(), cx);
         let bodies = search(t!("Orrery.Outline.Search").to_string(), cx);
         let networked = search(t!("Orrery.Net.Search").to_string(), cx);
+        let x_field = search(String::new(), cx);
+        let y_field = search(String::new(), cx);
+        let typed =
+            |this: &mut Self, _: Entity<InputState>, event: &InputEvent, cx: &mut Context<Self>| {
+                if matches!(event, InputEvent::PressEnter { .. } | InputEvent::Blur) {
+                    this.place_typed(cx);
+                }
+            };
         let events = [
+            cx.subscribe(&x_field, typed),
+            cx.subscribe(&y_field, typed),
             cx.subscribe(&networked, |_, _, event: &InputEvent, cx| {
                 if matches!(event, InputEvent::Change) {
                     cx.notify();
@@ -176,7 +186,7 @@ impl StarSystemEditor {
             inspector: Inspector::default(),
             problems: Problems::default(),
             time: TimeBar::new(window, cx),
-            connections: Connections::new(networked),
+            connections: Connections::new(networked, x_field.clone(), y_field.clone()),
             focus: cx.focus_handle(),
             this: cx.weak_entity(),
             _events: events,
@@ -351,6 +361,7 @@ impl Render for StarSystemEditor {
         self.fresh_problems(cx);
         self.fresh_measure(cx);
         self.fresh_network(cx);
+        self.fresh_place_fields(window, cx);
         let tab = v_flex()
             .size_full()
             .track_focus(&self.focus)
