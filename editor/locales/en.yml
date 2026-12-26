@@ -488,6 +488,7 @@ Orrery.Jump.Itself: A point cannot lead to itself.
 Orrery.Jump.WriteProblem: "%{file} could not be written, so nothing was changed: %{why}"
 Orrery.Jump.OtherUnsaved: "The other system was changed in its tab. It is not saved yet."
 Orrery.Jump.Followed: "A linked system file was moved. The links now point at where it is."
+Orrery.Jump.Copied: "A system file was a copy of another one, so it has an id of its own now. Its links that do not lead back are under Problems."
 Orrery.Jump.WriteEnd: Write the other end
 Orrery.Jump.WriteEndTip: Make the far point lead back here.
 Orrery.Jump.Gone: That point is not there any more.

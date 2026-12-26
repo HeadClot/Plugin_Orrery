@@ -219,10 +219,16 @@ impl StarSystemEditor {
                             all.insert(asset, system);
                         }
                         let network = linking::network_of(&all, |asset| unsaved.contains(asset));
-                        (network, galaxy::read(&project), places::read(&project))
+                        let copies = linking::copies(&project, &all);
+                        (
+                            network,
+                            copies,
+                            galaxy::read(&project),
+                            places::read(&project),
+                        )
                     },
-                    |this, (network, read, remembered), cx| {
-                        this.take_network(network, read, remembered, cx);
+                    |this, (network, copies, read, remembered), cx| {
+                        this.take_network(network, copies, read, remembered, cx);
                     },
                 ));
             });
@@ -232,6 +238,7 @@ impl StarSystemEditor {
     fn take_network(
         &mut self,
         network: Network,
+        copies: Vec<Request>,
         read: Result<Galaxy, String>,
         mut remembered: BTreeMap<String, [f64; 2]>,
         cx: &mut Context<Self>,
@@ -274,11 +281,24 @@ impl StarSystemEditor {
             .filter(|(asset, body, _)| view.followed.insert((asset.clone(), body.clone())))
             .map(|(asset, body, to)| Request::Repath { asset, body, to })
             .collect();
+        // Once each, so that a file that cannot be written is not tried for ever.
+        let mut changes: Vec<Request> = copies
+            .into_iter()
+            .filter(|request| {
+                matches!(request, Request::NewId { asset, .. }
+                    if view.followed.insert((asset.clone(), BodyId::new(""))))
+            })
+            .collect();
+        let copied = !changes.is_empty();
+        changes.extend(moved);
         view.network = network;
         view.loaded = true;
         cx.notify();
-        if !moved.is_empty() {
-            self.network_change(moved, cx);
+        if copied {
+            self.say(t!("Orrery.Jump.Copied").to_string(), cx);
+        }
+        if !changes.is_empty() {
+            self.network_change(changes, cx);
         }
     }
 
