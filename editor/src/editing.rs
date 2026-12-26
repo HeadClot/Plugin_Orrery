@@ -1,10 +1,14 @@
 //! What the tab can do to the system: each is one step to undo.
 
+use crate::cards::{delete::DeleteCard, Card};
+use crate::linking;
 use crate::pointer::Command;
 use crate::speak::{self, Step};
 use crate::StarSystemEditor;
+use editor_task_queue::{TaskDescription, TaskDuration};
 use gpui::*;
 use orrery_core::{BodyId, Random, System};
+use orrery_design::edits::jump::can_link;
 use orrery_design::edits::parent::{may_reparent, reparent, Keep};
 use orrery_design::edits::{self, copies, delete, room, What};
 use orrery_design::grab::{self, Landing};
@@ -12,6 +16,7 @@ use orrery_design::presets::Preset;
 use plugin_editor_api::undo::lock;
 use rust_i18n::t;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
+use ui_common::in_task::InTask as _;
 
 /// How long a message stays.
 const MESSAGE: Duration = Duration::from_secs(6);
@@ -319,24 +324,85 @@ impl StarSystemEditor {
         true
     }
 
+    /// Deletes the selection. When links lead to what would go, it asks first.
     pub(crate) fn delete(&mut self, keep_children: bool, cx: &mut Context<Self>) {
         let ids = self.selected();
-        if ids.is_empty() || self.refuse_locked(&ids, cx) {
+        if ids.is_empty() || self.deleting.is_some() || self.refuse_locked(&ids, cx) {
+            return;
+        }
+        let Some(map) = self.map() else {
+            return;
+        };
+        let before = map.borrow().system().clone();
+        let gone = goes(&before, &ids, keep_children);
+        let can_be_led_to = gone.iter().filter_map(|id| before.body(id)).any(can_link);
+        let project = self.project.clone();
+        let asked = project.and_then(|project| {
+            let asset = linking::asset_of(&project, self.path())?;
+            can_be_led_to.then_some((project, asset))
+        });
+        let Some((project, asset)) = asked else {
+            self.delete_now(ids, keep_children, &[], cx);
+            return;
+        };
+        let name = self.name_of(&ids);
+        // The other files are read beside the thread that draws.
+        let about = TaskDescription::new("Find links", "orrery", TaskDuration::Short);
+        self.deleting = Some(cx.in_task(
+            about,
+            move |_| linking::network_now(&project, &asset, &before).leading_to(&asset, &gone),
+            move |this, systems, cx| {
+                this.deleting = None;
+                if systems.is_empty() {
+                    this.delete_now(ids, keep_children, &[], cx);
+                } else {
+                    this.close_card(cx);
+                    this.card = Some(Card::Delete(DeleteCard::new(
+                        ids,
+                        keep_children,
+                        name,
+                        systems,
+                    )));
+                    cx.notify();
+                }
+            },
+        ));
+    }
+
+    /// Deletes without asking. `broken` names the systems whose links break.
+    pub(crate) fn delete_now(
+        &mut self,
+        ids: Vec<BodyId>,
+        keep_children: bool,
+        broken: &[String],
+        cx: &mut Context<Self>,
+    ) {
+        if self.refuse_locked(&ids, cx) {
             return;
         }
         let name = self.name_of(&ids);
-        // Looked up while the bodies are still there.
-        let linked = self.map().map_or_else(Vec::new, |map| {
-            linked_back(map.borrow().system(), &ids, keep_children)
-        });
         let delete =
             |system: &mut System, _: &mut Random| delete::delete(system, &ids, keep_children);
         if self.edit(What::Delete, name.clone(), delete, cx) == Some(true) {
             self.say(t!("Orrery.Say.CannotDelete").to_string(), cx);
-        } else if !linked.is_empty() {
-            let systems = linked.join(", ");
+        } else if !broken.is_empty() {
+            let systems = broken.join(", ");
             let text = t!("Orrery.Say.LinksBroken", name = name, systems = systems);
             self.say(text.to_string(), cx);
+        }
+    }
+
+    /// Chooses another point for a jump point to lead to.
+    pub(crate) fn pick_again(&mut self, body: BodyId, cx: &mut Context<Self>) {
+        self.show_connections(false, cx);
+        if self.map().is_none() {
+            self.to_pick = Some(body);
+            self.to_relink = true;
+            return;
+        }
+        self.pick_when_open(body.clone(), cx);
+        if self.selected() == [body] {
+            self.open_jump(cx);
         }
     }
 
@@ -448,33 +514,10 @@ fn too_far(system: &System, body: &orrery_core::Body) -> String {
     t!("Orrery.Say.TooFar", name = body.name, parent = parent).to_string()
 }
 
-/// The systems with a point that leads back to one of the points about to go:
-/// those links will lead nowhere.
-fn linked_back(system: &System, ids: &[BodyId], keep_children: bool) -> Vec<String> {
-    let goes = |body: &orrery_core::Body| {
-        let mut at = Some(body);
-        // No deeper than there are bodies, even where parents go in a circle.
-        for _ in 0..system.bodies.len() {
-            let Some(body) = at else { break };
-            if ids.contains(&body.id) {
-                return true;
-            }
-            if keep_children {
-                break;
-            }
-            at = body.parent.as_ref().and_then(|id| system.body(id));
-        }
-        false
-    };
-    let jumps = system.bodies.values().filter(|body| goes(body));
-    let jumps = jumps.filter_map(|body| body.jump.as_ref());
-    let files = jumps.filter(|jump| jump.two_way).map(|jump| {
-        let file = std::path::Path::new(&jump.to_system_asset).file_stem();
-        file.map_or_else(
-            || jump.to_system_asset.clone(),
-            |name| name.to_string_lossy().into_owned(),
-        )
-    });
-    let files: std::collections::BTreeSet<String> = files.collect();
-    files.into_iter().collect()
+/// The bodies a delete of `ids` would take away.
+pub(crate) fn goes(system: &System, ids: &[BodyId], keep_children: bool) -> Vec<BodyId> {
+    let mut next = system.clone();
+    delete::delete(&mut next, ids, keep_children);
+    let gone = system.bodies.keys().filter(|id| next.body(id).is_none());
+    gone.cloned().collect()
 }

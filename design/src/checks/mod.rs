@@ -23,7 +23,7 @@ mod tests;
 
 pub use fix::{fix, Fix, Stuck};
 pub use intended::{accept, accepted, take_back};
-pub use jumps::{far_end_key, FarEnd};
+pub use jumps::{far_end_key, FarEnd, NO_WAY_IN};
 
 pub(crate) use fix::place_near;
 pub(crate) use parent::{break_up_km, pair_limits_km};
@@ -98,6 +98,10 @@ pub enum Check {
     JumpOneWay,
     /// A jump point inside what it goes round.
     JumpInside,
+    /// A linked point that moves along its orbit, too fast for a ship.
+    JumpMoving,
+    /// No link leads into this system or out of it, though the project has some.
+    JumpAlone,
     /// Something was placed by hand under a body of a system that has jump
     /// points: after a jump it would be in the next system.
     PlacedByHand,
@@ -131,6 +135,8 @@ impl Check {
             Self::JumpGone => "jump_gone",
             Self::JumpOneWay => "jump_one_way",
             Self::JumpInside => "jump_inside",
+            Self::JumpMoving => "jump_moving",
+            Self::JumpAlone => "jump_alone",
             Self::PlacedByHand => "placed_by_hand",
         }
     }
@@ -158,8 +164,9 @@ impl Check {
             | Self::SamePlace
             | Self::SharedLevel
             | Self::JumpOneWay
+            | Self::JumpMoving
             | Self::PlacedByHand => Level::Warning,
-            Self::Close | Self::Name | Self::Loose => Level::Info,
+            Self::Close | Self::Name | Self::Loose | Self::JumpAlone => Level::Info,
         }
     }
 

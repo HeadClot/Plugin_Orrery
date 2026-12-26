@@ -186,6 +186,21 @@ impl StarSystemEditor {
                     })),
             );
         }
+        if finding.check == Check::JumpGone {
+            let body = finding.body.clone();
+            buttons = buttons.child(
+                Button::new(id("pick-again", finding))
+                    .label(t!("Orrery.Jump.PickAgain").to_string())
+                    .tooltip(t!("Orrery.Jump.PickAgainTip").to_string())
+                    .xsmall()
+                    .outline()
+                    .on_click(cx.listener(move |this, _, _, cx| {
+                        cx.stop_propagation();
+                        this.finish_typing(cx);
+                        this.pick_again(body.clone(), cx);
+                    })),
+            );
+        }
         if finding.check == Check::JumpOneWay {
             let body = finding.body.clone();
             buttons = buttons.child(

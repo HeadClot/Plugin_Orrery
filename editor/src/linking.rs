@@ -11,6 +11,7 @@ use orrery_component::library;
 use orrery_core::{Random, System};
 use orrery_design::edits::What;
 use orrery_design::linking::{self, Refusal, Request, Step, Systems};
+use orrery_design::network::{Network, Node};
 use rust_i18n::t;
 use std::collections::BTreeMap;
 use std::path::Path;
@@ -29,6 +30,26 @@ pub(crate) fn asset_of(project: &Path, path: &Path) -> Option<String> {
     let rest = path.strip_prefix(project).unwrap_or(path);
     rest.is_relative()
         .then(|| rest.to_string_lossy().replace('\\', "/"))
+}
+
+/// The links of the project as they are now: what is open with unsaved changes
+/// counts, and `own` stands for the file `asset`. Not for the drawing thread.
+pub(crate) fn network_now(project: &Path, asset: &str, own: &System) -> Network {
+    let mut systems = all_systems(project);
+    for (other, system) in &mut systems {
+        if library::is_unsaved(&project.join(other)) {
+            if let Some(now) = library::now(other) {
+                *system = System::clone(&now);
+            }
+        }
+    }
+    systems.insert(asset.to_owned(), own.clone());
+    let nodes = systems.iter();
+    Network::new(
+        nodes
+            .map(|(asset, system)| Node::of(asset, system, false))
+            .collect(),
+    )
 }
 
 /// Every system file of the project, by the path the project writes.

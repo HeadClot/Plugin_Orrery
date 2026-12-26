@@ -80,12 +80,22 @@ impl StarSystemEditor {
         if self.refuse_locked(&ids, cx) {
             return;
         }
+        // The system it led to is offered first.
+        let old = self.map().and_then(|map| {
+            let map = map.borrow();
+            let jump = map.system().body(id)?.jump.as_ref()?;
+            Some(jump.to_system_asset.clone())
+        });
         let about = TaskDescription::new("Find star systems", "orrery", TaskDuration::Short);
         let reading = cx.in_task(
             about,
             move |_| by_name(&project),
-            |this, systems, cx| {
+            move |this, systems, cx| {
                 if let Some(Card::Jump(card)) = &mut this.card {
+                    let at = systems
+                        .iter()
+                        .position(|far| Some(&far.asset) == old.as_ref());
+                    card.system = at.unwrap_or(0);
                     card.systems = Some(systems);
                     cx.notify();
                 }

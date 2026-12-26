@@ -18,6 +18,11 @@ rust_i18n::i18n!("locales", fallback = "en");
 #[cfg(feature = "editor")]
 mod editor;
 mod events;
+#[cfg(feature = "editor")]
+// The tool takes one argument for each thing it can do, and its macro drops an
+// allow on the function itself.
+#[allow(clippy::too_many_arguments)]
+mod probe;
 #[cfg(feature = "gpu")]
 mod rendering;
 mod runtime;
@@ -29,6 +34,8 @@ pub fn build(p: &mut pulsar_plugins::PluginBuilder) {
     rendering::build(p);
     #[cfg(feature = "editor")]
     editor::build(p);
+    #[cfg(feature = "editor")]
+    probe::build(p);
 }
 
 // Hosts and tests reach the plugin's crates through its root. Game code asks

@@ -36,6 +36,18 @@ pub(crate) fn open_map(file: String, body: Option<BodyId>) {
     });
 }
 
+/// Shows the map of a system with the card that chooses where `body` leads.
+pub(crate) fn pick_again(file: String, body: BodyId) {
+    on_a_thread(move || {
+        show_tab(Path::new(&file))?;
+        ui_call::call(WAIT, move |cx| {
+            if let Some(tab) = assistant::tab_of(Path::new(&file), cx) {
+                tab.update(cx, |tab, cx| tab.pick_again(body, cx));
+            }
+        })
+    });
+}
+
 /// Does `work` beside the thread that draws. Says why when it fails.
 pub(crate) fn on_a_thread(work: impl FnOnce() -> Result<(), String> + Send + 'static) {
     let spec = ThreadSpec::new("orrery-open", ThreadRole::Io).owner("orrery");

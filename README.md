@@ -10,6 +10,35 @@ An orrery is a mechanical model of a solar system.
 > well, but hardly the panels: those were tried by hand, though not every detail. The newest parts have tests that have
 > not been run yet; the table below says which.
 
+## Features
+
+**Lay out a system**
+- Stars, planets, moons, asteroid belts, rings, comets and pairs, on a map at true scale or spread out.
+- Drag presets onto the map and drag orbits by their handles, or type exact values with units such as `1.5 AU`.
+- Stations, satellites, gates and other man-made things, and bases on the ground.
+- Your own presets, models, materials and values.
+- Random systems from a seed, which keep what you locked.
+- Undo, and a recovery copy after a crash.
+
+**Check it**
+- Warnings with one-click fixes. They never block saving.
+- Habitable and capture zones, a time bar, and distance and travel time between two bodies.
+
+**Use it in a game**
+- Put a system in a level, with planets that move and turn, and levels or classes linked to bodies.
+- Ask it questions from Rust and Blueprints.
+- Packed with the game, and the same file gives the same positions on every machine.
+
+**Jump between systems**
+- Link points in two systems and fly through a tunnel between them.
+- Set each point's colour, look, sound, timing and hazards; lock and reveal it from the game.
+- See every system and link in one view, and place them in a galaxy measured in light years.
+
+**Work with an AI assistant**
+- With the editor's MCP server on, it can read, edit, check, link and place systems.
+
+How far each part has been tried is under [What works today](#what-works-today).
+
 ![Orrery in the Pulsar editor: presets and the list of bodies on the left, the map in the middle, settings on the right, time and problems below](docs/images/map-top.png)
 *The Halcyon sample, spread out so that everything can be read. The green band is the habitable zone.*
 
@@ -364,7 +393,7 @@ Name, Body Parent, Body Number, Body Object and Center On Body, and the nodes fo
 
 ### Jump points between systems
 
-Select a jump point (or a structure, such as a jump gate) and use **Leads to** in the inspector. Choose another system of the project and one of its points, or **Make one there** to add a point far from that system's star. With **Two-way** on, both ends lead to each other. **Go to the other end** opens the other system with that point selected, and the problem list reports an end that is missing or does not lead back. Linked systems are packed with the game. A copied system file gets an id of its own when a system is opened or *Connections* is shown, and its links that do not lead back are reported. **Opening** chooses what surrounds the way in: clear glass, glowing skin, no ball, swirling threads or a dark ring.
+Select a jump point (or a structure, such as a jump gate) and use **Leads to** in the inspector. Choose another system of the project and one of its points, or **Make one there** to add a point far from that system's star. With **Two-way** on, both ends lead to each other. **Go to the other end** opens the other system with that point selected, and the problem list reports an end that is missing or does not lead back. A broken link also offers **Pick again**. The list warns about a linked point that moves along its orbit (**Hold it**) or lies inside a planet or star (**Move the point**), and notes a system with no way in or out. Deleting a point that others lead to asks first and names those systems. Linked systems are packed with the game. A copied system file gets an id of its own when a system is opened or *Connections* is shown, and its links that do not lead back are reported. **Opening** chooses what surrounds the way in: clear glass, glowing skin, no ball, swirling threads or a dark ring.
 
 ![The inspector of a jump point: what it leads to, with Go to the other end, Change, Unlink and Play the look](docs/images/jump-inspector.png)
 
@@ -380,6 +409,20 @@ In a game, a ship that comes within a point's arrival distance wakes it. Fly int
 - **Nodes:** *Jump Point Count*, *Jump Point*, *Jump Point State*, *Jump Point Distance*, *Jump Destination*, *Lock Jump Point*, *Reveal Jump Point*, *Jump*, *Cancel Jump* and *Set Traveller*. Saved games keep what is locked and revealed.
 
 ![A jump point in a running game: a glass ball in a cloud of gas, with two buoys to the left](docs/images/jump-point.png)
+
+#### What you can set on a point
+
+Each end of a link has its own settings, in the inspector.
+
+| Group | Settings |
+|---|---|
+| Look | *Point colour* (the star's colour unless you choose one), *Gas cloud size* (0 removes the cloud), *Opening* (clear glass, glowing skin, no ball, swirling threads, dark ring), *Buoys* |
+| Travel | *Jump starts* (by flying in, or when the game says), *Mouth width* (200 m), *Time in tunnel* (12 seconds), *Fastest way out* (500 m/s), *Way out, turned* and *tipped* |
+| Hazards | *Unstable*, *How unstable* (0 to 100), *Stays open*, *Stays shut*, *Damage a hit*, *If it shuts on a ship* (off course, nothing changes, thrown back) |
+| Sound | *Opening sound* and *Tunnel sound*, from files of the project |
+| Access | *Hidden at first*; the game can also lock and reveal it |
+
+The shape of the tunnel cannot be changed, and a point takes no materials or models of your own.
 
 #### Look, sound and comfort
 

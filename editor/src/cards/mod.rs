@@ -10,6 +10,7 @@
 //! - [`preset`]: keeps a body as a preset of the project.
 //! - [`value`]: one of the designer's own values on a body.
 
+pub(crate) mod delete;
 pub(crate) mod fill;
 pub(crate) mod generate;
 pub(crate) mod jump;
@@ -34,6 +35,7 @@ use ui::input::{InputState, TextInput};
 use ui::{h_flex, v_flex, ActiveTheme as _, Sizable as _};
 
 pub(crate) enum Card {
+    Delete(delete::DeleteCard),
     Fill(fill::FillCard),
     Generate(generate::GenerateCard),
     Jump(jump::JumpCard),
@@ -90,6 +92,7 @@ impl StarSystemEditor {
             None => return,
             Some(Card::Fill(card)) => there(&card.fill.parent),
             Some(Card::Generate(card)) => card.settings.parent.as_ref().is_none_or(there),
+            Some(Card::Delete(card)) => card.ids().iter().any(there),
             Some(Card::Jump(card)) => there(card.body()),
             Some(Card::Measure(_) | Card::NewBody(_)) => true,
             Some(Card::Pair(card)) => card.is_possible(system),
@@ -117,6 +120,7 @@ impl StarSystemEditor {
         let map = self.map()?.borrow();
         let system = map.system();
         let content = match self.card.as_ref()? {
+            Card::Delete(card) => delete::card(card, cx),
             Card::Fill(card) => fill::card(card, system, cx),
             Card::Generate(card) => generate::card(card, system, cx),
             Card::Jump(card) => jump::card(card, system, cx),
