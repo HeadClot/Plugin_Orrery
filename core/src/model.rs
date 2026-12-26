@@ -845,9 +845,15 @@ pub struct Ground {
     /// East of where the map of the planet has its middle.
     #[serde(default)]
     pub longitude_deg: f64,
-    /// From the ground to the middle of the model, in metres of the game.
+    /// From the ball of its planet to the middle of the model, in metres of the
+    /// game. On hills this holds how high they are, so a game need not ask.
     #[serde(default)]
     pub height_m: f64,
+    /// From the ground right below it to the middle of the model, in metres of the
+    /// game. The editor keeps `height_m` right by this when the ground is another.
+    /// `None` in older files: there `height_m` stays as it is.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub above_m: Option<f64>,
     /// Where its front points: 0 is north, 90 is east.
     #[serde(default)]
     pub heading_deg: f64,

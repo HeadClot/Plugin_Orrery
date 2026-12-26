@@ -483,7 +483,7 @@ Orrery.FixTip.Pair: Let both go round their shared balance point
 Orrery.FixTip.Rename: Give it a name that nothing else has
 Orrery.FixTip.Up: Put it just above the ground
 Orrery.FixTip.Aside: Move it a little further along, to where nothing else is
-Orrery.FixTip.Land: Set its height to that of the ground below it
+Orrery.FixTip.Land: "Set its height to that of the ground below it, and keep it on the ground from now on"
 Orrery.FixTip.OwnLand: "Set the planet seed to 0, the land the file was painted for"
 
 Orrery.Jump.Play: "Play the look"
@@ -821,7 +821,7 @@ Orrery.About.height: "How far above the ground of its parent it is."
 Orrery.About.where: "In orbit, or standing on the ground of what it goes round. The ground has no collision: a class on it can bring its own floor."
 Orrery.About.latitude: "How far north of the equator it stands, in degrees. -90 is the south pole."
 Orrery.About.longitude: "How far east it stands, in degrees from where the map of the planet has its middle."
-Orrery.About.ground_height: "From the ground to the middle of the model, in metres of the game. On a planet with a model or object of its own it counts from the exact ball, so it is typed by hand. On one with a planet file it counts from the exact ball too, and the problem list can put it on the ground."
+Orrery.About.ground_height: "From the ground right below it to the middle of the model, in metres of the game. On a planet with a planet file it stays this far above the ground when it is moved or the hills change. On a planet with a model or object of its own it counts from the exact ball, so it is typed by hand."
 Orrery.About.heading: "Where its front points: 0 is north and 90 is east."
 Orrery.About.seen_within: "In a running game its model or object is left out until the camera is this near. An object starts anew each time. 0 shows it always."
 Orrery.About.facing: "Where its front points."

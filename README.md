@@ -222,7 +222,8 @@ take their place.
 - *Generate* says when it would replace structures, and can lock them first.
 - *Where* sets a structure *On the ground*: you give latitude, longitude, height and heading, and it stands upright there.
   The height is from the ground to the middle of the model (the ready-made ground base stands on its own floor). On a
-  planet with its own model or object the height counts from the exact ball, so set it by hand. The ground has no
+  planet with a planet file it follows the hills: move it, or change the planet, and it keeps its height above the ground.
+  On a planet with its own model or object the height counts from the exact ball, so set it by hand. The ground has no
   collision: a class on the base can bring its own floor.
 - *Only shown within* leaves its model or class out of a running game until the camera is this near. A class starts anew
   each time.
@@ -357,9 +358,11 @@ They follow the same rules as the inspector, and each change to a system is one 
      [Gaea](https://github.com/HeadClot/Gaea) plugin. *Planet seed* gives several bodies different land from one file. It
      goes before a model and material. Without Gaea, and in the large and near view, you see the plain ball.
      With Gaea there are three buttons: *New planet* makes a file that suits the body, *Edit planet* opens the one it has,
-     and *Climate from the orbit* makes that planet as warm as its stars and its air keep it. If a base hangs in the air or
-     sticks in a mountain, the problem list says so and puts it on the ground. That height is for Gaea's ground: if the
-     plugin is missing later, the base does not touch the plain ball.
+     and *Climate from the orbit* makes that planet as warm as its stars and its air keep it. A base that is
+     set on the ground stays on it, also when the planet changes later; that is worked out while the system is open here,
+     so open and save it after you changed a planet file on its own. One from an older file, or a locked one, can hang in
+     the air or stick in a mountain: the problem list says so, and a click puts it on the ground for good. The height is
+     for Gaea's ground: if the plugin is missing later, the base does not touch the plain ball.
 
      ![Veyra on the map, with the picture of its planet file and the three buttons in the inspector](docs/images/own-planet.png)
 

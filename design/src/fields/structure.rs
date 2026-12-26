@@ -124,8 +124,10 @@ pub(crate) fn floor_m(body: &Body) -> f64 {
 /// Sets a structure down right below where it is in its orbit now.
 fn set_down(system: &System, body: &mut Body) {
     let place = system.state_beside_parent(body, 0.0).position_km;
+    let floor_m = write::tidy(floor_m(body));
     let mut ground = Ground {
-        height_m: write::tidy(floor_m(body)),
+        height_m: floor_m,
+        above_m: Some(floor_m),
         ..Ground::default()
     };
     if let Some(way) = place.try_normalize() {
@@ -192,9 +194,22 @@ pub(super) static PLACE: &[Field] = &[
         "ground_height",
         Group::Orbit,
         Control::Number(number(Quantity::Length, |_| ("m", METRE_KM))),
-        |_, body| Some(Value::Number(body.ground()?.height_m * METRE_KM)),
+        |_, body| {
+            let ground = body.ground()?;
+            let height_m = ground.above_m.unwrap_or(ground.height_m);
+            Some(Value::Number(height_m * METRE_KM))
+        },
         |_, body, value| {
-            ground(body).height_m = write::tidy(as_number(&value) / METRE_KM);
+            let height_m = write::tidy(as_number(&value) / METRE_KM);
+            let ground = ground(body);
+            match &mut ground.above_m {
+                // The hill below it is as high as before.
+                Some(above_m) => {
+                    ground.height_m = write::tidy(ground.height_m + height_m - *above_m);
+                    *above_m = height_m;
+                }
+                None => ground.height_m = height_m,
+            }
             Ok(())
         },
     )

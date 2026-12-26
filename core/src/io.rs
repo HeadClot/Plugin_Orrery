@@ -167,6 +167,7 @@ fn numbers_of(body: &crate::Body) -> Vec<f64> {
         if let Some(ground) = &structure.ground {
             all.extend([ground.latitude_deg, ground.longitude_deg]);
             all.extend([ground.height_m, ground.heading_deg]);
+            all.extend(ground.above_m);
         }
     }
     all

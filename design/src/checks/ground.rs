@@ -3,12 +3,15 @@
 
 use super::{intended, Check, Finding, Fix};
 use crate::fields::{floor_is_known, floor_m};
+use crate::planets::planet_of;
 use orrery_core::{BodyId, System};
 use std::collections::{BTreeMap, BTreeSet};
 
 /// Nobody sees less than this many metres.
 const SEEN_M: f64 = 1.0;
 const UNKNOWN_M: f64 = 100.0;
+/// Closer than this, a height stays as it was typed.
+const CLOSE_M: f64 = 0.01;
 
 /// What was said about the planets of [`crate::planets::asks`].
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -18,6 +21,41 @@ pub struct Grounds {
     pub heights_m: BTreeMap<BodyId, f64>,
     /// The planets with paint on them, and other land than they were painted for.
     pub painted_elsewhere: BTreeSet<BodyId>,
+}
+
+/// The heights that structures on the ground need to stay as far above it as they
+/// were set, where that is another height than they have. Locked ones stay where
+/// they are, and so does one whose ground nobody has told of yet.
+pub fn follow(system: &System, grounds: &Grounds) -> Vec<(BodyId, f64)> {
+    let bodies = system.bodies.values().filter(|body| !body.locked);
+    let follow = bodies.filter_map(|body| {
+        let (planet, ground) = (system.stands_on(body)?, body.ground()?);
+        let above_m = ground.above_m?;
+        let ground_m = match planet_of(planet) {
+            Some(_) => *grounds.heights_m.get(&body.id)?,
+            // A ball without hills.
+            None => 0.0,
+        };
+        let right_m = to_centimetre(ground_m + above_m);
+        let is_off = (ground.height_m - right_m).abs() > CLOSE_M;
+        (is_off && right_m.is_finite()).then(|| (body.id.clone(), right_m))
+    });
+    follow.collect()
+}
+
+/// Sets what [`follow`] found.
+pub fn set_heights(system: &mut System, heights_m: &[(BodyId, f64)]) {
+    for (id, height_m) in heights_m {
+        let body = system.bodies.get_mut(id);
+        let structure = body.and_then(|body| body.structure.as_mut());
+        if let Some(ground) = structure.and_then(|structure| structure.ground.as_mut()) {
+            ground.height_m = *height_m;
+        }
+    }
+}
+
+pub(super) fn to_centimetre(metres: f64) -> f64 {
+    (metres * 100.0).round() / 100.0
 }
 
 /// What is wrong on planets with ground of their own.
@@ -30,10 +68,10 @@ pub fn on_planets(system: &System, grounds: &Grounds) -> Vec<Finding> {
         let (Some(planet), Some(ground)) = (system.stands_on(body), body.ground()) else {
             continue;
         };
-        let right_m = ground_m + floor_m(body);
+        let right_m = ground_m + ground.above_m.unwrap_or_else(|| floor_m(body));
         let off_m = (ground.height_m - right_m).abs();
         // How high the middle of a model lies above its floor only its file knows.
-        let may_m = if floor_is_known(body) {
+        let may_m = if ground.above_m.is_some() || floor_is_known(body) {
             SEEN_M
         } else {
             UNKNOWN_M
@@ -57,6 +95,7 @@ pub fn on_planets(system: &System, grounds: &Grounds) -> Vec<Finding> {
 mod tests {
     use super::super::{accept, fix};
     use super::*;
+    use crate::fields::{named, rows, write, Typed};
     use crate::planets::asks;
     use orrery_core::model::{Ground, OwnLook, Structure};
     use orrery_core::{Body, Kind, Random};
@@ -118,6 +157,77 @@ mod tests {
         let radius = system.body(&earth).unwrap().radius_km.unwrap();
         let out = system.ground_offset_km(body).unwrap().length();
         assert!((out - (radius - 0.25 / system.size_scale)).abs() < 1e-6);
+    }
+
+    fn ground_of<'a>(system: &'a mut System, base: &BodyId) -> &'a mut Ground {
+        let body = system.bodies.get_mut(base).unwrap();
+        body.structure.as_mut().unwrap().ground.as_mut().unwrap()
+    }
+
+    #[test]
+    fn a_base_follows_the_hills_and_comes_back_down() {
+        let (mut system, earth, base) = settled();
+        let grounds = |height: f64| Grounds {
+            heights_m: BTreeMap::from([(base.clone(), height)]),
+            ..Grounds::default()
+        };
+        let settle = |system: &mut System, grounds: &Grounds| {
+            let heights = follow(system, grounds);
+            set_heights(system, &heights);
+            // Done at once: a second look changes nothing.
+            assert_eq!(follow(system, grounds), []);
+            ground_of(system, &base).height_m
+        };
+        // One of an older file stays, until it is put on the ground.
+        assert_eq!(settle(&mut system, &grounds(1234.567)), 0.0);
+        let found = on_planets(&system, &grounds(1234.567));
+        assert_eq!(fix(&mut system, &found[0], &mut Random::new(1)), Ok(()));
+        assert_eq!(ground_of(&mut system, &base).above_m, Some(0.0));
+
+        assert_eq!(settle(&mut system, &grounds(-80.0)), -80.0);
+        ground_of(&mut system, &base).above_m = Some(3.0);
+        assert_eq!(settle(&mut system, &grounds(500.0)), 503.0);
+        assert_eq!(on_planets(&system, &grounds(500.0)), []);
+        // Nobody has told yet how high the ground is.
+        assert_eq!(settle(&mut system, &Grounds::default()), 503.0);
+
+        // A locked one stays, and is listed.
+        system.bodies.get_mut(&base).unwrap().locked = true;
+        assert_eq!(settle(&mut system, &grounds(900.0)), 503.0);
+        assert_eq!(on_planets(&system, &grounds(900.0)).len(), 1);
+        system.bodies.get_mut(&base).unwrap().locked = false;
+
+        // The planet is a plain ball again.
+        system.bodies.get_mut(&earth).unwrap().look = None;
+        assert_eq!(settle(&mut system, &Grounds::default()), 3.0);
+    }
+
+    #[test]
+    fn a_typed_height_counts_from_the_hill_below() {
+        let (mut system, _, base) = settled();
+        *ground_of(&mut system, &base) = Ground {
+            height_m: 500.0,
+            above_m: Some(0.0),
+            ..Ground::default()
+        };
+        let read = |system: &System| {
+            let rows = rows(system, std::slice::from_ref(&base));
+            let row = rows
+                .into_iter()
+                .find(|row| row.field.key == "ground_height");
+            row.unwrap().text()
+        };
+        assert_eq!(read(&system), "0 m");
+        let field = named("ground_height").unwrap();
+        write(
+            &mut system,
+            std::slice::from_ref(&base),
+            field,
+            &Typed::Text("4 m"),
+        )
+        .unwrap();
+        assert_eq!(read(&system), "4 m");
+        assert_eq!(ground_of(&mut system, &base).height_m, 504.0);
     }
 
     #[test]
