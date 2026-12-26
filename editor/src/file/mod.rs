@@ -40,7 +40,7 @@ pub(crate) struct FileState {
     /// Save was asked for again meanwhile.
     again: bool,
     /// The system is not in the file, whatever the undo history says.
-    unwritten: bool,
+    pub(crate) unwritten: bool,
     /// Why the last save or copy failed.
     problem: Option<String>,
     outside: Option<Outside>,

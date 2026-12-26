@@ -364,7 +364,7 @@ Name, Body Parent, Body Number, Body Object and Center On Body, and the nodes fo
 
 ### Jump points between systems
 
-Select a jump point (or a structure, such as a jump gate) and use **Leads to** in the inspector. Choose another system of the project and one of its points, or **Make one there** to add a point far from that system's star. With **Two-way** on, both ends lead to each other. **Go to the other end** opens the other system with that point selected, and the problem list reports an end that is missing or does not lead back. Linked systems are packed with the game. **Opening** chooses what surrounds the way in: clear glass, glowing skin, no ball, swirling threads or a dark ring.
+Select a jump point (or a structure, such as a jump gate) and use **Leads to** in the inspector. Choose another system of the project and one of its points, or **Make one there** to add a point far from that system's star. With **Two-way** on, both ends lead to each other. **Go to the other end** opens the other system with that point selected, and the problem list reports an end that is missing or does not lead back. Linked systems are packed with the game. A copied system file gets an id of its own when a system is opened or *Connections* is shown, and its links that do not lead back are reported. **Opening** chooses what surrounds the way in: clear glass, glowing skin, no ball, swirling threads or a dark ring.
 
 ![The inspector of a jump point: what it leads to, with Go to the other end, Change, Unlink and Play the look](docs/images/jump-inspector.png)
 

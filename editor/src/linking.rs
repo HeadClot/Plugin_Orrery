@@ -13,7 +13,7 @@ use orrery_design::edits::What;
 use orrery_design::linking::{self, Refusal, Request, Step, Systems};
 use rust_i18n::t;
 use std::collections::BTreeMap;
-use std::path::{Path, PathBuf};
+use std::path::Path;
 use ui_common::in_task::InTask as _;
 
 /// The text of a system file, as it is read.
@@ -234,10 +234,14 @@ impl StarSystemEditor {
         });
         let apply = |system: &mut System, _: &mut Random| linking::apply(system, steps);
         self.edit(What::Jump, name, apply, cx);
+        // An id is no step to undo, so the history does not show the change.
+        if steps.iter().any(|step| step.new_id.is_some()) {
+            self.file.unwritten = true;
+        }
     }
 
     /// Links to files that were renamed or moved are pointed at where they are
-    /// now, once, when the file is opened.
+    /// now, and copied files get ids of their own, once, when a file is opened.
     pub(crate) fn follow_moved(&mut self, cx: &mut Context<Self>) {
         let (Some(project), Some(map)) = (self.project.clone(), self.map().cloned()) else {
             return;
@@ -246,21 +250,22 @@ impl StarSystemEditor {
             return;
         };
         let system = map.borrow().system().clone();
-        if system.bodies.values().all(|body| body.jump.is_none()) {
-            return;
-        }
         let about = TaskDescription::new("Find moved systems", "orrery", TaskDuration::Short);
         cx.in_task(
             about,
-            move |_| moved_from(&project, &own, &system),
+            move |_| to_mend(&project, &own, &system),
             |this, requests: Vec<Request>, cx| {
                 if requests.is_empty() {
                     return;
                 }
+                let copied = requests
+                    .iter()
+                    .any(|request| matches!(request, Request::NewId { .. }));
                 this.change_links(
                     requests,
-                    |this, outcome, cx| {
+                    move |this, outcome, cx| {
                         let text = match outcome {
+                            Ok(_) if copied => t!("Orrery.Jump.Copied").to_string(),
                             Ok(_) => t!("Orrery.Jump.Followed").to_string(),
                             Err(why) => why,
                         };
@@ -274,26 +279,27 @@ impl StarSystemEditor {
     }
 }
 
-/// The links of `system` whose file is not where it was, but is elsewhere. Blocks.
-fn moved_from(project: &Path, own: &str, system: &System) -> Vec<Request> {
-    let gone = system.bodies.values().any(|body| {
-        body.jump.as_ref().is_some_and(|jump| {
-            let path: PathBuf = project.join(&jump.to_system_asset);
-            matches!(virtual_fs::exists(&path), Ok(false))
-        })
-    });
-    if !gone {
-        return Vec::new();
-    }
+/// What opening `system` sets right: files that are copies of each other, and
+/// its links to files that are elsewhere now. Blocks.
+fn to_mend(project: &Path, own: &str, system: &System) -> Vec<Request> {
     let mut all = all_systems(project);
     all.insert(own.to_owned(), system.clone());
-    let network = network_of(&all, |_| false);
-    network
-        .moved()
-        .into_iter()
-        .filter(|(asset, ..)| asset == own)
-        .map(|(asset, body, to)| Request::Repath { asset, body, to })
-        .collect()
+    let mut requests = copies(project, &all);
+    let moved = network_of(&all, |_| false).moved().into_iter();
+    requests.extend(
+        moved
+            .filter(|(asset, ..)| asset == own)
+            .map(|(asset, body, to)| Request::Repath { asset, body, to }),
+    );
+    requests
+}
+
+/// The files that are to get an id of their own. Blocks.
+pub(crate) fn copies(project: &Path, systems: &Systems) -> Vec<Request> {
+    let galaxy = crate::galaxy::read(project).unwrap_or_default();
+    let entries = galaxy.systems.into_iter();
+    let placed = entries.map(|entry| entry.system_asset).collect();
+    linking::copies(systems, &placed)
 }
 
 pub(crate) fn network_of(
