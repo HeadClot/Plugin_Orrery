@@ -195,5 +195,13 @@ fn links_of(system: &System) -> BTreeSet<String> {
         .filter_map(|b| b.look.as_ref())
         .flat_map(|look| look.files());
     let links = links.map(str::trim).filter(|link| !link.is_empty());
-    links.chain(files).map(str::to_owned).collect()
+    let mut links: BTreeSet<String> = links.chain(files).map(str::to_owned).collect();
+    // Jump points whose far end is in another file.
+    for body in system.bodies.values() {
+        let Some(jump) = &body.jump else { continue };
+        if system.id.is_empty() || jump.to_system_id != system.id {
+            links.insert(links::ask(system, body, jump));
+        }
+    }
+    links
 }

@@ -4,7 +4,7 @@ use orrery_core::io::{from_text, to_text, FileError, FileNote};
 use orrery_core::model::{Marker, OrbitMode, Rock, Spin};
 use orrery_core::{Body, BodyId, Kind, Orbit, Random, System};
 
-const SAMPLES: [(&str, &str, usize); 6] = [
+const SAMPLES: [(&str, &str, usize); 8] = [
     (
         "halcyon",
         include_str!("../../samples/halcyon.starsystem"),
@@ -23,7 +23,7 @@ const SAMPLES: [(&str, &str, usize); 6] = [
     (
         "broken",
         include_str!("../../samples/broken.starsystem"),
-        34,
+        37,
     ),
     (
         "crowded",
@@ -34,6 +34,12 @@ const SAMPLES: [(&str, &str, usize); 6] = [
         "outpost",
         include_str!("../../samples/outpost.starsystem"),
         14,
+    ),
+    ("sol", include_str!("../../samples/sol.starsystem"), 11),
+    (
+        "alpha_centauri",
+        include_str!("../../samples/alpha_centauri.starsystem"),
+        7,
     ),
 ];
 

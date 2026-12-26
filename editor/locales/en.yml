@@ -419,6 +419,12 @@ Orrery.Problem.shared_level: "%{name} and %{other} both show %{what}. The engine
 Orrery.Problem.loose: "%{name} is so far out that %{other} could not hold it. The game shows it all the same. It would hold up to %{km}."
 
 # The errors as one line, for the editor's own list of problems.
+Orrery.Problem.jump_gone: "%{name} leads to %{what}, and the point there is not there. Choose another one, or take the link away."
+Orrery.Problem.jump_one_way: "%{name} leads to %{what}, but that point does not lead back. Choose the link again with two-way on, or take it away."
+Orrery.Problem.jump_inside: "%{name} is inside %{other}, so a ship would come out inside it. It stays clear from %{km} from the middle."
+Orrery.Short.jump_gone: "%{name}: the other end of the jump is missing"
+Orrery.Short.jump_one_way: "%{name}: the other end does not lead back"
+Orrery.Short.jump_inside: "%{name} is inside %{other}"
 Orrery.Short.value: "%{name}: a value makes no sense"
 Orrery.Short.lost: "%{name} has no parent"
 Orrery.Short.loop: "%{name} goes round itself"
@@ -433,6 +439,7 @@ Orrery.Fix.Value: Correct it
 Orrery.Fix.Parent: Give it a parent
 Orrery.Fix.EndPair: Go on alone
 Orrery.Fix.Unlink: Take link away
+Orrery.Fix.Unjump: Take link away
 Orrery.Fix.Undress: Do without it
 Orrery.Fix.In: Bring it in
 Orrery.Fix.Out: Move it out
@@ -444,6 +451,7 @@ Orrery.Fix.Aside: Move it aside
 Orrery.FixTip.Value: Replace it with a usual value
 Orrery.FixTip.Parent: Let it go round the middle of the system
 Orrery.FixTip.EndPair: "It takes the place of the pair"
+Orrery.FixTip.Unjump: The point stays, and leads nowhere.
 Orrery.FixTip.Unlink: Load nothing there
 Orrery.FixTip.Undress: Leave the missing model or material out
 Orrery.FixTip.In: Move it to a good place nearer in
@@ -454,6 +462,26 @@ Orrery.FixTip.Rename: Give it a name that nothing else has
 Orrery.FixTip.Up: Put it just above the ground
 Orrery.FixTip.Aside: Move it a little further along, to where nothing else is
 
+Orrery.Jump.Heading: Leads to
+Orrery.Jump.Nowhere: Nowhere yet.
+Orrery.Jump.Choose: Choose where
+Orrery.Jump.Change: Change
+Orrery.Jump.Go: Go to the other end
+Orrery.Jump.Unlink: Unlink
+Orrery.Jump.To: "%{point} in %{system}"
+Orrery.Jump.CardHeading: "Where %{name} leads"
+Orrery.Jump.Looking: Looking for star systems...
+Orrery.Jump.System: System
+Orrery.Jump.Point: Point
+Orrery.Jump.MakeOne: Make one there
+Orrery.Jump.TwoWay: Two-way
+Orrery.Jump.Yes: "Yes"
+Orrery.Jump.No: "No"
+Orrery.Jump.Link: Link
+Orrery.Jump.Unsaved: "%{file} has changes that are not saved. Save it first."
+Orrery.Jump.Unreadable: That system file cannot be read.
+Orrery.Jump.Gone: That point is not there any more.
+Orrery.Jump.Taken: "%{name} leads somewhere else already. Unlink it first, or turn two-way off."
 Orrery.Pair.Heading: "Make %{name} part of a pair"
 Orrery.Pair.About: "Both go round a shared balance point. Whatever is far enough out goes round both."
 Orrery.Pair.Partner: Partner
@@ -469,6 +497,7 @@ Orrery.Parent.KeepNumbers: Keep its numbers
 Orrery.Parent.KeepNumbersTip: "Same distance and shape, measured from the new parent"
 
 Orrery.Undo.Several: several bodies
+Orrery.Undo.Jump: "Link %{name}"
 Orrery.Undo.Add: "Add %{name}"
 Orrery.Undo.Move: "Move %{name}"
 Orrery.Undo.Reshape: "Reshape orbit of %{name}"
@@ -652,6 +681,22 @@ Orrery.Field.seen_within: "Only shown within"
 Orrery.Field.facing: "Facing"
 Orrery.Field.turn_seconds: "One turn takes"
 Orrery.Field.capture_radius: "Arrival distance"
+Orrery.Field.jump_start: "Jump starts"
+Orrery.Field.jump_mouth: "Mouth width"
+Orrery.Field.jump_tunnel: "Time in tunnel"
+Orrery.Field.jump_exit_speed: "Fastest way out"
+Orrery.Field.jump_exit_turn: "Way out, turned"
+Orrery.Field.jump_exit_tilt: "Way out, tipped"
+Orrery.Field.jump_hidden: "Hidden at first"
+Orrery.Field.jump_unstable: "Unstable"
+Orrery.Field.jump_instability: "How unstable"
+Orrery.Field.jump_open: "Stays open"
+Orrery.Field.jump_shut: "Stays shut"
+Orrery.Field.jump_on_shut: "If it shuts on a ship"
+Orrery.Field.jump_hit_damage: "Damage a hit"
+Orrery.Field.jump_color: "Point colour"
+Orrery.Field.jump_cloud: "Gas cloud size"
+Orrery.Field.jump_opening: "Opening"
 Orrery.Field.cloud_size: "Size"
 Orrery.Field.cloud_density: "Thickness of gas"
 Orrery.Field.day: "Day length"
@@ -734,6 +779,22 @@ Orrery.About.seen_within: "In a running game its model or object is left out unt
 Orrery.About.facing: "Where its front points."
 Orrery.About.turn_seconds: "How many seconds of play one turn takes. Below zero it turns the other way."
 Orrery.About.capture_radius: "How near a ship must come to arrive here, in km."
+Orrery.About.jump_start: "Fly in: the jump starts in the mouth. Ask first: the game starts it, for permits and tolls."
+Orrery.About.jump_mouth: "How wide the ball of space is that a ship flies into, in metres. Not scaled."
+Orrery.About.jump_tunnel: "Seconds a ship is in the tunnel. Longer if the other system is still loading."
+Orrery.About.jump_exit_speed: "A ship comes out with the speed it went in with, up to this."
+Orrery.About.jump_exit_turn: "Degrees to the side that a ship coming out here is turned, from facing the middle of the system."
+Orrery.About.jump_exit_tilt: "Degrees up or down that a ship coming out here is turned."
+Orrery.About.jump_hidden: "Nobody can use it until the game reveals it."
+Orrery.About.jump_opening: "What surrounds the opening of the ball, where the tunnel is seen. It changes only the look, on stable and unstable points alike."
+Orrery.About.jump_cloud: "How large the cloud round the point is: 1 is usual, 2 is twice as wide, 0 is none. The ball a ship flies into stays as it is."
+Orrery.About.jump_unstable: "It opens and shuts, and lightning and rock come at a ship in its tunnel. Each end of a link can differ."
+Orrery.About.jump_instability: "How much comes at a ship in the tunnel, and how hard it hits."
+Orrery.About.jump_open: "Seconds it stays open before it shuts."
+Orrery.About.jump_shut: "Seconds it stays shut."
+Orrery.About.jump_on_shut: "What happens to a ship that is in the tunnel when the point shuts."
+Orrery.About.jump_hit_damage: "Of 100, for your game to take. 0 follows how unstable the point is."
+Orrery.About.jump_color: "The colour of this point: its gas and ball, the tunnel on this side and the cloud a ship comes out into. Without one of its own, the colour of the star."
 Orrery.About.cloud_size: "How far the gas reaches from its middle, in km or AU."
 Orrery.About.cloud_density: "How hard it is to see through: 0 is clear and 1 is solid."
 Orrery.About.day: "How long it takes to turn round once, in hours. Earth takes 23.93 hours. Below 0 it turns backwards."
@@ -796,6 +857,16 @@ Orrery.Choice.forward: "Forward"
 Orrery.Choice.itself: "Turns by itself"
 Orrery.Choice.beacon: "Beacon"
 Orrery.Choice.jump_point: "Jump point"
+Orrery.Choice.fly_in: "Fly in"
+Orrery.Choice.clear_glass: "Clear glass"
+Orrery.Choice.glowing_skin: "Glowing skin"
+Orrery.Choice.no_ball: "No ball"
+Orrery.Choice.swirling_threads: "Swirling threads"
+Orrery.Choice.dark_ring: "Dark ring"
+Orrery.Choice.off_course: "Arrive off course"
+Orrery.Choice.normal: "Arrive as normal"
+Orrery.Choice.thrown_back: "Thrown back"
+Orrery.Choice.ask: "Ask first"
 Orrery.Choice.custom: "Custom"
 Orrery.Choice.moving: "Goes round"
 Orrery.Choice.in_orbit: "In orbit"

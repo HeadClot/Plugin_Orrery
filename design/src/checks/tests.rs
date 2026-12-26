@@ -10,7 +10,20 @@ fn broken() -> System {
 }
 
 fn missing() -> BTreeSet<String> {
-    BTreeSet::from(["scene/not_there.level", "assets/not_there.mesh"].map(str::to_owned))
+    let mut missing =
+        BTreeSet::from(["scene/not_there.level", "assets/not_there.mesh"].map(str::to_owned));
+    // What would be found on reading the far ends of the jump points.
+    let system = broken();
+    for body in system.bodies.values() {
+        let Some(jump) = &body.jump else { continue };
+        let fault = match body.name.as_str() {
+            "Nowhere" => FarEnd::Gone,
+            "No return" => FarEnd::OneWay,
+            _ => continue,
+        };
+        missing.insert(far_end_key(fault, body, jump));
+    }
+    missing
 }
 
 fn name<'a>(system: &'a System, id: &BodyId) -> &'a str {
@@ -54,6 +67,9 @@ fn every_planted_problem_is_found_once() {
         (Check::SamePlace, "Double"),
         (Check::SharedLevel, "Second hall"),
         (Check::Loose, "Adrift"),
+        (Check::JumpGone, "Nowhere"),
+        (Check::JumpOneWay, "No return"),
+        (Check::JumpInside, "Sunken"),
     ];
     planted.sort_unstable();
     assert_eq!(found, planted);

@@ -1,0 +1,165 @@
+{
+  "format": 1,
+  "name": "Alpha Centauri",
+  "epoch": "2950-01-01",
+  "size_scale": 1.0,
+  "distance_scale": 1.0,
+  "cruise_speed_km_s": 50000.0,
+  "bodies": [
+    {
+      "id": "eaqh7v95",
+      "name": "Sol point",
+      "kind": "marker",
+      "parent": "l0re7oud",
+      "order": 7.0,
+      "orbit": {
+        "mode": "held",
+        "average_distance_km": 11967829656.0,
+        "roundness": 0.0,
+        "tilt_deg": 0.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 20.0
+      },
+      "marker": {
+        "icon": "jump_point",
+        "capture_radius_km": 1000.0
+      },
+      "jump": {
+        "to_system_asset": "assets/systems/sol.starsystem",
+        "to_body": "ylysejfb",
+        "two_way": true
+      }
+    },
+    {
+      "id": "kmtfkial",
+      "name": "Proxima d",
+      "kind": "planet",
+      "parent": "vp8dwjmx",
+      "order": 5.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 4323378.46323,
+        "roundness": 0.0,
+        "tilt_deg": 0.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 40.0
+      },
+      "radius_km": 4395.99,
+      "mass_kg": 1.5527200000000002e+24,
+      "color": "#a9927c",
+      "surface": {
+        "class": "rocky",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "l0re7oud",
+      "name": "Alpha Centauri AB",
+      "kind": "barycentre",
+      "order": 1.0,
+      "color": "#94a3b8"
+    },
+    {
+      "id": "thjpuuxu",
+      "name": "Proxima b",
+      "kind": "planet",
+      "parent": "vp8dwjmx",
+      "order": 6.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 7270456.516019999,
+        "roundness": 0.0,
+        "tilt_deg": 0.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 250.0
+      },
+      "radius_km": 6562.13,
+      "mass_kg": 6.390040000000001e+24,
+      "color": "#c08a6a",
+      "surface": {
+        "class": "rocky",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "vp8dwjmx",
+      "name": "Proxima Centauri",
+      "kind": "star",
+      "parent": "l0re7oud",
+      "order": 4.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 1301501475090.0,
+        "roundness": 0.5,
+        "tilt_deg": 0.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 140.0
+      },
+      "radius_km": 107137.8,
+      "mass_kg": 2.4265799999999998e+29,
+      "color": "#ff6a45",
+      "star": {
+        "temperature_k": 2990.0,
+        "brightness_suns": 0.0016
+      }
+    },
+    {
+      "id": "wh0cgiqf",
+      "name": "Alpha Centauri A",
+      "kind": "star",
+      "parent": "l0re7oud",
+      "order": 2.0,
+      "pair_with": "ww074dh9",
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 1593781701.239834,
+        "roundness": 0.519,
+        "tilt_deg": 0.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 0.0
+      },
+      "radius_km": 847362.6,
+      "mass_kg": 2.1461309999999998e+30,
+      "color": "#ffd99a",
+      "star": {
+        "temperature_k": 5790.0,
+        "brightness_suns": 1.52
+      }
+    },
+    {
+      "id": "ww074dh9",
+      "name": "Alpha Centauri B",
+      "kind": "star",
+      "parent": "l0re7oud",
+      "order": 3.0,
+      "pair_with": "wh0cgiqf",
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 1891848686.0701659,
+        "roundness": 0.519,
+        "tilt_deg": 0.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 180.0,
+        "phase_deg": 0.0
+      },
+      "radius_km": 597606.3,
+      "mass_kg": 1.808001e+30,
+      "color": "#ffc37a",
+      "star": {
+        "temperature_k": 5260.0,
+        "brightness_suns": 0.5
+      }
+    }
+  ]
+}

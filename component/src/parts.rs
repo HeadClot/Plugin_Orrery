@@ -61,12 +61,12 @@ fn add_ball(world: &mut World, owner: Entity, object: Entity, id: &str, ball: &B
     };
     let made = match &ball.worn {
         Worn::Plain => {
-            let glow = if ball.glows { STAR_GLOW } else { 0.0 };
+            let glow = if ball.glows { STAR_GLOW } else { ball.night };
             sphere(mesh_data(ball.color, glow))
         }
         Worn::Shape(key) => {
             let fill = |mesh: &mut StaticMeshComponent| shapes::fill(mesh, craft::named(key));
-            let mesh = filled(id, painted_data(ball.color), fill);
+            let mesh = filled(id, painted_data(ball.color, ball.night), fill);
             mesh.map(|mesh| (mesh, ball.radius_m, [0.0; 3], "Shape"))
         }
         Worn::Material(material) => sphere(worn_data(ball.color, material)),
@@ -203,9 +203,13 @@ fn mesh_data(color: [f32; 3], glow: f32) -> Value {
 }
 
 /// One material for each paint, in the order of [`Paint::ALL`].
-fn painted_data(own: [f32; 3]) -> Value {
+fn painted_data(own: [f32; 3], night: f32) -> Value {
     let slots = Paint::ALL.into_iter().map(|paint| {
-        let glow = if paint == Paint::Lamp { LAMP_GLOW } else { 0.0 };
+        let glow = if paint == Paint::Lamp {
+            LAMP_GLOW
+        } else {
+            night
+        };
         slot_data(&format!("{paint:?}"), paint.color(own), glow, 0.6)
     });
     slots_data(slots.collect())

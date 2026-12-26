@@ -1,12 +1,13 @@
 //! What the plugin registers for a game, and for the editor's level.
 
 use engine_backend::scene::game_hooks::{
-    AssetChangedRegistration, AssetLinksChangedRegistration, TickPhaseRegistration,
+    AssetChangedRegistration, AssetLinksChangedRegistration, GameSessionRegistration,
+    TickPhaseRegistration,
 };
 use engine_backend::scene::{ClassSpec, ComponentsBuilder};
 use engine_fs::watchers::AssetChangeKind;
 use orrery_component::sync::{needs_steps, tick, StarSystems};
-use orrery_component::{library, models, scripts, StarSystemComponent};
+use orrery_component::{jump, library, models, scripts, StarSystemComponent};
 use pulsar_world_registry::{
     ScenePayloadRegistration, SceneSubsystemRegistration, ScriptFunctionsRegistration,
 };
@@ -18,6 +19,26 @@ const SYSTEM_FILES: &str = "orrery.system";
 pub(crate) fn build(p: &mut pulsar_plugins::PluginBuilder) {
     p.components()
         .class::<StarSystemComponent>(ClassSpec::default());
+
+    // Jump points work only in a game. What happened is told after the scripts.
+    p.add(TickPhaseRegistration {
+        origin: p.origin(),
+        name: "orrery.jump",
+        before_systems: Some(jump::tick),
+        after_scripts: Some(crate::events::publish),
+    });
+
+    // Jump points watch what the player possesses.
+    p.add(GameSessionRegistration {
+        origin: p.origin(),
+        name: "orrery.traveller",
+        begin: None,
+        possess: Some(|world, pawn, _| {
+            jump::possessed(world, pawn);
+            Ok(None)
+        }),
+        end: None,
+    });
 
     // Time goes by only in a game.
     p.add(TickPhaseRegistration {
@@ -41,7 +62,6 @@ pub(crate) fn build(p: &mut pulsar_plugins::PluginBuilder) {
         key: StarSystems::NAME,
         publish: |_, _| None,
         settling: needs_steps,
-        temporal: false,
     });
 
     // A saved file reaches every open level that shows it.

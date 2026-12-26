@@ -221,6 +221,7 @@ pub(crate) fn turning(world: &World, component: Entity, chosen: &StarSystemCompo
         origin: chosen.origin_body.clone(),
         star_light: chosen.star_light,
         light_strength: chosen.light_strength,
+        night_light: chosen.night_light,
         easy: false,
         days: days(world, component),
         seconds: passed,
@@ -311,6 +312,7 @@ fn placed(world: &World) -> Vec<Placed> {
                 origin: chosen.origin_body.clone(),
                 star_light: chosen.star_light,
                 light_strength: chosen.light_strength,
+                night_light: chosen.night_light,
                 easy: chosen.easy_to_see_in_editor && world.get::<Clock>(component).is_none(),
                 days: days(world, component),
                 seconds: seconds(world, component),
@@ -390,7 +392,13 @@ fn remove(world: &mut World, body: Entity) {
                     .is_some_and(|id| id.starts_with(&start));
             if ours {
                 waiting.push(child);
-            } else if let Err(error) = reparent_keeping_world(world, child, owner) {
+            } else if let Err(error) = {
+                tracing::warn!(
+                    "an object placed under a body stays when the body goes: give it to the \
+                     body as a linked class or level instead"
+                );
+                reparent_keeping_world(world, child, owner)
+            } {
                 tracing::warn!("an object could not leave a body that is removed: {error}");
             }
         }
@@ -429,6 +437,18 @@ fn show(world: &mut World, placed: &Placed, system: &System) {
             None => add(world, placed, body),
         }
     }
+}
+
+/// Removes every body of `component`, so that the next look makes all of them
+/// anew. What a designer put under a body moves to the solar system's own
+/// object.
+pub(crate) fn clear(world: &mut World, component: Entity) {
+    for (_, object) in objects_of(world, component) {
+        if world.is_alive(object) {
+            remove(world, object);
+        }
+    }
+    world.remove::<Shown>(component);
 }
 
 /// The object of each body the component made.

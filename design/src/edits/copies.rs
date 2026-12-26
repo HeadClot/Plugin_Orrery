@@ -218,6 +218,8 @@ fn graft(
         let Some(body) = from.body(id) else { continue };
         let mut copy = body.clone();
         copy.id = new_ids.get(id)?.clone();
+        // A far end belongs to one point: a copy leads nowhere until linked.
+        copy.jump = None;
         copy.order = room::next_order(system);
         copy.pair_with = body
             .pair_with

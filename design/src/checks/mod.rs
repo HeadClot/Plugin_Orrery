@@ -13,6 +13,7 @@
 
 mod fix;
 mod intended;
+mod jumps;
 mod neighbours;
 mod parent;
 mod sense;
@@ -22,6 +23,7 @@ mod tests;
 
 pub use fix::{fix, Fix, Stuck};
 pub use intended::{accept, accepted, take_back};
+pub use jumps::{far_end_key, FarEnd};
 
 pub(crate) use fix::place_near;
 pub(crate) use parent::{break_up_km, pair_limits_km};
@@ -90,6 +92,12 @@ pub enum Check {
     SharedLevel,
     /// A structure too far out for its parent to hold it.
     Loose,
+    /// The other end of a jump point is not there.
+    JumpGone,
+    /// A two-way jump point whose other end does not lead back.
+    JumpOneWay,
+    /// A jump point inside what it goes round.
+    JumpInside,
 }
 
 impl Check {
@@ -117,6 +125,9 @@ impl Check {
             Self::SamePlace => "same_place",
             Self::SharedLevel => "shared_level",
             Self::Loose => "loose",
+            Self::JumpGone => "jump_gone",
+            Self::JumpOneWay => "jump_one_way",
+            Self::JumpInside => "jump_inside",
         }
     }
 
@@ -130,7 +141,9 @@ impl Check {
             | Self::Look
             | Self::Hit
             | Self::Touch
-            | Self::Inside => Level::Error,
+            | Self::Inside
+            | Self::JumpGone
+            | Self::JumpInside => Level::Error,
             Self::Far
             | Self::Near
             | Self::OneOfPair
@@ -139,7 +152,8 @@ impl Check {
             | Self::Crowded
             | Self::Heavy
             | Self::SamePlace
-            | Self::SharedLevel => Level::Warning,
+            | Self::SharedLevel
+            | Self::JumpOneWay => Level::Warning,
             Self::Close | Self::Name | Self::Loose => Level::Info,
         }
     }
@@ -159,6 +173,7 @@ impl Check {
                 | Self::Inside
                 | Self::SamePlace
                 | Self::Loose
+                | Self::JumpInside
         )
     }
 }
@@ -265,6 +280,7 @@ pub fn check(system: &System, missing: &BTreeSet<String>) -> Vec<Finding> {
     let family = Family::new(system);
     let mut found = Vec::new();
     sense::check(&family, missing, &mut found);
+    jumps::check(system, missing, &mut found);
     for body in system.bodies.values() {
         found.extend(if body.kind == Kind::Structure {
             structures::check(&family, body)

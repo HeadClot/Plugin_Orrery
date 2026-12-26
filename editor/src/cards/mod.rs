@@ -2,6 +2,7 @@
 //!
 //! - [`fill`]: several bodies at once.
 //! - [`generate`]: random planets or moons.
+//! - [`jump`]: where a jump point leads.
 //! - [`measure`]: how far apart two bodies are.
 //! - [`new_body`]: a preset of the project's own.
 //! - [`pair`]: a body and its partner.
@@ -11,6 +12,7 @@
 
 pub(crate) mod fill;
 pub(crate) mod generate;
+pub(crate) mod jump;
 pub(crate) mod measure;
 pub(crate) mod new_body;
 pub(crate) mod pair;
@@ -34,6 +36,7 @@ use ui::{h_flex, v_flex, ActiveTheme as _, Sizable as _};
 pub(crate) enum Card {
     Fill(fill::FillCard),
     Generate(generate::GenerateCard),
+    Jump(jump::JumpCard),
     Measure(measure::MeasureCard),
     NewBody(new_body::NewBodyCard),
     Pair(pair::PairCard),
@@ -61,6 +64,7 @@ impl StarSystemEditor {
         match &self.card {
             Some(Card::Fill(card)) if card.is_ready() => self.accept_fill(cx),
             Some(Card::Generate(card)) if card.is_ready() => self.accept_generate(cx),
+            Some(Card::Jump(card)) if card.is_ready() => self.accept_jump(cx),
             Some(Card::Pair(card)) if card.is_ready() => self.accept_pair(cx),
             Some(Card::Preset(card)) if card.is_ready() => self.accept_preset(cx),
             Some(Card::NewBody(card)) if card.is_ready() => self.accept_new_body(true, cx),
@@ -86,6 +90,7 @@ impl StarSystemEditor {
             None => return,
             Some(Card::Fill(card)) => there(&card.fill.parent),
             Some(Card::Generate(card)) => card.settings.parent.as_ref().is_none_or(there),
+            Some(Card::Jump(card)) => there(card.body()),
             Some(Card::Measure(_) | Card::NewBody(_)) => true,
             Some(Card::Pair(card)) => card.is_possible(system),
             Some(Card::Parent(card)) => card.ids.iter().all(there),
@@ -114,6 +119,7 @@ impl StarSystemEditor {
         let content = match self.card.as_ref()? {
             Card::Fill(card) => fill::card(card, system, cx),
             Card::Generate(card) => generate::card(card, system, cx),
+            Card::Jump(card) => jump::card(card, system, cx),
             Card::Measure(card) => measure::card(card, system, map.days(), cx),
             Card::NewBody(card) => new_body::card(card, cx),
             Card::Pair(card) => pair::card(card, system, cx),

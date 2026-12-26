@@ -266,6 +266,9 @@ pub struct Body {
     pub field: Option<Field>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub marker: Option<Marker>,
+    /// Where it leads, when it is a jump point into another system.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub jump: Option<Jump>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub cloud: Option<Cloud>,
     /// What only man-made things have.
@@ -498,6 +501,246 @@ pub struct Marker {
     pub other: Map<String, Value>,
 }
 
+/// The way from this point to another one. The far end is named by its system file
+/// and its body, so that it is found again after the file is renamed.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct Jump {
+    /// The other system's own id. Empty while that file has none.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub to_system_id: String,
+    /// The other system file, project-relative. The name ends in `_asset`, which
+    /// tells packaging that the game needs the file.
+    pub to_system_asset: String,
+    /// The body at the far end.
+    pub to_body: BodyId,
+    /// Whether the far end leads back here.
+    #[serde(default = "yes")]
+    pub two_way: bool,
+    /// How wide the ball of space is that a ship flies into, in metres. Never
+    /// scaled: it is a size a ship meets.
+    #[serde(default = "Jump::mouth", skip_serializing_if = "Jump::is_mouth")]
+    pub mouth_m: f64,
+    /// How long a ship is in the tunnel.
+    #[serde(default = "Jump::tunnel", skip_serializing_if = "Jump::is_tunnel")]
+    pub tunnel_seconds: f64,
+    #[serde(default, skip_serializing_if = "JumpStart::is_fly_in")]
+    pub start: JumpStart,
+    /// The fastest a ship comes out, in metres per second. It keeps the speed it
+    /// came with up to this.
+    #[serde(
+        default = "Jump::exit_speed",
+        skip_serializing_if = "Jump::is_exit_speed"
+    )]
+    pub exit_speed_m_s: f64,
+    /// Which way a ship comes out, turned from facing the middle of the system:
+    /// round to the side, in degrees.
+    #[serde(default, skip_serializing_if = "is_no_turn")]
+    pub exit_turn_deg: f64,
+    /// The same, up (above 0) or down.
+    #[serde(default, skip_serializing_if = "is_no_turn")]
+    pub exit_tilt_deg: f64,
+    /// The game has to reveal it before it can be used.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub hidden_at_first: bool,
+    /// The colour of this point, `#rrggbb`: its gas and ball, the tunnel on this
+    /// side and the cloud a ship comes out into. Without one, the colour of the
+    /// system's star.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub color: Option<String>,
+    /// How large the gas cloud round the point is, against its usual size. 0 is
+    /// no cloud. It does not change the ball a ship flies into.
+    #[serde(default = "Jump::cloud", skip_serializing_if = "Jump::is_cloud")]
+    pub cloud_scale: f64,
+    /// What surrounds the opening of the ball. It changes only the look.
+    #[serde(default, skip_serializing_if = "Opening::is_clear_glass")]
+    pub opening: Opening,
+    /// It opens and shuts, and its tunnel is dangerous. Each end has its own.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub unstable: bool,
+    /// How unstable, 0 to 100: how much comes at a ship, and how hard it hits.
+    #[serde(
+        default = "Jump::instability",
+        skip_serializing_if = "Jump::is_instability"
+    )]
+    pub instability: f64,
+    /// How long it stays open, and then shut.
+    #[serde(default = "Jump::open", skip_serializing_if = "Jump::is_open")]
+    pub open_seconds: f64,
+    #[serde(default = "Jump::shut", skip_serializing_if = "Jump::is_shut")]
+    pub shut_seconds: f64,
+    /// What happens to a ship in the tunnel when the point shuts.
+    #[serde(default, skip_serializing_if = "OnShut::is_off_course")]
+    pub on_shut: OnShut,
+    /// The damage of one hit, of 100. 0 is what follows from how unstable it is.
+    #[serde(default, skip_serializing_if = "is_no_turn")]
+    pub hit_damage: f64,
+    #[serde(flatten)]
+    pub other: Map<String, Value>,
+}
+
+/// What surrounds the opening of a jump point's ball, where the ride is seen.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Opening {
+    /// The cloud behind, bent by the ball as by a glass marble.
+    #[default]
+    ClearGlass,
+    /// A bright skin that glows in the point's colour.
+    GlowingSkin,
+    /// No ball at all: a hole torn in the cloud.
+    NoBall,
+    /// Threads of light winding into the hole.
+    SwirlingThreads,
+    /// A dark, slowly swirling skin.
+    DarkRing,
+}
+
+impl Opening {
+    fn is_clear_glass(&self) -> bool {
+        *self == Self::ClearGlass
+    }
+}
+
+/// What a point that shuts does to a ship already in its tunnel.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum OnShut {
+    /// It comes out some way from the far point.
+    #[default]
+    OffCourse,
+    /// Nothing changes.
+    Normal,
+    /// It comes out where it went in.
+    ThrownBack,
+}
+
+impl OnShut {
+    fn is_off_course(&self) -> bool {
+        *self == Self::OffCourse
+    }
+}
+
+/// How a jump starts.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum JumpStart {
+    /// By flying into the mouth.
+    #[default]
+    FlyIn,
+    /// The game starts it: for permits and toll gates.
+    Ask,
+}
+
+impl JumpStart {
+    fn is_fly_in(&self) -> bool {
+        *self == Self::FlyIn
+    }
+}
+
+impl Jump {
+    pub const MOUTH_M: f64 = 200.0;
+    pub const TUNNEL_SECONDS: f64 = 12.0;
+    pub const EXIT_SPEED_M_S: f64 = 500.0;
+    pub const CLOUD_SCALE: f64 = 1.0;
+
+    pub const INSTABILITY: f64 = 50.0;
+    pub const OPEN_SECONDS: f64 = 20.0;
+    pub const SHUT_SECONDS: f64 = 8.0;
+
+    fn instability() -> f64 {
+        Self::INSTABILITY
+    }
+
+    fn open() -> f64 {
+        Self::OPEN_SECONDS
+    }
+
+    fn shut() -> f64 {
+        Self::SHUT_SECONDS
+    }
+
+    fn is_instability(value: &f64) -> bool {
+        *value == Self::INSTABILITY
+    }
+
+    fn is_open(value: &f64) -> bool {
+        *value == Self::OPEN_SECONDS
+    }
+
+    fn is_shut(value: &f64) -> bool {
+        *value == Self::SHUT_SECONDS
+    }
+
+    fn cloud() -> f64 {
+        Self::CLOUD_SCALE
+    }
+
+    fn is_cloud(value: &f64) -> bool {
+        *value == Self::CLOUD_SCALE
+    }
+
+    fn mouth() -> f64 {
+        Self::MOUTH_M
+    }
+
+    fn tunnel() -> f64 {
+        Self::TUNNEL_SECONDS
+    }
+
+    fn exit_speed() -> f64 {
+        Self::EXIT_SPEED_M_S
+    }
+
+    fn is_mouth(value: &f64) -> bool {
+        *value == Self::MOUTH_M
+    }
+
+    fn is_tunnel(value: &f64) -> bool {
+        *value == Self::TUNNEL_SECONDS
+    }
+
+    fn is_exit_speed(value: &f64) -> bool {
+        *value == Self::EXIT_SPEED_M_S
+    }
+}
+
+/// A two-way link that leads nowhere yet, with the usual settings.
+impl Default for Jump {
+    fn default() -> Self {
+        Self {
+            to_system_id: String::new(),
+            to_system_asset: String::new(),
+            to_body: BodyId::new(""),
+            two_way: true,
+            mouth_m: Self::MOUTH_M,
+            tunnel_seconds: Self::TUNNEL_SECONDS,
+            start: JumpStart::FlyIn,
+            exit_speed_m_s: Self::EXIT_SPEED_M_S,
+            exit_turn_deg: 0.0,
+            exit_tilt_deg: 0.0,
+            hidden_at_first: false,
+            color: None,
+            cloud_scale: Self::CLOUD_SCALE,
+            opening: Opening::ClearGlass,
+            unstable: false,
+            instability: Self::INSTABILITY,
+            open_seconds: Self::OPEN_SECONDS,
+            shut_seconds: Self::SHUT_SECONDS,
+            on_shut: OnShut::OffCourse,
+            hit_damage: 0.0,
+            other: Map::new(),
+        }
+    }
+}
+
+fn yes() -> bool {
+    true
+}
+
+fn is_no_turn(value: &f64) -> bool {
+    *value == 0.0
+}
+
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Cloud {
     pub size_km: f64,
@@ -613,6 +856,7 @@ impl Body {
             rock: None,
             field: None,
             marker: None,
+            jump: None,
             cloud: None,
             structure: None,
             type_name: None,

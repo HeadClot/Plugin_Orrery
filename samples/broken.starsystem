@@ -226,6 +226,30 @@
       }
     },
     {
+      "id": "fhhszx8d",
+      "name": "No return",
+      "kind": "structure",
+      "parent": "f3dyq8q7",
+      "order": 36.0,
+      "orbit": {
+        "mode": "held",
+        "average_distance_km": 7500.0,
+        "roundness": 0.0,
+        "tilt_deg": 0.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 150.0
+      },
+      "jump": {
+        "to_system_asset": "assets/not_there.starsystem",
+        "to_body": "there000",
+        "two_way": true
+      },
+      "look": {
+        "shape": "gate"
+      }
+    },
+    {
       "id": "foybgtff",
       "name": "Original",
       "kind": "structure",
@@ -668,6 +692,31 @@
       }
     },
     {
+      "id": "s7n0yh1v",
+      "name": "Sunken",
+      "kind": "marker",
+      "parent": "f3dyq8q7",
+      "order": 37.0,
+      "orbit": {
+        "mode": "held",
+        "average_distance_km": 1000.0,
+        "roundness": 0.0,
+        "tilt_deg": 0.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 250.0
+      },
+      "marker": {
+        "icon": "jump_point",
+        "capture_radius_km": 1000.0
+      },
+      "jump": {
+        "to_system_asset": "assets/not_there.starsystem",
+        "to_body": "there000",
+        "two_way": true
+      }
+    },
+    {
       "id": "sca4rdiv",
       "name": "Scrape",
       "kind": "moon",
@@ -691,6 +740,30 @@
         "reflectivity": 0.3,
         "cloud_cover": 0.0,
         "ocean_cover": 0.0
+      }
+    },
+    {
+      "id": "t395whxf",
+      "name": "Nowhere",
+      "kind": "structure",
+      "parent": "f3dyq8q7",
+      "order": 35.0,
+      "orbit": {
+        "mode": "held",
+        "average_distance_km": 7000.0,
+        "roundness": 0.0,
+        "tilt_deg": 0.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 30.0
+      },
+      "jump": {
+        "to_system_asset": "assets/not_there.starsystem",
+        "to_body": "gone0000",
+        "two_way": true
+      },
+      "look": {
+        "shape": "gate"
       }
     },
     {

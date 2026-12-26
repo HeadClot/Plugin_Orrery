@@ -108,6 +108,7 @@ impl StarSystemEditor {
             .child(choices("facing-more", sides(2..4), cx))
             .children(shown("turn_seconds").map(|row| self.row(row, cx)));
         page.children(self.goes_round(system, body, cx))
+            .children(self.jump_rows(&body.id, cx))
     }
 
     /// Whether it keeps its place or goes round, and what that means for players.
@@ -197,6 +198,10 @@ impl StarSystemEditor {
                     .child(t!("Orrery.Simple.MarkerNote").to_string()),
             )
             .child(h_flex().child(button))
+            .children(match self.selected().as_slice() {
+                [id] => self.jump_rows(id, cx),
+                _ => None,
+            })
     }
 }
 

@@ -10,6 +10,7 @@
 //! - [`shapes`]: the stations and ships that come with the tool, as meshes.
 //! - [`belts`]: the rocks of a belt or ring as one mesh.
 //! - [`easy`]: sizes and places for looking at a system while editing.
+//! - [`jump`]: jump points in a game: opening, the tunnel and the swap.
 //! - [`ask`]: where a body is, how fast it goes and what it is, for Rust.
 //! - [`scripts`]: the same questions for scripts and Blueprints.
 //!
@@ -19,7 +20,10 @@ pub mod ask;
 pub mod ball;
 pub mod belts;
 pub mod component;
+#[cfg(feature = "gpu")]
+pub mod draw;
 pub mod easy;
+pub mod jump;
 pub mod library;
 pub mod models;
 pub mod parts;
