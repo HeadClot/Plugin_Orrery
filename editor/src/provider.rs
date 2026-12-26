@@ -3,7 +3,7 @@
 use crate::assistant;
 use crate::panel::StarSystemEditor;
 use gpui::{App, AppContext as _, Window};
-use orrery_core::{BodyId, System, EXTENSION};
+use orrery_core::{galaxy, BodyId, System, EXTENSION};
 use orrery_design::starts::Start;
 use plugin_editor_api::*;
 use plugin_manager::{BuiltinEditorProvider, EditorContext};
@@ -45,9 +45,11 @@ pub(crate) fn new_system(name: &str) -> System {
 /// a packaged game has them too.
 fn cook(context: &CookContext<'_>) -> Result<CookOutput, String> {
     let copy = file_types::copy_file_for_cook(context)?;
+    let galaxy = context.project_root.join(galaxy::PATH);
+    let has_galaxy = engine_fs::virtual_fs::exists(&galaxy).unwrap_or(false);
     let text = copy.files.first().map(|file| file.bytes.as_slice());
     let text = std::str::from_utf8(text.unwrap_or_default()).map_err(|error| error.to_string())?;
-    let needed: BTreeSet<String> = match orrery_core::from_text(text) {
+    let mut needed: BTreeSet<String> = match orrery_core::from_text(text) {
         Ok(loaded) => {
             let looks = loaded
                 .system
@@ -76,7 +78,17 @@ fn cook(context: &CookContext<'_>) -> Result<CookOutput, String> {
             BTreeSet::new()
         }
     };
+    // The game asks it where the systems are.
+    if has_galaxy {
+        needed.insert(galaxy::PATH.to_owned());
+    }
     Ok(CookOutput::new(copy.files, needed.into_iter().collect()))
+}
+
+/// Packs the galaxy file as it is.
+fn cook_galaxy(context: &CookContext<'_>) -> Result<CookOutput, String> {
+    let copy = file_types::copy_file_for_cook(context)?;
+    Ok(CookOutput::new(copy.files, Vec::new()))
 }
 
 impl BuiltinEditorProvider for StarSystemEditorProvider {
@@ -85,18 +97,34 @@ impl BuiltinEditorProvider for StarSystemEditorProvider {
     }
 
     fn file_types(&self) -> Vec<FileTypeDefinition> {
-        vec![FileTypeDefinition {
-            id: FileTypeId::new(EXTENSION),
-            extension: EXTENSION.to_owned(),
-            display_name: t!("Orrery.Tab.Name").to_string(),
-            icon: ICON,
-            color: gpui::rgb(0x5B9EE0).into(),
-            structure: FileStructure::Standalone,
-            default_content: serde_json::to_value(new_system(NEW)).unwrap_or_default(),
-            creation_directory: None,
-            cook,
-            categories: vec!["World".to_owned()],
-        }]
+        vec![
+            FileTypeDefinition {
+                id: FileTypeId::new(EXTENSION),
+                extension: EXTENSION.to_owned(),
+                display_name: t!("Orrery.Tab.Name").to_string(),
+                icon: ICON,
+                color: gpui::rgb(0x5B9EE0).into(),
+                structure: FileStructure::Standalone,
+                default_content: serde_json::to_value(new_system(NEW)).unwrap_or_default(),
+                creation_directory: None,
+                cook,
+                categories: vec!["World".to_owned()],
+            },
+            // Written by the *Connections* view, never created from the menu, and
+            // no tab of its own. It is a file type so that a game gets it.
+            FileTypeDefinition {
+                id: FileTypeId::new(galaxy::EXTENSION),
+                extension: galaxy::EXTENSION.to_owned(),
+                display_name: t!("Orrery.Net.File").to_string(),
+                icon: ICON,
+                color: gpui::rgb(0x5B9EE0).into(),
+                structure: FileStructure::Standalone,
+                default_content: serde_json::Value::String(String::new()),
+                creation_directory: None,
+                cook: cook_galaxy,
+                categories: vec!["World".to_owned()],
+            },
+        ]
     }
 
     fn editors(&self) -> Vec<EditorMetadata> {
@@ -147,7 +175,8 @@ mod tests {
     #[test]
     fn a_new_file_reads_back() {
         let types = StarSystemEditorProvider.file_types();
-        assert_eq!(types.len(), 1);
+        assert_eq!(types.len(), 2);
+        assert!(!types[1].is_creatable());
         assert!(types[0].is_creatable());
         let text = types[0].default_content.to_string();
         let loaded = orrery_core::from_text(&text).expect("the new file reads back");

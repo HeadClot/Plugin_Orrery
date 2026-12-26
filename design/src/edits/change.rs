@@ -160,7 +160,8 @@ fn put(system: &mut System, id: &BodyId, body: Option<&Body>) {
 fn settings(system: &System) -> System {
     System {
         format: system.format,
-        id: system.id.clone(),
+        // Never part of undo: a file keeps the id it has.
+        id: String::new(),
         name: system.name.clone(),
         epoch: system.epoch.clone(),
         size_scale: system.size_scale,
@@ -173,8 +174,10 @@ fn settings(system: &System) -> System {
 
 fn set_settings(system: &mut System, settings: &System) {
     let bodies = std::mem::take(&mut system.bodies);
+    let id = std::mem::take(&mut system.id);
     *system = System {
         bodies,
+        id,
         ..settings.clone()
     };
 }

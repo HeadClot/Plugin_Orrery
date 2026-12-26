@@ -4,13 +4,16 @@
 //! What they read and change is in `orrery_design::assist`. A call comes in on a
 //! thread of its own and waits for the thread that draws, where the tab lives.
 
-use crate::{library, linking, StarSystemEditor};
+use crate::galaxy::{self, Change};
+use crate::{connections, library, linking, StarSystemEditor};
 use gpui::*;
 use orrery_core::{BodyId, Random, System, EXTENSION};
 use orrery_design::assist::{self, Wanted};
 use orrery_design::checks::Level;
 use orrery_design::edits::What;
+use orrery_design::galaxy as galaxy_of;
 use orrery_design::linking::{End, Request};
+use orrery_design::network;
 use orrery_design::presets::{self, Preset};
 use plugin_editor_api::AiToolDefinition;
 use rust_i18n::t;
@@ -37,6 +40,8 @@ const KEEP: &str = "orrery_save_preset";
 const CONNECTIONS: &str = "orrery_list_connections";
 const LINK: &str = "orrery_link_jump";
 const UNLINK: &str = "orrery_unlink_jump";
+const PLACES: &str = "orrery_list_places";
+const PLACE: &str = "orrery_set_place";
 
 /// The tabs that were opened. Closed ones are let go of when the next one opens.
 #[derive(Default)]
@@ -167,6 +172,23 @@ pub(crate) fn tools() -> Vec<AiToolDefinition> {
             json!(["point"]),
         ),
         tool(
+            PLACES,
+            "Where every solar system of the project is in the galaxy, in light years.",
+            json!({}),
+            json!([]),
+        ),
+        tool(
+            PLACE,
+            "Puts a solar system at a place in the galaxy, in light years. Written to the galaxy file at once.",
+            json!({
+                "system": { "type": "string", "description": "Name or project path, as orrery_list_places shows it." },
+                "x": { "type": "number" },
+                "y": { "type": "number" },
+                "z": { "type": "number", "description": "Leave it out to keep the height." }
+            }),
+            json!(["system", "x", "y"]),
+        ),
+        tool(
             SAVE,
             "Saves the open solar system to its file.",
             json!({}),
@@ -194,6 +216,8 @@ pub(crate) fn run(file: &Path, tool: &str, arguments: Value) -> Result<Value, St
         CONNECTIONS => connections(file),
         LINK => link(file, asked),
         UNLINK => unlink(file, asked),
+        PLACES => list_places(file),
+        PLACE => set_place(file, asked),
         _ => Err(format!("There is no tool \"{tool}\".")),
     }
 }
@@ -213,6 +237,18 @@ impl Asked {
             None | Some(Value::Null) => Ok(false),
             Some(Value::Bool(on)) => Ok(*on),
             Some(_) => Err(format!("\"{key}\" must be true or false.")),
+        }
+    }
+
+    /// A number, or `None` when it is left out.
+    fn number(&self, key: &str) -> Result<Option<f64>, String> {
+        match self.0.get(key) {
+            None | Some(Value::Null) => Ok(None),
+            Some(value) => value
+                .as_f64()
+                .filter(|number| number.is_finite())
+                .map(Some)
+                .ok_or(format!("\"{key}\" must be a number.")),
         }
     }
 
@@ -308,9 +344,17 @@ fn keep_preset(file: Option<PathBuf>, asked: Asked) -> Result<Value, String> {
     })
 }
 
-/// The project of the tab, the path of its file there, and every system of the
-/// project, with what is open counting over what is in the files.
+/// The path of the tab's file in the project, and every system of the project,
+/// with what is open counting over what is in the files.
 fn read_project(file: Option<PathBuf>) -> Result<(String, linking::Projected), String> {
+    let (_, own, systems) = read_project_with_path(file)?;
+    Ok((own, systems))
+}
+
+/// The same, and where the project is.
+fn read_project_with_path(
+    file: Option<PathBuf>,
+) -> Result<(String, String, linking::Projected), String> {
     let (project, own, open) = in_tab(file, |tab, cx| {
         let project = tab.project.clone().ok_or("Open a project first.")?;
         let own =
@@ -336,7 +380,8 @@ fn read_project(file: Option<PathBuf>) -> Result<(String, linking::Projected), S
     })?;
     let mut systems = linking::all_systems(&project);
     systems.extend(open);
-    Ok((own, linking::Projected { systems }))
+    let project = project.to_string_lossy().into_owned();
+    Ok((project, own, linking::Projected { systems }))
 }
 
 fn connections(file: Option<PathBuf>) -> Result<Value, String> {
@@ -345,6 +390,71 @@ fn connections(file: Option<PathBuf>) -> Result<Value, String> {
         &linking::network_of(&project.systems, |_| false),
         &own,
     ))
+}
+
+fn list_places(file: Option<PathBuf>) -> Result<Value, String> {
+    let (project, _, systems) = read_project_with_path(file)?;
+    let network = linking::network_of(&systems.systems, |_| false);
+    let read = galaxy::read(Path::new(&project))?;
+    let matched = galaxy_of::matched(&read, &network);
+    let shown: Vec<Value> = network
+        .nodes
+        .iter()
+        .zip(matched)
+        .map(|(node, entry)| {
+            let place = entry.map(|entry| read.systems[entry].place);
+            json!({ "name": node.name, "path": node.asset, "place_ly": place })
+        })
+        .collect();
+    Ok(json!({ "systems": shown }))
+}
+
+fn set_place(file: Option<PathBuf>, asked: Asked) -> Result<Value, String> {
+    let wanted = asked.text("system").ok_or("Say which system to place.")?;
+    let (x, y) = (asked.number("x")?, asked.number("y")?);
+    let (x, y) = x.zip(y).ok_or("Say x and y, in light years.")?;
+    let z = asked.number("z")?;
+    let (project, _, systems) = read_project_with_path(file.clone())?;
+    let project = PathBuf::from(project);
+    let asset = assist::find_system(&systems.systems, wanted)?;
+    let network = linking::network_of(&systems.systems, |_| false);
+    let read = galaxy::read(&project)?;
+    let matched = galaxy_of::matched(&read, &network);
+    // The first place makes the file, with every system where it is seen.
+    let shown = if read.is_empty() {
+        network::places(&network, &connections::old_places(&project))
+    } else {
+        Vec::new()
+    };
+    let changes: Vec<Change> = network
+        .nodes
+        .iter()
+        .enumerate()
+        .filter_map(|(at, node)| {
+            let before = matched[at].map(|entry| read.systems[entry].place);
+            let after = if node.asset == asset {
+                let z = z.unwrap_or_else(|| before.map_or(0.0, |place| place[2]));
+                [x, y, z]
+            } else {
+                galaxy_of::to_place(*shown.get(at)?, 0.0)
+            };
+            Some(Change {
+                asset: node.asset.clone(),
+                id: node.id.clone(),
+                before,
+                after: Some(after),
+                was: None,
+                now: None,
+            })
+        })
+        .collect();
+    galaxy::queue(project, changes);
+    galaxy::flush()?;
+    in_tab(file, |tab, cx| {
+        tab.fresh_places(cx);
+        Ok(())
+    })?;
+    Ok(json!({ "done": true, "place_ly": orrery_core::galaxy::rounded([x, y, z.unwrap_or(0.0)]) }))
 }
 
 /// Changes links in the tab and waits until that is done.

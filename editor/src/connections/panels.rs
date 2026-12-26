@@ -2,9 +2,12 @@
 //! problems of the network.
 
 use super::Picked;
+use crate::galaxy::Change;
 use crate::StarSystemEditor;
 use gpui::*;
+use orrery_core::galaxy::distance;
 use orrery_core::BodyId;
+use orrery_design::galaxy as galaxy_of;
 use orrery_design::linking::{Flag, Request};
 use orrery_design::network::{Line, Ref, State, Trouble};
 use rust_i18n::t;
@@ -160,6 +163,7 @@ impl StarSystemEditor {
                 cx.listener(move |this, _, _, cx| this.open_system(open.clone(), None, cx)),
             ),
         ));
+        shown = shown.child(self.place_notes(asset, cx));
         shown = shown.child(
             div()
                 .mt_2()
@@ -197,6 +201,10 @@ impl StarSystemEditor {
                 "←"
             };
             let from = network.nodes[line.from.node].asset.clone();
+            let away = line.to.as_ref().map(|to| {
+                let to = &network.nodes[to.node].asset;
+                distance(self.place_of(&from), self.place_of(to))
+            });
             let point = line.from.point.clone();
             shown = shown.child(
                 div()
@@ -204,7 +212,13 @@ impl StarSystemEditor {
                     .px_1()
                     .cursor_pointer()
                     .hover(move |style| style.bg(hover))
-                    .child(format!("{name} {way} {other}"))
+                    .child(match away {
+                        Some(away) => {
+                            let far = t!("Orrery.Net.Ly", far = format!("{away:.2}"));
+                            format!("{name} {way} {other}, {far}")
+                        }
+                        None => format!("{name} {way} {other}"),
+                    })
                     .on_click(cx.listener(move |this, _, _, cx| {
                         this.connections.picked = Some(Picked::Line(from.clone(), point.clone()));
                         cx.notify();
@@ -219,6 +233,161 @@ impl StarSystemEditor {
             );
         }
         shown
+    }
+
+    /// Where a system is, and how far the others are.
+    fn place_notes(&self, asset: &str, cx: &mut Context<Self>) -> Div {
+        let view = &self.connections;
+        let (faint, hover) = (cx.theme().muted_foreground, cx.theme().list_hover);
+        let heading = |text: String| div().mt_2().font_weight(FontWeight::SEMIBOLD).child(text);
+        let far = |far: f64| t!("Orrery.Net.Ly", far = format!("{far:.2}")).to_string();
+        let mut shown = v_flex().gap_1();
+        if let Some((_, to, away)) = self.measured() {
+            let name = view.name_of(&to);
+            shown = shown
+                .child(heading(t!("Orrery.Net.To", name = name).to_string()))
+                .child(far(away));
+        }
+        let [_, _, z] = self.place_of(asset);
+        let field = |name: &'static str, input| {
+            v_flex()
+                .flex_1()
+                .min_w_0()
+                .child(div().text_color(faint).child(name))
+                .child(TextInput::new(input).small())
+        };
+        shown = shown
+            .child(heading(t!("Orrery.Net.Place").to_string()))
+            .child(
+                h_flex()
+                    .gap_1()
+                    .items_end()
+                    .child(field("x", &view.x_field))
+                    .child(field("y", &view.y_field))
+                    .child(
+                        v_flex()
+                            .flex_1()
+                            .min_w_0()
+                            .child(div().text_color(faint).child("z"))
+                            .child(div().py_1().text_color(faint).child(format!("{z}"))),
+                    ),
+            );
+        let node = view.network.node_of(asset);
+        let matched = galaxy_of::matched(&view.galaxy, &view.network);
+        if node.is_some_and(|node| galaxy_of::unplaced(&view.galaxy, &matched).contains(&node)) {
+            shown = shown.child(
+                div()
+                    .text_color(faint)
+                    .child(t!("Orrery.Net.Automatic").to_string()),
+            );
+        }
+        let here = self.place_of(asset);
+        let mut others: Vec<(f64, String, String)> = view
+            .network
+            .nodes
+            .iter()
+            .filter(|other| other.asset != asset)
+            .map(|other| {
+                let away = distance(here, self.place_of(&other.asset));
+                (away, other.name.clone(), other.asset.clone())
+            })
+            .collect();
+        others.sort_by(|a, b| a.0.total_cmp(&b.0));
+        shown = shown.child(heading(t!("Orrery.Net.Nearest").to_string()));
+        for (away, name, other) in others.into_iter().take(3) {
+            shown = shown.child(
+                h_flex()
+                    .id(id("near", &other))
+                    .px_1()
+                    .gap_2()
+                    .cursor_pointer()
+                    .hover(move |style| style.bg(hover))
+                    .child(div().flex_1().min_w_0().child(name))
+                    .child(div().text_color(faint).child(far(away)))
+                    .on_click(cx.listener(move |this, _, _, cx| {
+                        this.connections.other = Some(other.clone());
+                        cx.notify();
+                    })),
+            );
+        }
+        shown
+    }
+
+    /// The galaxy file against the systems: entries without a system, and systems
+    /// that are placed automatically.
+    fn place_troubles(&self, cx: &mut Context<Self>) -> Vec<AnyElement> {
+        let view = &self.connections;
+        let theme = cx.theme();
+        let (warning, faint) = (theme.warning, theme.muted_foreground);
+        let matched = galaxy_of::matched(&view.galaxy, &view.network);
+        let lost = galaxy_of::lost(&view.galaxy, &matched)
+            .into_iter()
+            .map(|at| {
+                let entry = &view.galaxy.systems[at];
+                let change = Change {
+                    asset: entry.system_asset.clone(),
+                    id: entry.system_id.clone(),
+                    before: Some(entry.place),
+                    after: None,
+                    was: None,
+                    now: None,
+                };
+                (
+                    warning,
+                    t!("Orrery.Net.Warning"),
+                    t!("Orrery.Net.LostPlace", file = entry.system_asset),
+                    t!("Orrery.Net.Remove"),
+                    change,
+                )
+            });
+        let unplaced = galaxy_of::unplaced(&view.galaxy, &matched)
+            .into_iter()
+            .map(|at| {
+                let node = &view.network.nodes[at];
+                let now = view.places.get(&node.asset).copied().unwrap_or_default();
+                let change = Change {
+                    asset: node.asset.clone(),
+                    id: node.id.clone(),
+                    before: None,
+                    after: Some(galaxy_of::to_place(now, 0.0)),
+                    was: Some(now),
+                    now: Some(now),
+                };
+                (
+                    faint,
+                    t!("Orrery.Net.Info"),
+                    t!("Orrery.Net.Unplaced", name = node.name),
+                    t!("Orrery.Net.Keep"),
+                    change,
+                )
+            });
+        lost.chain(unplaced)
+            .enumerate()
+            .map(|(row, (tone, level, text, fix, change))| {
+                let row_id = row.to_string();
+                h_flex()
+                    .id(id("place", &row_id))
+                    .px_2()
+                    .py_0p5()
+                    .gap_2()
+                    .child(
+                        div()
+                            .w_16()
+                            .flex_none()
+                            .text_color(tone)
+                            .child(level.to_string()),
+                    )
+                    .child(div().flex_1().min_w_0().child(text.to_string()))
+                    .child(
+                        button(id("place-fix", &row_id), fix.to_string()).on_click(cx.listener(
+                            move |this, _, _, cx| {
+                                this.make_move(vec![change.clone()], cx);
+                            },
+                        )),
+                    )
+                    .into_any_element()
+            })
+            .collect()
     }
 
     /// One end of a line: where it is, and what belongs to this end alone.
@@ -285,12 +454,18 @@ impl StarSystemEditor {
         );
         let way = if line.two_way { "↔" } else { "→" };
         let title = format!("{} {way} {to_name}", from.name);
+        let away = to.map(|to| distance(self.place_of(&from.asset), self.place_of(&to.asset)));
         let faint = cx.theme().muted_foreground;
         let mut shown = v_flex()
             .p_2()
             .gap_1()
             .text_xs()
             .child(div().font_weight(FontWeight::SEMIBOLD).child(title))
+            .children(away.map(|away| {
+                div()
+                    .text_color(faint)
+                    .child(t!("Orrery.Net.Ly", far = format!("{away:.2}")).to_string())
+            }))
             .child(self.end_notes(&line.from, "from", cx));
         if let Some(end) = &line.to {
             shown = shown.child(self.end_notes(end, "to", cx));
@@ -437,7 +612,8 @@ impl StarSystemEditor {
                 shown
             })
             .collect();
-        let none = rows.is_empty().then(|| {
+        let places = self.place_troubles(cx);
+        let none = (rows.is_empty() && places.is_empty()).then(|| {
             div()
                 .px_2()
                 .text_color(faint)
@@ -449,6 +625,7 @@ impl StarSystemEditor {
             .overflow_y_scroll()
             .text_xs()
             .children(rows)
+            .children(places)
             .children(none)
             .into_any_element()
     }

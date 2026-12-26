@@ -111,6 +111,29 @@ impl StarSystemEditor {
                     .tooltip(t!("Orrery.Net.ArrangeTip").to_string())
                     .on_click(cx.listener(|this, _, _, cx| this.arrange_network(cx))),
             )
+            .child(gap(cx))
+            .child(
+                Button::new("orrery-net-distances")
+                    .small()
+                    .ghost()
+                    .label(t!("Orrery.Net.Distances").to_string())
+                    .selected(self.connections.distances)
+                    .on_click(cx.listener(|this, _, _, cx| {
+                        this.connections.distances = !this.connections.distances;
+                        cx.notify();
+                    })),
+            )
+            .child(
+                Button::new("orrery-net-grid")
+                    .small()
+                    .ghost()
+                    .label(t!("Orrery.Net.Grid").to_string())
+                    .selected(self.connections.grid)
+                    .on_click(cx.listener(|this, _, _, cx| {
+                        this.connections.grid = !this.connections.grid;
+                        cx.notify();
+                    })),
+            )
     }
 
     /// Stands out while there is something to save.
@@ -198,7 +221,9 @@ impl StarSystemEditor {
     }
 
     fn undo_buttons(&self, cx: &mut Context<Self>) -> Div {
-        let (can_undo, can_redo) = {
+        let (can_undo, can_redo) = if self.connections.on {
+            (self.can_undo_move(), self.can_redo_move())
+        } else {
             let history = lock(&self.history);
             (history.can_undo(), history.can_redo())
         };

@@ -11,7 +11,7 @@ use pulsar_scenedb::Entity;
 use pulsar_script_vm::{Host, NativeBuilder, NativeFn, Obj};
 
 use crate::ask::StarSystem;
-use crate::jump;
+use crate::{galaxy, jump};
 
 /// What the names of the functions start with.
 pub const NAMESPACE: &str = "orrery";
@@ -46,6 +46,9 @@ pub fn all() -> Vec<NativeFn> {
         jump_changes_in(),
         steer_in_tunnel(),
         set_jump_damage(),
+        system_place(),
+        system_is_placed(),
+        system_distance(),
     ]
 }
 
@@ -517,5 +520,44 @@ fn set_traveller() -> NativeFn {
     .build(|host: &mut Host, system: Entity, object: Entity| {
         host.world_mut()
             .is_ok_and(|world| jump::set_traveller(world, system, object))
+    })
+}
+
+fn system_place() -> NativeFn {
+    node(
+        "orrery::system_place",
+        "Get Star System Place",
+        "Where the solar system of the file `system_file` is in the galaxy, in light \
+         years. Zero if it has no place: ask Is Star System Placed.",
+    )
+    .params(["system_file"])
+    .side_effect_free()
+    .build(|_: &mut Host, system_file: String| {
+        Obj(galaxy::place(&system_file).map_or(DVec3::ZERO, DVec3::from_array))
+    })
+}
+
+fn system_is_placed() -> NativeFn {
+    node(
+        "orrery::system_is_placed",
+        "Is Star System Placed",
+        "Whether the solar system of the file `system_file` has a place in the galaxy.",
+    )
+    .params(["system_file"])
+    .side_effect_free()
+    .build(|_: &mut Host, system_file: String| galaxy::place(&system_file).is_some())
+}
+
+fn system_distance() -> NativeFn {
+    node(
+        "orrery::system_distance",
+        "Get Distance Between Systems",
+        "Light years between the solar systems of two files. -1 if one of them has \
+         no place in the galaxy.",
+    )
+    .params(["from_file", "to_file"])
+    .side_effect_free()
+    .build(|_: &mut Host, from_file: String, to_file: String| {
+        galaxy::distance_ly(&from_file, &to_file).unwrap_or(-1.0)
     })
 }

@@ -67,6 +67,7 @@ It does not simulate gravity between bodies (orbits are fixed paths), sculpt pla
 | Filling an orbit with copies of a structure | New: not clicked through, its tests were not all rerun |
 | Jump points: linking two systems, and flying through a tunnel in a game | New: tried in Play, the newest parts hardly tried |
 | Connections view, buoys, jump sounds, Play the look, calm and quality settings | New, newest: builds, hardly tried by hand |
+| The galaxy file: places, distances, game nodes | New: tried in the editor, not in a game or a packaged game |
 | Map edits show in the level at once; *Easy to see* sizes while editing; planets that move in Play | New: tried by hand, its tests pass |
 
 ## Install
@@ -363,7 +364,7 @@ Name, Body Parent, Body Number, Body Object and Center On Body, and the nodes fo
 
 ### Jump points between systems
 
-Select a jump point (or a structure, such as a jump gate) and use **Leads to** in the inspector. Choose another system of the project and one of its points, or **Make one there** to add a point far from that system's star. With **Two-way** on, both ends lead to each other. **Go to the other end** opens the other system with that point selected, and the problem list reports an end that is missing or does not lead back. Linked systems are packed with the game. **Opening** chooses what surrounds the way in: clear glass, glowing skin, no ball, swirling threads or a dark ring.
+Select a jump point (or a structure, such as a jump gate) and use **Leads to** in the inspector. Choose another system of the project and one of its points, or **Make one there** to add a point far from that system's star. With **Two-way** on, both ends lead to each other. **Go to the other end** opens the other system with that point selected, and the problem list reports an end that is missing or does not lead back. Linked systems are packed with the game. A copied system file gets an id of its own when a system is opened or *Connections* is shown, and its links that do not lead back are reported. **Opening** chooses what surrounds the way in: clear glass, glowing skin, no ball, swirling threads or a dark ring.
 
 ![The inspector of a jump point: what it leads to, with Go to the other end, Change, Unlink and Play the look](docs/images/jump-inspector.png)
 
@@ -391,11 +392,37 @@ In a game, a ship that comes within a point's arrival distance wakes it. Fly int
 
 ![The tunnel of a jump, played in the level with Play the look](docs/images/jump-tunnel.png)
 
+![The entrance of a jump point: a swirl round a glass ball in a blue cloud, then into the tunnel](docs/images/jump-entrance.gif)
+
+![Travel through the tunnel: its colour turns from blue to the orange of the far point](docs/images/jump-travel.gif)
+
 #### Connections, the view of every system
+
+Where each system sits is kept in one file of the project, `assets/galaxy.galaxy`, in light years. It holds places
+only: links stay in the system files, so the two cannot disagree. Moving a system writes it at once, and *Undo* in
+*Connections* takes the move back. Until the first move there is no file.
+
+![Dragging Sol in the Connections view: the distances on its links change as it moves, and the inspector shows its place](docs/images/galaxy-move.gif)
+
+- The distance is shown on each link (*Distances*), over a light year grid (*Grid*).
+- Choose a system to type its place, or to see the nearest ones. Shift-click a second system to measure to it.
+
+  ![A dashed line from Twin suns to Outpost, with 7.38 light years on it and in the inspector](docs/images/galaxy-measure.png)
+
+- *Arrange* asks first once there is a file, because it changes every distance.
+
+  ![Arrange asks, moves every system, and Undo takes it back](docs/images/galaxy-arrange.gif)
+
+- A system file that is gone leaves a broken link and a place in the galaxy file, each with a button to clear it.
+
+  ![The problem list after a system file was deleted: Unlink for the link and Remove for its place](docs/images/galaxy-missing.png)
+
+- In a game, the nodes *Get Star System Place*, *Is Star System Placed* and *Get Distance Between Systems* read the
+  file. From Rust: `orrery_component::galaxy`.
 
 ![The Connections view: five star systems with their links, one of them one-way, and the selected link in the inspector](docs/images/connections.png)
 
-**Connections** in the toolbar shows every solar system of the project and the links between them. Drag systems to arrange your galaxy (the places are your editor's own, and are not saved in the project), and drag from a system's **+** to another to link them. A renamed system file is followed. Hidden points are left out of *Jump Point Count* and *Jump Point* until the game reveals them. AI assistants can list, link and unlink with `orrery_list_connections`, `orrery_link_jump` and `orrery_unlink_jump`. The problem list warns about objects placed by hand under a body of a system with jump points, because after a jump they would be in the next system.
+**Connections** in the toolbar shows every solar system of the project and the links between them. Drag systems to arrange your galaxy, and drag from a system's **+** to another to link them. A renamed system file is followed. Hidden points are left out of *Jump Point Count* and *Jump Point* until the game reveals them. AI assistants can list, link and unlink with `orrery_list_connections`, `orrery_link_jump` and `orrery_unlink_jump`. The problem list warns about objects placed by hand under a body of a system with jump points, because after a jump they would be in the next system.
 
 ### Keys and mouse
 

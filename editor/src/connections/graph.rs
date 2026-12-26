@@ -6,7 +6,9 @@ use super::{LinkCard, Picked, Pull};
 use crate::StarSystemEditor;
 use glam::DVec2;
 use gpui::*;
+use orrery_core::galaxy::distance;
 use orrery_core::BodyId;
+use orrery_design::galaxy as galaxy_of;
 use orrery_design::linking::{End, Request};
 use orrery_design::network::{Line, Node, State};
 use rust_i18n::t;
@@ -29,6 +31,9 @@ const DROP: f64 = 30.0;
 const GHOST: DVec2 = DVec2::new(150.0, -30.0);
 /// How far two links between the same systems are curved apart.
 const APART: f64 = 60.0;
+/// The steps of the grid, in light years, and the fewest pixels between lines.
+const STEPS: [f64; 6] = [1.0, 2.0, 5.0, 10.0, 20.0, 50.0];
+const GRID_APART: f64 = 55.0;
 /// Below this zoom only the chosen system is named.
 const NAMES: f64 = 0.3;
 
@@ -189,20 +194,33 @@ impl StarSystemEditor {
         if let Some(from) = self.node_under(local, PLUS_AT, PLUS + 2.0) {
             self.connections.pull = Some(Pull::Link { from, to: world });
         } else if let Some(asset) = self.node_under(local, DVec2::ZERO, RADIUS + 6.0) {
+            // With Shift, a second system is measured to.
+            let chosen =
+                matches!(&self.connections.picked, Some(Picked::System(one)) if *one != asset);
+            if event.modifiers.shift && chosen {
+                self.connections.other = Some(asset);
+                cx.notify();
+                return;
+            }
+            self.connections.other = None;
             self.connections.picked = Some(Picked::System(asset.clone()));
             if event.click_count >= 2 {
                 self.open_system(asset, None, cx);
                 return;
             }
             let offset = self.place(&asset) - world;
+            let was = self.place(&asset).to_array();
             self.connections.pull = Some(Pull::Node {
                 asset,
                 offset,
+                was,
                 moved: false,
             });
         } else if let Some(line) = self.line_under(local) {
+            self.connections.other = None;
             self.connections.picked = Some(line);
         } else {
+            self.connections.other = None;
             self.connections.picked = None;
             self.connections.pull = Some(Pull::Pan(local));
         }
@@ -227,6 +245,7 @@ impl StarSystemEditor {
                 asset,
                 offset,
                 moved,
+                ..
             }) => {
                 *moved = true;
                 view.places
@@ -242,7 +261,12 @@ impl StarSystemEditor {
         let at = self.local(position);
         let world = self.world(position);
         match self.connections.pull.take() {
-            Some(Pull::Node { moved: true, .. }) => self.keep_places(cx),
+            Some(Pull::Node {
+                asset,
+                was,
+                moved: true,
+                ..
+            }) => self.keep_places(vec![(asset, was)], cx),
             Some(Pull::Link { from, .. }) => {
                 let nodes = self.connections.network.nodes.iter();
                 let to = nodes
@@ -295,7 +319,10 @@ impl StarSystemEditor {
         } else {
             t!("Orrery.Net.About")
         };
-        let problem = self.connections.problem.clone();
+        let galaxy_problem = self.connections.galaxy_problem.as_ref();
+        let problem = self.connections.problem.clone().or_else(|| {
+            galaxy_problem.map(|why| t!("Orrery.Net.GalaxyProblem", why = why).to_string())
+        });
         let hint = problem
             .or_else(|| self.message.as_ref().map(|message| message.text.clone()))
             .unwrap_or_else(|| t!("Orrery.Net.Hint").to_string());
@@ -324,6 +351,7 @@ impl StarSystemEditor {
             .child(words().top_2().child(note.to_string()))
             .child(words().bottom_2().child(hint))
             .children(self.link_card(cx))
+            .children(self.arrange_question(cx))
             .into_any_element()
     }
 
@@ -346,6 +374,14 @@ impl StarSystemEditor {
             _ => None,
         };
         let pan = self.connections.pan;
+        let grid = self.connections.grid;
+        let measured = self
+            .measured()
+            .map(|(a, b, _)| (self.place(&a), self.place(&b)));
+        // Systems that are placed automatically though there is a galaxy file.
+        let view = &self.connections;
+        let matched = galaxy_of::matched(&view.galaxy, &view.network);
+        let unplaced = galaxy_of::unplaced(&view.galaxy, &matched);
         canvas(
             |_, _, _| {},
             move |bounds, _, window, _| {
@@ -394,6 +430,31 @@ impl StarSystemEditor {
                     window.paint_quad(quad);
                 };
 
+                if grid {
+                    let apart = galaxy_of::UNITS_PER_LY * zoom;
+                    let step = STEPS
+                        .into_iter()
+                        .find(|step| step * apart >= GRID_APART)
+                        .unwrap_or(100.0)
+                        * apart;
+                    let origin = middle + pan;
+                    let size = middle * 2.0;
+                    for (axis, length) in [(0, size.x), (1, size.y)] {
+                        let mut at = origin[axis].rem_euclid(step);
+                        while at < length {
+                            let zero = (at - origin[axis]).abs() < 0.5;
+                            let (from, wide, high) = if axis == 0 {
+                                (point(px(at as f32), px(0.0)), 1.0, size.y as f32)
+                            } else {
+                                (point(px(0.0), px(at as f32)), size.x as f32, 1.0)
+                            };
+                            let line = Bounds::new(bounds.origin + from, gpui::size(px(wide), px(high)));
+                            window.paint_quad(fill(line, rgb(if zero { 0x263149 } else { 0x141b2b })));
+                            at += step;
+                        }
+                    }
+                }
+
                 for drawn in &drawn {
                     let line = &drawn.line;
                     let from = &nodes[line.from.node].0.asset;
@@ -437,13 +498,29 @@ impl StarSystemEditor {
                     }
                 }
 
+                if let Some((from, to)) = measured {
+                    stroke(window, &[on_screen(from), on_screen(to)], 1.5, Some([6.0, 4.0]), rgb(YELLOW));
+                }
+
                 let size = size(zoom);
-                for (node, at) in &nodes {
+                for (index, (node, at)) in nodes.iter().enumerate() {
                     let centre = on_screen(*at);
                     let faded = !search.is_empty() && !node.name.to_lowercase().contains(&search);
                     let alpha = if faded { 0.2 } else { 1.0 };
                     circle(window, centre, 26.0 * size, colour(node.colour, 0.14 * alpha), None);
-                    circle(window, centre, RADIUS * size, colour(node.colour, alpha), None);
+                    let automatic = unplaced.contains(&index);
+                    let shade = if automatic { 0.45 * alpha } else { alpha };
+                    circle(window, centre, RADIUS * size, colour(node.colour, shade), None);
+                    if automatic {
+                        let ring: Vec<_> = (0..=24)
+                            .map(|i| {
+                                let turn = std::f64::consts::TAU * f64::from(i) / 24.0;
+                                let out = DVec2::new(turn.cos(), turn.sin()) * 16.0 * size;
+                                centre + point(px(out.x as f32), px(out.y as f32))
+                            })
+                            .collect();
+                        stroke(window, &ring, 1.0, Some([3.0, 3.0]), rgb(0x94a3b8));
+                    }
                     if picked == Some(Picked::System(node.asset.clone())) {
                         circle(window, centre, 20.0 * size, rgba(0), Some(rgb(BLUE)));
                     }
@@ -479,8 +556,27 @@ impl StarSystemEditor {
                 .text_color(tone)
                 .child(text)
         };
+        // A distance sits on its line, so it covers what is behind it.
+        let tag = |at: DVec2, text: String, tone: Rgba| {
+            div()
+                .absolute()
+                .left(px((at.x - 90.0) as f32))
+                .top(px(at.y as f32))
+                .w(px(180.0))
+                .flex()
+                .justify_center()
+                .text_xs()
+                .text_color(tone)
+                .child(div().px_1().rounded_sm().bg(rgb(BACKGROUND)).child(text))
+        };
         let search = view.search.read(cx).value().to_lowercase();
         let mut labels = Vec::new();
+        if let Some((from, to, far)) = self.measured() {
+            let middle = (self.place(&from) + self.place(&to)) * 0.5;
+            let at = self.screen(middle) - DVec2::new(0.0, 8.0);
+            let text = t!("Orrery.Net.Ly", far = format!("{far:.2}")).to_string();
+            labels.push(tag(at, text, rgb(YELLOW)));
+        }
         for node in &view.network.nodes {
             let chosen = view.picked == Some(Picked::System(node.asset.clone()));
             let found = !search.is_empty() && node.name.to_lowercase().contains(&search);
@@ -506,6 +602,31 @@ impl StarSystemEditor {
                 continue;
             }
             let mut marks = Vec::new();
+            let from = &view.network.nodes[drawn.line.from.node].asset;
+            let near = match &view.picked {
+                Some(Picked::Line(asset, body)) => asset == from && *body == drawn.line.from.point,
+                _ => false,
+            };
+            if let Some(to) = drawn
+                .line
+                .to
+                .as_ref()
+                .filter(|to| to.node != drawn.line.from.node)
+            {
+                if view.distances || near {
+                    let to = &view.network.nodes[to.node].asset;
+                    let far = distance(self.place_of(from), self.place_of(to));
+                    // The arrow of a one-way link has the middle.
+                    let spot = if drawn.line.two_way {
+                        drawn.middle().0
+                    } else {
+                        drawn.points[drawn.points.len() / 4]
+                    };
+                    let at = self.screen(spot) - DVec2::new(0.0, 8.0);
+                    let text = t!("Orrery.Net.Ly", far = format!("{far:.2}")).to_string();
+                    labels.push(tag(at, text, rgb(if near { 0x93c5fd } else { 0x94a3b8 })));
+                }
+            }
             if drawn.line.hidden {
                 marks.push(t!("Orrery.Net.MarkHidden").to_string());
             }
@@ -513,11 +634,62 @@ impl StarSystemEditor {
                 marks.push(t!("Orrery.Net.MarkUnstable").to_string());
             }
             if !marks.is_empty() {
-                let at = self.screen(drawn.middle().0) - DVec2::new(0.0, 22.0);
+                let at = self.screen(drawn.middle().0) - DVec2::new(0.0, 24.0);
                 labels.push(label(at, marks.join("  "), rgb(0xa1a1aa)));
             }
         }
         labels
+    }
+
+    /// The two systems being measured, and the light years between them.
+    pub(super) fn measured(&self) -> Option<(String, String, f64)> {
+        let Some(Picked::System(from)) = &self.connections.picked else {
+            return None;
+        };
+        let to = self.connections.other.as_ref()?;
+        self.connections.network.node_of(to)?;
+        let far = distance(self.place_of(from), self.place_of(to));
+        Some((from.clone(), to.clone(), far))
+    }
+
+    /// *Arrange* changes every distance, so it asks when they are kept.
+    fn arrange_question(&self, cx: &mut Context<Self>) -> Option<AnyElement> {
+        if !self.connections.asks_arrange {
+            return None;
+        }
+        let theme = cx.theme();
+        let shown = h_flex()
+            .id("orrery-arrange-question")
+            .absolute()
+            .top(px(32.0))
+            .left(px(12.0))
+            .p_2()
+            .gap_2()
+            .text_xs()
+            .rounded_md()
+            .border_1()
+            .border_color(theme.border)
+            .bg(theme.background)
+            .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
+            .child(t!("Orrery.Net.ArrangeAsk").to_string())
+            .child(
+                Button::new("orrery-arrange-yes")
+                    .label(t!("Orrery.Net.Arrange").to_string())
+                    .xsmall()
+                    .primary()
+                    .on_click(cx.listener(|this, _, _, cx| this.arrange_network(cx))),
+            )
+            .child(
+                Button::new("orrery-arrange-no")
+                    .label(t!("Orrery.Card.Cancel").to_string())
+                    .xsmall()
+                    .ghost()
+                    .on_click(cx.listener(|this, _, _, cx| {
+                        this.connections.asks_arrange = false;
+                        cx.notify();
+                    })),
+            );
+        Some(shown.into_any_element())
     }
 
     /// The card after a drag: everything is filled in, so one click is enough.

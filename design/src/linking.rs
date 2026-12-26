@@ -5,7 +5,7 @@
 use crate::edits::jump::{can_link, make_point};
 use orrery_core::model::Jump;
 use orrery_core::{Body, BodyId, Random, System};
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 /// The systems a change is worked out on, by the path of their file as the
 /// project writes it.
@@ -65,6 +65,12 @@ pub enum Request {
         body: BodyId,
         to: String,
     },
+    /// The file is a copy of another one and takes an id of its own. `linked`
+    /// are the files with links that name its path.
+    NewId {
+        asset: String,
+        linked: Vec<String>,
+    },
 }
 
 /// Why a change cannot be made. Nothing is changed then.
@@ -83,18 +89,67 @@ pub enum Refusal {
 }
 
 /// One thing to change in one file: the link of a body, and the body itself when
-/// it is new.
+/// it is new; or else the id of the file.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Step {
     pub asset: String,
     pub body: BodyId,
     pub added: Option<Body>,
     pub jump: Option<Jump>,
+    /// The id the file takes. The body and the link are not looked at then.
+    pub new_id: Option<String>,
+}
+
+/// Files that share an id, which happens when one was copied: each but one is to
+/// get its own. The one that other files link to, or that has a place in the
+/// galaxy (`placed`), keeps it; else the one with the shortest path, as copies
+/// get longer names.
+pub fn copies(systems: &Systems, placed: &BTreeSet<String>) -> Vec<Request> {
+    let mut same: BTreeMap<&str, Vec<&str>> = BTreeMap::new();
+    for (asset, system) in systems {
+        if !system.id.is_empty() {
+            same.entry(&system.id).or_default().push(asset);
+        }
+    }
+    let linked = |to: &str, id: &str| -> Vec<String> {
+        let names = |system: &System| {
+            system.bodies.values().any(|body| {
+                body.jump
+                    .as_ref()
+                    .is_some_and(|jump| jump.to_system_asset == to && jump.to_system_id == id)
+            })
+        };
+        systems
+            .iter()
+            .filter(|(asset, system)| *asset != to && names(system))
+            .map(|(asset, _)| asset.clone())
+            .collect()
+    };
+    let mut requests = Vec::new();
+    for (id, mut files) in same {
+        if files.len() < 2 {
+            continue;
+        }
+        files.sort_by_key(|asset| {
+            let links = linked(asset, id).len();
+            let unplaced = !placed.contains(*asset);
+            (std::cmp::Reverse(links), unplaced, asset.len(), *asset)
+        });
+        requests.extend(files[1..].iter().map(|asset| Request::NewId {
+            asset: (*asset).to_owned(),
+            linked: linked(asset, id),
+        }));
+    }
+    requests
 }
 
 /// Makes the steps of one file happen.
 pub fn apply(system: &mut System, steps: &[Step]) {
     for step in steps {
+        if let Some(id) = &step.new_id {
+            system.id.clone_from(id);
+            continue;
+        }
         if let Some(body) = &step.added {
             system.insert(body.clone());
         }
@@ -116,6 +171,12 @@ pub fn files_of(request: &Request, mut read: impl FnMut(&str) -> Option<System>)
         }
     };
     match request {
+        Request::NewId { asset, linked } => {
+            add(asset, &mut systems);
+            for other in linked {
+                add(other, &mut systems);
+            }
+        }
         Request::Link { from, to, .. } => {
             add(&from.asset, &mut systems);
             add(&to.asset, &mut systems);
@@ -199,7 +260,36 @@ fn step(asset: &str, body: &BodyId, jump: Option<Jump>) -> Step {
         body: body.clone(),
         added: None,
         jump,
+        new_id: None,
     }
+}
+
+/// A new id for the file `asset`, and the links that name it told about it.
+fn new_id(
+    systems: &Systems,
+    asset: &str,
+    linked: &[String],
+    random: &mut Random,
+) -> Result<Vec<Step>, Refusal> {
+    let old = system(systems, asset)?.id.clone();
+    let id = format!("{:016x}{:016x}", random.next(), random.next());
+    let mut steps = vec![Step {
+        new_id: Some(id.clone()),
+        ..step(asset, &BodyId::new(""), None)
+    }];
+    for file in std::iter::once(asset).chain(linked.iter().map(String::as_str)) {
+        for body in system(systems, file)?.bodies.values() {
+            let Some(jump) = &body.jump else { continue };
+            if jump.to_system_asset == asset && jump.to_system_id == old {
+                let jump = Jump {
+                    to_system_id: id.clone(),
+                    ..jump.clone()
+                };
+                steps.push(step(file, &body.id, Some(jump)));
+            }
+        }
+    }
+    Ok(steps)
 }
 
 /// The steps of `request`. Every check is made before the first step, so a
@@ -210,6 +300,7 @@ pub fn plan(
     random: &mut Random,
 ) -> Result<Vec<Step>, Refusal> {
     match request {
+        Request::NewId { asset, linked } => new_id(systems, asset, linked, random),
         Request::Link { from, to, two_way } => link(systems, from, to, *two_way, random),
         Request::Unlink { asset, body: id } => {
             let jump = jump_of(systems, asset, id)?;
@@ -386,6 +477,7 @@ fn link(
         body: near_id.clone(),
         added: near_added,
         jump: Some(near),
+        new_id: None,
     }];
     if two_way {
         let far = repoint(old_far.as_ref(), toward(&from.asset, &near_id)?);
@@ -394,6 +486,7 @@ fn link(
             body: far_id,
             added: far_added,
             jump: Some(far),
+            new_id: None,
         });
     } else if far_added.is_some() {
         // A one-way link's new far end is only where ships arrive.
@@ -402,6 +495,7 @@ fn link(
             body: far_id,
             added: far_added,
             jump: None,
+            new_id: None,
         });
     }
     Ok(steps)
@@ -433,6 +527,27 @@ mod tests {
             apply(system, &own);
         }
         Ok(())
+    }
+
+    #[test]
+    fn a_copy_takes_an_id_of_its_own() {
+        let mut all = systems(&["sol", "other"]);
+        let copy = all["sol"].clone();
+        all.insert("sol - Copy".to_owned(), copy);
+        // The shorter path keeps the id when nothing leads to either.
+        let renewed = copies(&all, &BTreeSet::new());
+        let wanted = Request::NewId {
+            asset: "sol - Copy".to_owned(),
+            linked: Vec::new(),
+        };
+        assert_eq!(renewed, std::slice::from_ref(&wanted));
+        // A place in the galaxy counts for more than the name.
+        let placed = BTreeSet::from(["sol - Copy".to_owned()]);
+        let other_way = copies(&all, &placed);
+        assert!(matches!(&other_way[..], [Request::NewId { asset, .. }] if asset == "sol"));
+        run(wanted, &mut all).unwrap();
+        assert_ne!(all["sol - Copy"].id, all["sol"].id);
+        assert!(copies(&all, &BTreeSet::new()).is_empty());
     }
 
     fn new_link(a: &str, b: &str, two_way: bool) -> Request {
